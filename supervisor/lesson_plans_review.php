@@ -11,32 +11,66 @@ require_once __DIR__ . '/../includes/header.php';
 $reviewer_id = $_SESSION['user_id'];
 $role = $_SESSION['role'];
 
-// Get active academic year
-$stmt = $pdo->query("SELECT * FROM academic_years WHERE is_active = 1 LIMIT 1");
-$active_year = $stmt->fetch();
-$year_id = $active_year ? $active_year['id'] : 0;
-$year_txt = $active_year ? ($active_year['term'] . '/' . $active_year['year']) : 'ยังไม่ได้กำหนด';
+// Get available academic years for filter
+$stmt = $pdo->query("SELECT * FROM academic_years ORDER BY year DESC, term DESC");
+$years = $stmt->fetchAll();
+
+$selected_year_id = isset($_GET['year_id']) ? $_GET['year_id'] : '';
+if ($selected_year_id === '' && !empty($years)) {
+    // defaults to active year or first available
+    $active = array_filter($years, fn($y) => $y['is_active'] == 1);
+    $selected_year_id = !empty($active) ? strval(array_values($active)[0]['id']) : strval($years[0]['id']);
+}
+
+$year_id = intval($selected_year_id);
+$active_year = null;
+foreach ($years as $y) {
+    if ($y['id'] == $year_id) {
+        $active_year = $y;
+        break;
+    }
+}
+$year_txt = ($selected_year_id === 'all') ? 'ทั้งหมดทุกภาคเรียน' : ($active_year ? ($active_year['term'] . '/' . $active_year['year']) : 'ยังไม่ได้กำหนด');
 
 // Fetch plans assigned to this reviewer
 $query = "
-    SELECT lp.*, t.name as teacher_name 
+    SELECT lp.*, t.name as teacher_name, ay.year, ay.term 
     FROM lesson_plans lp
     JOIN users t ON lp.teacher_id = t.id
+    LEFT JOIN academic_years ay ON lp.academic_year_id = ay.id
+    WHERE lp.reviewer_id = ?
 ";
+$params = [$reviewer_id];
 
-// If executive, maybe they see everything? User said "System assigns randomly to supervisor or executive".
-// We will restrict to only ones assigned to them specifically, unless we want to add an 'all' view later.
-$query .= " WHERE lp.reviewer_id = ?";
+if ($selected_year_id !== 'all' && $year_id > 0) {
+    $query .= " AND lp.academic_year_id = ?";
+    $params[] = $year_id;
+}
+
 $query .= " ORDER BY lp.submitted_at DESC";
 
 $stmt = $pdo->prepare($query);
-$stmt->execute([$reviewer_id]);
+$stmt->execute($params);
 $assigned_plans = $stmt->fetchAll();
 ?>
 
-<div class="content-header" style="margin-bottom: 20px;">
-    <h2><i class="fas fa-file-signature"></i> ตรวจแผนการจัดการเรียนรู้ (แบบสมรรถนะวิชาชีพเต็มเล่ม)</h2>
-    <p class="text-muted">รายการแผนการสอนที่ส่งมาให้ท่านเป็นผู้ประเมิน ปีการศึกษา <strong><?php echo htmlspecialchars($year_txt); ?></strong></p>
+<div class="content-header" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; flex-wrap: wrap; gap: 15px;">
+    <div>
+        <h2><i class="fas fa-file-signature"></i> ตรวจแผนการจัดการเรียนรู้ (แบบสมรรถนะวิชาชีพเต็มเล่ม)</h2>
+        <p class="text-muted">รายการแผนการสอนที่ส่งมาให้ท่านเป็นผู้ประเมิน ภาคเรียน/ปีการศึกษา: <strong style="color: #4f46e5;"><?php echo htmlspecialchars($year_txt); ?></strong></p>
+    </div>
+    <form method="GET" style="display: flex; gap: 10px; align-items: center; margin: 0;">
+        <label for="year_id" style="font-weight: bold; white-space: nowrap;"><i class="fas fa-filter"></i> ภาคเรียน/ปีการศึกษา:</label>
+        <select name="year_id" id="year_id" class="form-control" style="width: 190px; padding: 6px 12px; border-radius: 5px; border: 1px solid #ccc;" onchange="this.form.submit()">
+            <?php foreach ($years as $y): ?>
+                <option value="<?php echo $y['id']; ?>" <?php echo ($selected_year_id == $y['id']) ? 'selected' : ''; ?>>
+                    <?php echo $y['term'] . '/' . $y['year']; ?>
+                    <?php echo ($y['is_active']) ? ' (ปัจจุบัน)' : ''; ?>
+                </option>
+            <?php endforeach; ?>
+            <option value="all" <?php echo ($selected_year_id === 'all') ? 'selected' : ''; ?>>-- ทั้งหมดทุกภาคเรียน --</option>
+        </select>
+    </form>
 </div>
 
 <div class="content-card">
@@ -60,6 +94,9 @@ $assigned_plans = $stmt->fetchAll();
                     <td style="padding: 10px;">
                         <?php echo date('d/m/Y', strtotime($plan['submitted_at'])); ?><br>
                         <small style="color:#666;"><?php echo date('H:i', strtotime($plan['submitted_at'])); ?> น.</small>
+                        <?php if ($selected_year_id === 'all' && !empty($plan['year'])): ?>
+                            <br><span style="display:inline-block; margin-top:3px; background:#e0e7ff; color:#3730a3; padding:2px 6px; border-radius:4px; font-size:11px;">เทอม <?php echo htmlspecialchars($plan['term'] . '/' . $plan['year']); ?></span>
+                        <?php endif; ?>
                     </td>
                     <td style="padding: 10px;"><strong><?php echo htmlspecialchars($plan['teacher_name']); ?></strong></td>
                     <td style="padding: 10px;"><?php echo htmlspecialchars($plan['subject_name']); ?></td>

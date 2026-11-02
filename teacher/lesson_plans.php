@@ -18,9 +18,10 @@ $year_txt = $active_year ? ($active_year['term'] . '/' . $active_year['year']) :
 
 // Fetch submitted lesson plans
 $stmt = $pdo->prepare("
-    SELECT lp.*, u.name as reviewer_name 
+    SELECT lp.*, u.name as reviewer_name, ay.year, ay.term 
     FROM lesson_plans lp
     LEFT JOIN users u ON lp.reviewer_id = u.id
+    LEFT JOIN academic_years ay ON lp.academic_year_id = ay.id
     WHERE lp.teacher_id = ?
     ORDER BY lp.submitted_at DESC
 ");
@@ -99,6 +100,9 @@ $lesson_plans = $stmt->fetchAll();
                     <td style="padding: 12px;">
                         <?php echo date('d/m/Y', strtotime($plan['submitted_at'])); ?><br>
                         <small style="color: #888;"><?php echo date('H:i', strtotime($plan['submitted_at'])); ?> น.</small>
+                        <?php if (!empty($plan['year'])): ?>
+                            <br><span style="display:inline-block; margin-top:3px; background:#e0e7ff; color:#3730a3; padding:2px 6px; border-radius:4px; font-size:11px;">เทอม <?php echo htmlspecialchars($plan['term'] . '/' . $plan['year']); ?></span>
+                        <?php endif; ?>
                     </td>
                     <td style="padding: 12px;">
                         <strong><?php echo htmlspecialchars($plan['subject_name']); ?></strong><br>
