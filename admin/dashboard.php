@@ -6,18 +6,42 @@ requireRole('admin');
 require_once __DIR__ . '/../config/db.php';
 require_once __DIR__ . '/../includes/header.php';
 
-// Fetch summary dashboard stats
+// Get available academic years for filter
+$stmt = $pdo->query("SELECT * FROM academic_years ORDER BY year DESC, term DESC");
+$years = $stmt->fetchAll();
+
+$selected_year_id = isset($_GET['year_id']) ? intval($_GET['year_id']) : 0;
+if ($selected_year_id === 0 && !empty($years)) {
+    // defaults to active year or first available
+    $active = array_filter($years, fn($y) => $y['is_active'] == 1);
+    $selected_year_id = !empty($active) ? array_values($active)[0]['id'] : $years[0]['id'];
+}
+
+$year_id = $selected_year_id;
+$active_year = null;
+foreach ($years as $y) {
+    if ($y['id'] == $year_id) {
+        $active_year = $y;
+        break;
+    }
+}
+$year_txt = $active_year ? ($active_year['term'] . '/' . $active_year['year']) : 'ยังไม่ได้กำหนด';
+
+// Fetch summary dashboard stats for the selected year
+$stmt_supervisions = $pdo->prepare("SELECT COUNT(*) FROM supervisions WHERE academic_year_id = ?");
+$stmt_supervisions->execute([$year_id]);
+$total_supervisions = $stmt_supervisions->fetchColumn();
+
+$stmt_completed = $pdo->prepare("SELECT COUNT(*) FROM supervisions WHERE academic_year_id = ? AND status = 'completed'");
+$stmt_completed->execute([$year_id]);
+$completed_supervisions = $stmt_completed->fetchColumn();
+
 $stats = [
     'teachers' => $pdo->query("SELECT COUNT(*) FROM users WHERE role = 'teacher'")->fetchColumn(),
     'supervisors' => $pdo->query("SELECT COUNT(*) FROM users WHERE role = 'supervisor'")->fetchColumn(),
-    'total_supervisions' => $pdo->query("SELECT COUNT(*) FROM supervisions")->fetchColumn(),
-    'completed' => $pdo->query("SELECT COUNT(*) FROM supervisions WHERE status = 'completed'")->fetchColumn()
+    'total_supervisions' => $total_supervisions,
+    'completed' => $completed_supervisions
 ];
-
-// Get active academic year
-$stmt = $pdo->query("SELECT * FROM academic_years WHERE is_active = 1 LIMIT 1");
-$active_year = $stmt->fetch();
-$year_id = $active_year ? $active_year['id'] : 0;
 
 // Fetch stats by department
 $dept_stats = [];
@@ -31,7 +55,7 @@ if ($year_id > 0) {
         FROM users u
         LEFT JOIN supervisions s ON u.id = s.teacher_id AND s.academic_year_id = ?
         LEFT JOIN lesson_plans lp ON u.id = lp.teacher_id AND lp.academic_year_id = ?
-        WHERE u.role = 'teacher' 
+        WHERE u.role IN ('teacher', 'supervisor') 
           AND u.department IS NOT NULL 
           AND u.department != ''
         GROUP BY u.department
@@ -66,9 +90,22 @@ if ($year_id > 0) {
 }
 ?>
 
-<div class="content-header" style="margin-bottom: 20px;">
-    <h2>แดชบอร์ดผู้ดูแลระบบ</h2>
-    <p class="text-muted">ภาพรวมของระบบนิเทศการจัดการเรียนการสอน</p>
+<div class="content-header" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; flex-wrap: wrap; gap: 15px;">
+    <div>
+        <h2><i class="fas fa-tachometer-alt"></i> แดชบอร์ดผู้ดูแลระบบ</h2>
+        <p class="text-muted">ภาพรวมของระบบนิเทศการจัดการเรียนการสอน ภาคเรียน/ปีการศึกษา: <strong style="color: #4f46e5;"><?php echo htmlspecialchars($year_txt); ?></strong></p>
+    </div>
+    <form method="GET" style="display: flex; gap: 10px; align-items: center;">
+        <label for="year_id" style="font-weight: bold; white-space: nowrap;"><i class="fas fa-filter"></i> ภาคเรียน/ปีการศึกษา:</label>
+        <select name="year_id" id="year_id" class="form-control" style="width: 200px; padding: 6px 12px; border-radius: 5px; border: 1px solid #ccc;" onchange="this.form.submit()">
+            <?php foreach ($years as $y): ?>
+                <option value="<?php echo $y['id']; ?>" <?php echo ($selected_year_id == $y['id']) ? 'selected' : ''; ?>>
+                    <?php echo $y['term'] . '/' . $y['year']; ?>
+                    <?php echo ($y['is_active']) ? ' (ปัจจุบัน)' : ''; ?>
+                </option>
+            <?php endforeach; ?>
+        </select>
+    </form>
 </div>
 
 <div class="stat-grid">
@@ -103,23 +140,38 @@ if ($year_id > 0) {
 </div>
 
 <?php
+$stmt_lp_total = $pdo->prepare("SELECT COUNT(*) FROM lesson_plans WHERE academic_year_id = ?");
+$stmt_lp_total->execute([$year_id]);
+$total_plans = $stmt_lp_total->fetchColumn();
+
+$stmt_lp_completed = $pdo->prepare("SELECT COUNT(*) FROM lesson_plans WHERE academic_year_id = ? AND status IN ('approved', 'revision', 'rejected')");
+$stmt_lp_completed->execute([$year_id]);
+$completed_plans = $stmt_lp_completed->fetchColumn();
+
+$stmt_lp_pending = $pdo->prepare("SELECT COUNT(*) FROM lesson_plans WHERE academic_year_id = ? AND status = 'pending'");
+$stmt_lp_pending->execute([$year_id]);
+$pending_plans = $stmt_lp_pending->fetchColumn();
+
 $lp_stats = [
-    'total_plans' => $pdo->query("SELECT COUNT(*) FROM lesson_plans")->fetchColumn(),
-    'completed_plans' => $pdo->query("SELECT COUNT(*) FROM lesson_plans WHERE status IN ('approved', 'revision', 'rejected')")->fetchColumn(),
-    'pending_plans' => $pdo->query("SELECT COUNT(*) FROM lesson_plans WHERE status = 'pending'")->fetchColumn()
+    'total_plans' => $total_plans,
+    'completed_plans' => $completed_plans,
+    'pending_plans' => $pending_plans
 ];
 
-// Fetch reviewer workload for lesson plans
-$reviewer_workload = $pdo->query("
+// Fetch reviewer workload for lesson plans in selected year
+$stmt_workload = $pdo->prepare("
     SELECT u.name, 
            COUNT(lp.id) as total_assigned,
            SUM(CASE WHEN lp.status = 'pending' THEN 1 ELSE 0 END) as pending_count,
            SUM(CASE WHEN lp.status != 'pending' THEN 1 ELSE 0 END) as completed_count
     FROM users u
     JOIN lesson_plans lp ON u.id = lp.reviewer_id
+    WHERE lp.academic_year_id = ?
     GROUP BY u.id
     ORDER BY pending_count DESC, total_assigned DESC
-")->fetchAll();
+");
+$stmt_workload->execute([$year_id]);
+$reviewer_workload = $stmt_workload->fetchAll();
 ?>
 
 <div class="content-header" style="margin-top: 40px; margin-bottom: 20px;">

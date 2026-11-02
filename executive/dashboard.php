@@ -5,17 +5,40 @@ requireRole('executive');
 require_once __DIR__ . '/../config/db.php';
 require_once __DIR__ . '/../includes/header.php';
 
-// Get active academic year
-$stmt = $pdo->query("SELECT * FROM academic_years WHERE is_active = 1 LIMIT 1");
-$active_year = $stmt->fetch();
-$year_id = $active_year ? $active_year['id'] : 0;
+// Get available academic years for filter
+$stmt = $pdo->query("SELECT * FROM academic_years ORDER BY year DESC, term DESC");
+$years = $stmt->fetchAll();
+
+$selected_year_id = isset($_GET['year_id']) ? intval($_GET['year_id']) : 0;
+if ($selected_year_id === 0 && !empty($years)) {
+    // defaults to active year or first available
+    $active = array_filter($years, fn($y) => $y['is_active'] == 1);
+    $selected_year_id = !empty($active) ? array_values($active)[0]['id'] : $years[0]['id'];
+}
+
+$year_id = $selected_year_id;
+$active_year = null;
+foreach ($years as $y) {
+    if ($y['id'] == $year_id) {
+        $active_year = $y;
+        break;
+    }
+}
 $year_txt = $active_year ? ($active_year['term'] . '/' . $active_year['year']) : 'ยังไม่ได้กำหนด';
 
 // Overall Stats for active year
+$stmt_supervisions = $pdo->prepare("SELECT COUNT(*) FROM supervisions WHERE academic_year_id = ?");
+$stmt_supervisions->execute([$year_id]);
+$total_supervisions = $stmt_supervisions->fetchColumn();
+
+$stmt_completed = $pdo->prepare("SELECT COUNT(*) FROM supervisions WHERE academic_year_id = ? AND status = 'completed'");
+$stmt_completed->execute([$year_id]);
+$completed_evals = $stmt_completed->fetchColumn();
+
 $stats = [
     'total_teachers_and_supervisors' => $pdo->query("SELECT COUNT(*) FROM users WHERE role IN ('teacher', 'supervisor')")->fetchColumn(),
-    'total_supervisions' => $pdo->query("SELECT COUNT(*) FROM supervisions WHERE academic_year_id = $year_id")->fetchColumn(),
-    'completed_evals' => $pdo->query("SELECT COUNT(*) FROM supervisions WHERE academic_year_id = $year_id AND status = 'completed'")->fetchColumn()
+    'total_supervisions' => $total_supervisions,
+    'completed_evals' => $completed_evals
 ];
 
 // Average Score Data per Category (Overall)
@@ -66,15 +89,26 @@ if ($year_id > 0) {
 ?>
 
 <div class="content-header"
-    style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+    style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; flex-wrap: wrap; gap: 15px;">
     <div>
         <h2><i class="fas fa-chart-pie"></i> แดชบอร์ดผู้บริหาร</h2>
-        <p class="text-muted">ภาพรวมผลการนิเทศการจัดการเรียนการสอน ปีการศึกษา
-            <?php echo htmlspecialchars($year_txt); ?>
-        </p>
+        <p class="text-muted">ภาพรวมผลการนิเทศการจัดการเรียนการสอน ปีการศึกษา: <strong style="color: #4f46e5;"><?php echo htmlspecialchars($year_txt); ?></strong></p>
     </div>
-    <a href="reports.php" class="btn-gradient" style="text-decoration: none;"><i class="fas fa-file-alt"></i>
-        ดูรายงานแบบละเอียด</a>
+    <div style="display: flex; gap: 15px; align-items: center; flex-wrap: wrap;">
+        <form method="GET" style="display: flex; gap: 10px; align-items: center; margin: 0;">
+            <label for="year_id" style="font-weight: bold; white-space: nowrap;"><i class="fas fa-filter"></i> ภาคเรียน/ปีการศึกษา:</label>
+            <select name="year_id" id="year_id" class="form-control" style="width: 180px; padding: 6px 12px; border-radius: 5px; border: 1px solid #ccc;" onchange="this.form.submit()">
+                <?php foreach ($years as $y): ?>
+                    <option value="<?php echo $y['id']; ?>" <?php echo ($selected_year_id == $y['id']) ? 'selected' : ''; ?>>
+                        <?php echo $y['term'] . '/' . $y['year']; ?>
+                        <?php echo ($y['is_active']) ? ' (ปัจจุบัน)' : ''; ?>
+                    </option>
+                <?php endforeach; ?>
+            </select>
+        </form>
+        <a href="reports.php" class="btn-gradient" style="text-decoration: none;"><i class="fas fa-file-alt"></i>
+            ดูรายงานแบบละเอียด</a>
+    </div>
 </div>
 
 <div class="stat-grid" style="grid-template-columns: repeat(3, 1fr);">
