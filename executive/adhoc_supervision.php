@@ -2,14 +2,20 @@
 require_once __DIR__ . '/../includes/auth.php';
 requireLogin();
 requireRole('executive');
-// Additional check for Deputy Director
-$user_pos = $_SESSION['position'] ?? '';
-if (strpos($user_pos, 'รองผู้อำนวยการ') === false) {
+require_once __DIR__ . '/../config/db.php';
+require_once __DIR__ . '/../includes/executive_helper.php';
+
+// Check permission for adhoc supervision
+$stmt_pos = $pdo->prepare("SELECT position FROM users WHERE id = ?");
+$stmt_pos->execute([$_SESSION['user_id']]);
+$user_pos = $stmt_pos->fetchColumn() ?: ($_SESSION['position'] ?? '');
+$_SESSION['position'] = $user_pos;
+$exec_perms = getExecutivePositionPermissions($pdo, $user_pos);
+if (empty($exec_perms['can_adhoc_supervision'])) {
     header("Location: /nited/executive/dashboard.php");
     exit;
 }
 
-require_once __DIR__ . '/../config/db.php';
 require_once __DIR__ . '/../includes/header.php';
 
 // Get active academic year

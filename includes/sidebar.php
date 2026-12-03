@@ -18,6 +18,9 @@ $current_dir = basename(dirname($_SERVER['PHP_SELF']));
             <li><a href="/nited/admin/users.php"
                     class="<?php echo ($current_dir == 'admin' && $current_page == 'users.php') ? 'active' : ''; ?>"><i
                         class="fas fa-users"></i> จัดการผู้ใช้งานรายบุคคล</a></li>
+            <li><a href="/nited/admin/executive_settings.php"
+                    class="<?php echo ($current_dir == 'admin' && $current_page == 'executive_settings.php') ? 'active' : ''; ?>"><i
+                        class="fas fa-user-shield"></i> ตั้งค่าผู้บริหาร</a></li>
             <li><a href="/nited/admin/departments.php"
                     class="<?php echo ($current_dir == 'admin' && $current_page == 'departments.php') ? 'active' : ''; ?>"><i
                         class="fas fa-building"></i> จัดการสาขาวิชา</a></li>
@@ -96,17 +99,35 @@ $current_dir = basename(dirname($_SERVER['PHP_SELF']));
                     class="<?php echo ($current_dir == 'supervisor' && $current_page == 'manuals.php') ? 'active' : ''; ?>"><i
                         class="fas fa-book"></i> คู่มือการใช้งาน</a></li>
         <?php elseif ($role === 'executive'): ?>
+            <?php
+            require_once __DIR__ . '/executive_helper.php';
+            // Refresh position from DB so admin changes apply immediately
+            if (isset($pdo) && isset($_SESSION['user_id'])) {
+                $stmt_pos = $pdo->prepare("SELECT position FROM users WHERE id = ?");
+                $stmt_pos->execute([$_SESSION['user_id']]);
+                $db_pos = $stmt_pos->fetchColumn();
+                if ($db_pos !== false) {
+                    $_SESSION['position'] = $db_pos;
+                }
+            }
+            $user_pos = $_SESSION['position'] ?? '';
+            $exec_perms = isset($pdo) ? getExecutivePositionPermissions($pdo, $user_pos) : [
+                'can_view_dashboard' => 1,
+                'can_adhoc_supervision' => (strpos($user_pos, 'รองผู้อำนวยการ') !== false) ? 1 : 0,
+                'can_evaluate' => 1,
+                'can_review_plans' => 1,
+            ];
+            ?>
+            <?php if (!empty($exec_perms['can_view_dashboard'])): ?>
             <li><a href="/nited/executive/dashboard.php"
                     class="<?php echo ($current_dir == 'executive' && $current_page == 'dashboard.php') ? 'active' : ''; ?>"><i
                         class="fas fa-chart-pie"></i> แดชบอร์ดผู้บริหาร</a></li>
             <li><a href="/nited/executive/reports.php"
                     class="<?php echo ($current_dir == 'executive' && $current_page == 'reports.php') ? 'active' : ''; ?>"><i
                         class="fas fa-file-alt"></i> รายงานผลการนิเทศ</a></li>
+            <?php endif; ?>
             
-            <?php 
-            $user_pos = $_SESSION['position'] ?? '';
-            if (strpos($user_pos, 'รองผู้อำนวยการ') !== false): 
-            ?>
+            <?php if (!empty($exec_perms['can_adhoc_supervision'])): ?>
             <li class="sidebar-header"
                 style="padding: 10px 15px; font-size: 12px; color: #aaa; text-transform: uppercase; margin-top: 10px; color: #ff9800;">
                 <i class="fas fa-bolt"></i> เครื่องมือด่วน</li>
@@ -115,18 +136,24 @@ $current_dir = basename(dirname($_SERVER['PHP_SELF']));
                         class="fas fa-walking"></i> นิเทศเร่งด่วน (Walk-in)</a></li>
             <?php endif; ?>
 
+            <?php if (!empty($exec_perms['can_evaluate']) || !empty($exec_perms['can_review_plans'])): ?>
             <li class="sidebar-header"
                 style="padding: 10px 15px; font-size: 12px; color: #aaa; text-transform: uppercase; margin-top: 10px;">
                 การดำเนินการนิเทศและการตรวจ</li>
+            <?php endif; ?>
+            <?php if (!empty($exec_perms['can_evaluate'])): ?>
             <li><a href="/nited/supervisor/calendar.php"
                     class="<?php echo ($current_dir == 'supervisor' && $current_page == 'calendar.php') ? 'active' : ''; ?>"><i
                         class="fas fa-calendar-check"></i> จัดการคำขอนิเทศ</a></li>
             <li><a href="/nited/supervisor/evaluation_history.php"
                     class="<?php echo ($current_dir == 'supervisor' && $current_page == 'evaluation_history.php') ? 'active' : ''; ?>"><i
                         class="fas fa-edit"></i> ประวัติและแก้ไขผลนิเทศ</a></li>
+            <?php endif; ?>
+            <?php if (!empty($exec_perms['can_review_plans'])): ?>
             <li><a href="/nited/supervisor/lesson_plans_review.php"
                     class="<?php echo ($current_dir == 'supervisor' && $current_page == 'lesson_plans_review.php') ? 'active' : ''; ?>"><i
                         class="fas fa-file-signature"></i> ตรวจแผนการจัดการเรียนรู้</a></li>
+            <?php endif; ?>
             <li class="sidebar-header"
                 style="padding: 10px 15px; font-size: 12px; color: #aaa; text-transform: uppercase; margin-top: 10px;">
                 อื่นๆ</li>

@@ -5,6 +5,7 @@ if ($_SESSION['role'] !== 'teacher' && $_SESSION['role'] !== 'supervisor' && $_S
     die("Unauthorized");
 }
 require_once __DIR__ . '/../config/db.php';
+require_once __DIR__ . '/../includes/executive_helper.php';
 require_once __DIR__ . '/../vendor/autoload.php';
 
 $teacher_id = $_SESSION['user_id'];
@@ -64,7 +65,10 @@ $department = htmlspecialchars($plan['department'] ?? '-');
 $teacher_name = htmlspecialchars($plan['teacher_name'] ?? '-');
 $term = htmlspecialchars($plan['term'] ?? '-');
 $year = htmlspecialchars($plan['year'] ?? '-');
-$reviewer_name = htmlspecialchars($plan['reviewer_name'] ?? '-');
+$doc_date = !empty($plan['reviewed_at']) ? date('Y-m-d', strtotime($plan['reviewed_at'])) : date('Y-m-d', strtotime($plan['submitted_at']));
+$reviewer_name = htmlspecialchars(getEvaluatorNameForDate($pdo, $plan['reviewer_id'], $plan['reviewer_name'] ?? '-', $doc_date));
+$exec_vp_academic = getExecutiveForDate($pdo, 'รองผู้อำนวยการฝ่ายวิชาการ', $doc_date);
+$exec_director = getExecutiveForDate($pdo, 'ผู้อำนวยการ', $doc_date);
 $signature_path_db = $plan['signature_path'] ?? '';
 $sig_local = '';
 if (!empty($signature_path_db)) {
@@ -260,6 +264,36 @@ $html .= '</table>';
 $html .= '</td>';
 
 $html .= '</tr></table>';
+
+// Executive Signature Row (if configured on or before document date)
+if ($exec_vp_academic || $exec_director) {
+    $html .= '<table class="signature-area" style="margin-top: 10px;"><tr>';
+    if ($exec_vp_academic && $exec_director) {
+        $cols = [$exec_vp_academic, $exec_director];
+        $w = '50%';
+    } else {
+        $cols = [$exec_vp_academic ?: $exec_director];
+        $w = '100%';
+    }
+    foreach ($cols as $ex) {
+        $html .= '<td style="width: ' . $w . ';" class="sig-box">';
+        $html .= '<table style="width: 100%; border: none; margin-top: 10px;">';
+        $html .= '<tr>';
+        $html .= '<td style="width: 25%; text-align: right; vertical-align: middle; border: none; padding: 0; font-size: 11pt; font-weight: normal;">(ลงชื่อ)</td>';
+        $html .= '<td style="width: 75%; text-align: center; vertical-align: middle; border: none; padding: 0; font-size: 11pt; font-weight: normal;">...................................................</td>';
+        $html .= '</tr>';
+        $html .= '<tr>';
+        $html .= '<td style="border: none; padding: 0;"></td>';
+        $html .= '<td style="text-align: center; border: none; padding: 0; font-size: 11pt; font-weight: normal;">';
+        $html .= '(' . htmlspecialchars($ex['executive_name']) . ')<br>';
+        $html .= htmlspecialchars($ex['position']);
+        $html .= '</td>';
+        $html .= '</tr>';
+        $html .= '</table>';
+        $html .= '</td>';
+    }
+    $html .= '</tr></table>';
+}
 
 try {
     // Config mPDF custom fonts

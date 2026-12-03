@@ -7,8 +7,18 @@ if ($_SESSION['role'] !== 'executive') {
 }
 
 require_once __DIR__ . '/../config/db.php';
+require_once __DIR__ . '/../includes/executive_helper.php';
 
 header('Content-Type: application/json');
+
+$stmt_pos = $pdo->prepare("SELECT position FROM users WHERE id = ?");
+$stmt_pos->execute([$_SESSION['user_id']]);
+$user_pos = $stmt_pos->fetchColumn() ?: ($_SESSION['position'] ?? '');
+$exec_perms = getExecutivePositionPermissions($pdo, $user_pos);
+if (empty($exec_perms['can_adhoc_supervision'])) {
+    echo json_encode(['status' => 'error', 'message' => 'ตำแหน่งของท่านไม่ได้รับสิทธิ์ในการนิเทศแบบเร่งด่วน']);
+    exit;
+}
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $executive_id = $_SESSION['user_id'];

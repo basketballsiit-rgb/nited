@@ -6,6 +6,8 @@ if ($_SESSION['role'] !== 'teacher' && $_SESSION['role'] !== 'supervisor') {
     exit;
 }
 require_once __DIR__ . '/../config/db.php';
+require_once __DIR__ . '/../includes/executive_helper.php';
+ensureExecutiveTables($pdo);
 require_once __DIR__ . '/../includes/notification_helper.php';
 
 header('Content-Type: application/json');
@@ -114,9 +116,17 @@ try {
         $evaluator_role_target = 'supervisor';
 
         if ($_SESSION['role'] === 'supervisor') {
-            // If the person booking is a supervisor, they must be evaluated by an executive
-            $stmt = $pdo->query("SELECT id, name FROM users WHERE role = 'executive'");
+            // If the person booking is a supervisor, they must be evaluated by an executive who has can_evaluate permission
+            $stmt = $pdo->query("
+                SELECT u.id, u.name FROM users u
+                LEFT JOIN executive_position_permissions epp ON u.position = epp.position
+                WHERE u.role = 'executive' AND COALESCE(epp.can_evaluate, 1) = 1
+            ");
             $eligible_evaluators = $stmt->fetchAll();
+            if (empty($eligible_evaluators)) {
+                $stmt = $pdo->query("SELECT id, name FROM users WHERE role = 'executive'");
+                $eligible_evaluators = $stmt->fetchAll();
+            }
             $evaluator_role_target = 'ผู้บริหาร';
 
             if (empty($eligible_evaluators)) {
@@ -144,21 +154,28 @@ try {
             } else {
                 // Find eligible supervisors: role in (supervisor, executive) AND matches high rank
                 $stmt = $pdo->query("
-                    SELECT id, name FROM users 
-                    WHERE role IN ('supervisor', 'executive') 
+                    SELECT u.id, u.name FROM users u
+                    LEFT JOIN executive_position_permissions epp ON u.position = epp.position
+                    WHERE u.role IN ('supervisor', 'executive') 
+                    AND (u.role != 'executive' OR COALESCE(epp.can_evaluate, 1) = 1)
                     AND (
-                        academic_standing LIKE '%ชำนาญการพิเศษ%' 
-                        OR position LIKE '%หัวหน้าสาขาวิชา%'
-                        OR academic_standing = 'ชำนาญการพิเศษ'
-                        OR position = 'หัวหน้าสาขาวิชา'
-                        OR role = 'executive'
+                        u.academic_standing LIKE '%ชำนาญการพิเศษ%' 
+                        OR u.position LIKE '%หัวหน้าสาขาวิชา%'
+                        OR u.academic_standing = 'ชำนาญการพิเศษ'
+                        OR u.position = 'หัวหน้าสาขาวิชา'
+                        OR u.role = 'executive'
                     )
                 ");
                 $eligible_evaluators = $stmt->fetchAll();
 
-                // Fallback: If no one matches the strict criteria, just grab ANY supervisor or executive
+                // Fallback: If no one matches the strict criteria, just grab ANY supervisor or permitted executive
                 if (empty($eligible_evaluators)) {
-                    $stmt = $pdo->query("SELECT id, name FROM users WHERE role IN ('supervisor', 'executive')");
+                    $stmt = $pdo->query("
+                        SELECT u.id, u.name FROM users u
+                        LEFT JOIN executive_position_permissions epp ON u.position = epp.position
+                        WHERE u.role IN ('supervisor', 'executive')
+                        AND (u.role != 'executive' OR COALESCE(epp.can_evaluate, 1) = 1)
+                    ");
                     $eligible_evaluators = $stmt->fetchAll();
                 }
                 $evaluator_role_target = 'กรรมการนิเทศ / ผู้บริหาร';

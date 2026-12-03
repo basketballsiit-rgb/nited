@@ -8,6 +8,7 @@ if ($_SESSION['role'] !== 'teacher' && $_SESSION['role'] !== 'supervisor' && $_S
     die("Unauthorized");
 }
 require_once __DIR__ . '/../config/db.php';
+require_once __DIR__ . '/../includes/executive_helper.php';
 
 // Check if vendor folder exists
 if (!file_exists(__DIR__ . '/../vendor/autoload.php')) {
@@ -75,9 +76,12 @@ $teacher_name = htmlspecialchars($supervision['teacher_name'] ?? '-');
 $term = htmlspecialchars($supervision['term'] ?? '-');
 $year = htmlspecialchars($supervision['year'] ?? '-');
 $date = date('d/m/Y', strtotime($supervision['scheduled_date']));
+$doc_date = date('Y-m-d', strtotime($supervision['scheduled_date']));
 $start_time = date('H:i', strtotime($supervision['scheduled_date']));
 $end_time = date('H:i', strtotime($supervision['end_time']));
-$supervisor_name = htmlspecialchars($supervision['supervisor_name'] ?? '-');
+$supervisor_name = htmlspecialchars(getEvaluatorNameForDate($pdo, $supervision['supervisor_id'], $supervision['supervisor_name'] ?? '-', $doc_date));
+$exec_vp_academic = getExecutiveForDate($pdo, 'รองผู้อำนวยการฝ่ายวิชาการ', $doc_date);
+$exec_director = getExecutiveForDate($pdo, 'ผู้อำนวยการ', $doc_date);
 $signature_path_db = $supervision['signature_path'] ?? '';
 $sig_local = '';
 if (!empty($signature_path_db)) {
@@ -271,6 +275,36 @@ $html .= '</table>';
 $html .= '</td>';
 
 $html .= '</tr></table>';
+
+// Executive Signature Row (if configured on or before document date)
+if ($exec_vp_academic || $exec_director) {
+    $html .= '<table class="signature-area" style="margin-top: 10px;"><tr>';
+    if ($exec_vp_academic && $exec_director) {
+        $cols = [$exec_vp_academic, $exec_director];
+        $w = '50%';
+    } else {
+        $cols = [$exec_vp_academic ?: $exec_director];
+        $w = '100%';
+    }
+    foreach ($cols as $ex) {
+        $html .= '<td style="width: ' . $w . ';" class="sig-box">';
+        $html .= '<table style="width: 100%; border: none; margin-top: 10px;">';
+        $html .= '<tr>';
+        $html .= '<td style="width: 25%; text-align: right; vertical-align: middle; border: none; padding: 0; font-size: 11pt; font-weight: normal;">(ลงชื่อ)</td>';
+        $html .= '<td style="width: 75%; text-align: center; vertical-align: middle; border: none; padding: 0; font-size: 11pt; font-weight: normal;">...................................................</td>';
+        $html .= '</tr>';
+        $html .= '<tr>';
+        $html .= '<td style="border: none; padding: 0;"></td>';
+        $html .= '<td style="text-align: center; border: none; padding: 0; font-size: 11pt; font-weight: normal;">';
+        $html .= '(' . htmlspecialchars($ex['executive_name']) . ')<br>';
+        $html .= htmlspecialchars($ex['position']);
+        $html .= '</td>';
+        $html .= '</tr>';
+        $html .= '</table>';
+        $html .= '</td>';
+    }
+    $html .= '</tr></table>';
+}
 
 // Photos (if any)
 $photo_path_1 = $supervision['photo_path'] ?? '';

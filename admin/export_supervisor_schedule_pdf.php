@@ -8,6 +8,7 @@ if ($_SESSION['role'] !== 'admin') {
     die("Unauthorized access.");
 }
 require_once __DIR__ . '/../config/db.php';
+require_once __DIR__ . '/../includes/executive_helper.php';
 
 // Check if vendor folder exists
 if (!file_exists(__DIR__ . '/../vendor/autoload.php')) {
@@ -63,9 +64,18 @@ foreach ($all_schedules as $row) {
 
 $term = htmlspecialchars($acad_year['term']);
 $year = htmlspecialchars($acad_year['year']);
-$sup_name = htmlspecialchars($supervisor['name']);
+
+$doc_date = date('Y-m-d');
+if (!empty($all_schedules)) {
+    $last_sched = end($all_schedules);
+    $doc_date = date('Y-m-d', strtotime($last_sched['scheduled_date']));
+}
+$resolved_sup_name = getEvaluatorNameForDate($pdo, $supervisor['id'], $supervisor['name'], $doc_date);
+$sup_name = htmlspecialchars($resolved_sup_name);
 $sup_position = htmlspecialchars($supervisor['position'] ?? '-');
 $sup_standing = htmlspecialchars($supervisor['academic_standing'] ?? '');
+
+$vp_academic = getExecutiveForDate($pdo, 'รองผู้อำนวยการฝ่ายวิชาการ', $doc_date);
 
 $role_title = ($supervisor['role'] == 'executive') ? 'ผู้บริหาร' : 'กรรมการนิเทศ';
 
@@ -203,7 +213,7 @@ $html .= '</tr>';
 $html .= '</table>';
 $html .= '</td>';
 
-// Right: Head of Academic or similar
+// Right: Vice Director of Academic Affairs (or fallback)
 $html .= '<td style="width: 50%; border: none;" class="sig-box">';
 $html .= '<table style="margin: 0 auto; border: none; width: 90%;">';
 $html .= '<tr>';
@@ -212,7 +222,11 @@ $html .= '<td style="width: 75%; text-align: left; border: none; padding: 0;">..
 $html .= '</tr>';
 $html .= '<tr>';
 $html .= '<td style="border: none; padding: 0;"></td>';
-$html .= '<td style="text-align: center; border: none; padding: 0; padding-top: 5px;">(.........................................................)<br>หัวหน้างาน/ฝ่ายวิชาการ</td>';
+if ($vp_academic) {
+    $html .= '<td style="text-align: center; border: none; padding: 0; padding-top: 5px;">(' . htmlspecialchars($vp_academic['executive_name']) . ')<br>รองผู้อำนวยการฝ่ายวิชาการ</td>';
+} else {
+    $html .= '<td style="text-align: center; border: none; padding: 0; padding-top: 5px;">(.........................................................)<br>หัวหน้างาน/ฝ่ายวิชาการ</td>';
+}
 $html .= '</tr>';
 $html .= '</table>';
 $html .= '</td>';

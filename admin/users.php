@@ -202,8 +202,10 @@ $all_departments = $stmt_dept->fetchAll(PDO::FETCH_COLUMN);
                         <option value="">-- ไม่ระบุ --</option>
                         <option value="ครูผู้สอน">ครูผู้สอน</option>
                         <option value="หัวหน้าสาขาวิชา">หัวหน้าสาขาวิชา</option>
-                        <option value="รองผู้อำนวยการฝ่ายวิชาการ">รองผู้อำนวยการฝ่ายวิชาการ</option>
                         <option value="ผู้อำนวยการ">ผู้อำนวยการ</option>
+                        <option value="รองผู้อำนวยการฝ่ายวิชาการ">รองผู้อำนวยการฝ่ายวิชาการ</option>
+                        <option value="รองผู้อำนวยการฝ่ายยุทธศาสตร์และแผนงาน">รองผู้อำนวยการฝ่ายยุทธศาสตร์และแผนงาน</option>
+                        <option value="รองผู้อำนวยการฝ่ายกิจการนักเรียน นักศึกษา">รองผู้อำนวยการฝ่ายกิจการนักเรียน นักศึกษา</option>
                     </select>
                 </div>
                 <div style="margin-bottom: 10px;">
