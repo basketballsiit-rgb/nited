@@ -297,7 +297,7 @@ if ($exec_vp_academic || $exec_director) {
         $html .= '<td style="border: none; padding: 0;"></td>';
         $html .= '<td style="text-align: center; border: none; padding: 0; font-size: 11pt; font-weight: normal;">';
         $html .= '(' . htmlspecialchars($ex['executive_name']) . ')<br>';
-        $html .= htmlspecialchars($ex['position']);
+        $html .= htmlspecialchars($ex['display_position'] ?? formatExecutivePosition($ex['position'], $ex['is_acting'] ?? 0));
         $html .= '</td>';
         $html .= '</tr>';
         $html .= '</table>';

@@ -71,8 +71,9 @@ if (!empty($all_schedules)) {
     $doc_date = date('Y-m-d', strtotime($last_sched['scheduled_date']));
 }
 $resolved_sup_name = getEvaluatorNameForDate($pdo, $supervisor['id'], $supervisor['name'], $doc_date);
+$exec_self = getExecutiveByUserIdForDate($pdo, $supervisor['id'], $doc_date);
 $sup_name = htmlspecialchars($resolved_sup_name);
-$sup_position = htmlspecialchars($supervisor['position'] ?? '-');
+$sup_position = htmlspecialchars($exec_self ? $exec_self['display_position'] : ($supervisor['position'] ?? '-'));
 $sup_standing = htmlspecialchars($supervisor['academic_standing'] ?? '');
 
 $vp_academic = getExecutiveForDate($pdo, 'รองผู้อำนวยการฝ่ายวิชาการ', $doc_date);
@@ -223,7 +224,7 @@ $html .= '</tr>';
 $html .= '<tr>';
 $html .= '<td style="border: none; padding: 0;"></td>';
 if ($vp_academic) {
-    $html .= '<td style="text-align: center; border: none; padding: 0; padding-top: 5px;">(' . htmlspecialchars($vp_academic['executive_name']) . ')<br>รองผู้อำนวยการฝ่ายวิชาการ</td>';
+    $html .= '<td style="text-align: center; border: none; padding: 0; padding-top: 5px;">(' . htmlspecialchars($vp_academic['executive_name']) . ')<br>' . htmlspecialchars($vp_academic['display_position']) . '</td>';
 } else {
     $html .= '<td style="text-align: center; border: none; padding: 0; padding-top: 5px;">(.........................................................)<br>หัวหน้างาน/ฝ่ายวิชาการ</td>';
 }

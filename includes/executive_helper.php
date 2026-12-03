@@ -22,12 +22,19 @@ function ensureExecutiveTables($pdo) {
             executive_name VARCHAR(200) NOT NULL,
             user_id INT NULL,
             effective_date DATE NOT NULL,
+            is_acting TINYINT(1) NOT NULL DEFAULT 0,
             note VARCHAR(255) NULL,
             created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
             INDEX idx_pos_date (position, effective_date),
             INDEX idx_user_date (user_id, effective_date)
         ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
     ");
+
+    // Ensure is_acting column exists for existing installations
+    $col_acting = $pdo->query("SHOW COLUMNS FROM executive_settings LIKE 'is_acting'")->fetch();
+    if (!$col_acting) {
+        $pdo->exec("ALTER TABLE executive_settings ADD COLUMN is_acting TINYINT(1) NOT NULL DEFAULT 0 AFTER effective_date");
+    }
 
     $pdo->exec("
         CREATE TABLE IF NOT EXISTS executive_position_permissions (
@@ -66,6 +73,16 @@ function ensureExecutiveTables($pdo) {
 }
 
 /**
+ * Format position title, adding 'ครูทำหน้าที่' prefix when acting as Deputy Director.
+ */
+function formatExecutivePosition($position, $is_acting = 0) {
+    if (!empty($is_acting) && strpos($position, 'รองผู้อำนวยการ') !== false) {
+        return 'ครูทำหน้าที่' . $position;
+    }
+    return $position;
+}
+
+/**
  * Get the executive configured for a specific position on a given document date (Y-m-d).
  * Documents dated before any effective_date will not receive newer executives.
  */
@@ -84,7 +101,32 @@ function getExecutiveForDate($pdo, $position, $docDate) {
         LIMIT 1
     ");
     $stmt->execute([$position, $docDate]);
-    return $stmt->fetch();
+    $row = $stmt->fetch();
+    if ($row) {
+        $row['display_position'] = formatExecutivePosition($row['position'], $row['is_acting'] ?? 0);
+    }
+    return $row;
+}
+
+/**
+ * Get executive record by linked user_id on a given document date.
+ */
+function getExecutiveByUserIdForDate($pdo, $userId, $docDate) {
+    ensureExecutiveTables($pdo);
+    if (empty($userId)) return null;
+    $docDate = empty($docDate) ? date('Y-m-d') : date('Y-m-d', strtotime($docDate));
+    $stmt = $pdo->prepare("
+        SELECT * FROM executive_settings
+        WHERE user_id = ? AND effective_date <= ?
+        ORDER BY effective_date DESC, id DESC
+        LIMIT 1
+    ");
+    $stmt->execute([$userId, $docDate]);
+    $row = $stmt->fetch();
+    if ($row) {
+        $row['display_position'] = formatExecutivePosition($row['position'], $row['is_acting'] ?? 0);
+    }
+    return $row;
 }
 
 /**

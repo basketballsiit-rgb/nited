@@ -71,7 +71,8 @@ function formatThaiDateShort($dateStr) {
     ?>
     <div style="background: #fff; border-radius: 10px; padding: 18px; box-shadow: 0 2px 8px rgba(0,0,0,0.06); border-top: 4px solid <?php echo $color; ?>;">
         <div style="font-size: 13px; color: #666; font-weight: bold; margin-bottom: 8px;">
-            <i class="fas fa-user-tie" style="color: <?php echo $color; ?>;"></i> <?php echo htmlspecialchars($pos); ?>
+            <i class="fas fa-user-tie" style="color: <?php echo $color; ?>;"></i>
+            <?php echo htmlspecialchars($cur ? $cur['display_position'] : $pos); ?>
         </div>
         <?php if ($cur): ?>
             <div style="font-size: 17px; font-weight: bold; color: #1f2937; margin-bottom: 6px;">
@@ -176,7 +177,12 @@ function formatThaiDateShort($dateStr) {
                     <td style="padding: 12px; font-weight: bold; white-space: nowrap;">
                         <?php echo formatThaiDateShort($row['effective_date']); ?>
                     </td>
-                    <td style="padding: 12px;"><?php echo htmlspecialchars($row['position']); ?></td>
+                    <td style="padding: 12px;">
+                        <?php echo htmlspecialchars(formatExecutivePosition($row['position'], $row['is_acting'] ?? 0)); ?>
+                        <?php if (!empty($row['is_acting'])): ?>
+                            <span style="display:inline-block; margin-left:4px; background:#fef3c7; color:#92400e; padding:2px 6px; border-radius:4px; font-size:11px;">ปฏิบัติหน้าที่แทน</span>
+                        <?php endif; ?>
+                    </td>
                     <td style="padding: 12px; font-weight: bold; color: #1f2937;"><?php echo htmlspecialchars($row['executive_name']); ?></td>
                     <td style="padding: 12px; font-size: 13px; color: #555;">
                         <?php echo $row['linked_user_name'] ? htmlspecialchars($row['linked_user_name'] . ' (' . $row['linked_username'] . ')') : '<span style="color:#aaa;">- ไม่ได้ผูกบัญชี -</span>'; ?>
@@ -215,12 +221,18 @@ function formatThaiDateShort($dateStr) {
 
             <div style="margin-bottom: 15px;">
                 <label style="display: block; margin-bottom: 5px; font-weight: bold;">ตำแหน่ง <span style="color:red">*</span></label>
-                <select id="exec_position" name="position" class="form-control" style="width: 100%; padding: 8px; border: 1px solid #ccc; border-radius: 4px;" required>
+                <select id="exec_position" name="position" class="form-control" style="width: 100%; padding: 8px; border: 1px solid #ccc; border-radius: 4px;" onchange="toggleActingOption()" required>
                     <option value="">-- เลือกตำแหน่ง --</option>
                     <?php foreach ($positions as $pos): ?>
                         <option value="<?php echo htmlspecialchars($pos); ?>"><?php echo htmlspecialchars($pos); ?></option>
                     <?php endforeach; ?>
                 </select>
+                <div id="acting_wrapper" style="display: none; margin-top: 8px; padding: 8px 10px; background: #fffbeb; border: 1px solid #fde68a; border-radius: 6px;">
+                    <label style="font-size: 13px; color: #92400e; cursor: pointer; display: flex; align-items: center; gap: 8px; margin: 0;">
+                        <input type="checkbox" name="is_acting" id="exec_is_acting" value="1">
+                        <span>กรณีครูปฏิบัติหน้าที่แทน (เพิ่มคำนำหน้า <strong>"ครูทำหน้าที่"</strong> หน้าตำแหน่งในเอกสารทั้งหมด)</span>
+                    </label>
+                </div>
             </div>
 
             <div style="margin-bottom: 15px;">
@@ -266,17 +278,32 @@ function formatThaiDateShort($dateStr) {
 </div>
 
 <script>
+function toggleActingOption() {
+    const pos = document.getElementById('exec_position').value;
+    const wrapper = document.getElementById('acting_wrapper');
+    const cb = document.getElementById('exec_is_acting');
+    if (pos.indexOf('รองผู้อำนวยการ') !== -1) {
+        wrapper.style.display = 'block';
+    } else {
+        wrapper.style.display = 'none';
+        cb.checked = false;
+    }
+}
+
 function openExecModal() {
     document.getElementById('execModalTitle').innerText = 'เพิ่ม / เปลี่ยนแปลงผู้บริหาร';
     document.getElementById('execForm').reset();
     document.getElementById('exec_id').value = '';
+    document.getElementById('exec_is_acting').checked = false;
     document.getElementById('exec_effective_date').value = '<?php echo $today; ?>';
+    toggleActingOption();
     document.getElementById('execModal').style.display = 'flex';
 }
 
 function openExecModalForPosition(pos) {
     openExecModal();
     document.getElementById('exec_position').value = pos;
+    toggleActingOption();
 }
 
 function editExec(row) {
@@ -286,7 +313,9 @@ function editExec(row) {
     document.getElementById('exec_user_id').value = row.user_id || '';
     document.getElementById('exec_name').value = row.executive_name;
     document.getElementById('exec_effective_date').value = row.effective_date;
+    document.getElementById('exec_is_acting').checked = (parseInt(row.is_acting || 0, 10) === 1);
     document.getElementById('exec_note').value = row.note || '';
+    toggleActingOption();
     document.getElementById('execModal').style.display = 'flex';
 }
 
