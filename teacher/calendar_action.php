@@ -116,21 +116,19 @@ try {
         $evaluator_role_target = 'supervisor';
 
         if ($_SESSION['role'] === 'supervisor') {
-            // If the person booking is a supervisor, they must be evaluated by an executive who has can_evaluate permission
+            // If the person booking is a supervisor, they must be evaluated by an executive who has both can_evaluate and can_evaluate_supervisors permissions
             $stmt = $pdo->query("
                 SELECT u.id, u.name FROM users u
                 LEFT JOIN executive_position_permissions epp ON u.position = epp.position
-                WHERE u.role = 'executive' AND COALESCE(epp.can_evaluate, 1) = 1
+                WHERE u.role = 'executive' 
+                  AND COALESCE(epp.can_evaluate, 1) = 1
+                  AND COALESCE(epp.can_evaluate_supervisors, 1) = 1
             ");
             $eligible_evaluators = $stmt->fetchAll();
-            if (empty($eligible_evaluators)) {
-                $stmt = $pdo->query("SELECT id, name FROM users WHERE role = 'executive'");
-                $eligible_evaluators = $stmt->fetchAll();
-            }
             $evaluator_role_target = 'ผู้บริหาร';
 
             if (empty($eligible_evaluators)) {
-                echo json_encode(['status' => 'error', 'message' => 'ไม่มีผู้ใช้งานระดับ "ผู้บริหาร" ในระบบเลย กรุณาติดต่อผู้ดูแลระบบ']);
+                echo json_encode(['status' => 'error', 'message' => 'ไม่มีผู้ใช้งานระดับ "ผู้บริหาร" ที่มีสิทธิ์ประเมินคณะกรรมการนิเทศในระบบ กรุณาติดต่อผู้ดูแลระบบ']);
                 exit;
             }
         } else {

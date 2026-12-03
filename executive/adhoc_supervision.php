@@ -23,8 +23,12 @@ $stmt = $pdo->query("SELECT * FROM academic_years WHERE is_active = 1 LIMIT 1");
 $active_year = $stmt->fetch();
 $year_id = $active_year ? $active_year['id'] : 0;
 
-// Fetch teachers list (teachers + supervisors)
-$stmt = $pdo->query("SELECT id, name, department FROM users WHERE role IN ('teacher', 'supervisor') ORDER BY name ASC");
+// Fetch teachers list (include supervisors only if this executive has can_evaluate_supervisors permission)
+if (!empty($exec_perms['can_evaluate_supervisors'])) {
+    $stmt = $pdo->query("SELECT id, name, department FROM users WHERE role IN ('teacher', 'supervisor') ORDER BY name ASC");
+} else {
+    $stmt = $pdo->query("SELECT id, name, department FROM users WHERE role = 'teacher' ORDER BY name ASC");
+}
 $teachers = $stmt->fetchAll();
 ?>
 

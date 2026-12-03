@@ -110,8 +110,9 @@ function formatThaiDateShort($dateStr) {
                         <th style="padding: 12px;">ตำแหน่งผู้บริหาร</th>
                         <th style="padding: 12px; text-align: center;">ดูแดชบอร์ดและรายงาน</th>
                         <th style="padding: 12px; text-align: center;">นิเทศเร่งด่วน (Walk-in)</th>
-                        <th style="padding: 12px; text-align: center;">ประเมินการสอน / รับคำขอนิเทศ</th>
+                        <th style="padding: 12px; text-align: center;">ประเมินการสอน (ครูทั่วไป)</th>
                         <th style="padding: 12px; text-align: center;">ตรวจแผนการจัดการเรียนรู้</th>
+                        <th style="padding: 12px; text-align: center;">ประเมินคณะกรรมการนิเทศ<br><small style="font-weight: normal; color: #666;">(กรณีระดับวิชาการสูงกว่า)</small></th>
                     </tr>
                 </thead>
                 <tbody>
@@ -131,6 +132,9 @@ function formatThaiDateShort($dateStr) {
                         </td>
                         <td style="padding: 12px; text-align: center;">
                             <input type="checkbox" name="perms[<?php echo htmlspecialchars($pos); ?>][can_review_plans]" value="1" <?php echo !empty($p['can_review_plans']) ? 'checked' : ''; ?> style="width: 18px; height: 18px; cursor: pointer;">
+                        </td>
+                        <td style="padding: 12px; text-align: center;">
+                            <input type="checkbox" name="perms[<?php echo htmlspecialchars($pos); ?>][can_evaluate_supervisors]" value="1" <?php echo !empty($p['can_evaluate_supervisors']) ? 'checked' : ''; ?> style="width: 18px; height: 18px; cursor: pointer;">
                         </td>
                     </tr>
                     <?php endforeach; ?>

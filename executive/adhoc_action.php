@@ -33,6 +33,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         exit;
     }
 
+    // Check if target is a supervisor when executive lacks can_evaluate_supervisors permission
+    if (empty($exec_perms['can_evaluate_supervisors'])) {
+        $stmt_role = $pdo->prepare("SELECT role FROM users WHERE id = ?");
+        $stmt_role->execute([$teacher_id]);
+        if ($stmt_role->fetchColumn() === 'supervisor') {
+            echo json_encode(['status' => 'error', 'message' => 'ตำแหน่งของท่านไม่มีสิทธิ์ประเมินคณะกรรมการนิเทศ สามารถประเมินได้เฉพาะครูผู้สอนเท่านั้น']);
+            exit;
+        }
+    }
+
     try {
         // Set scheduled_date to current time, and end_time to +1 hour
         $current_datetime = date('Y-m-d H:i:s');

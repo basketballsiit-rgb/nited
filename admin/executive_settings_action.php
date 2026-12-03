@@ -74,13 +74,14 @@ try {
         $perms = $_POST['perms'] ?? [];
         $stmt = $pdo->prepare("
             INSERT INTO executive_position_permissions 
-                (position, can_view_dashboard, can_adhoc_supervision, can_evaluate, can_review_plans)
-            VALUES (?, ?, ?, ?, ?)
+                (position, can_view_dashboard, can_adhoc_supervision, can_evaluate, can_review_plans, can_evaluate_supervisors)
+            VALUES (?, ?, ?, ?, ?, ?)
             ON DUPLICATE KEY UPDATE
                 can_view_dashboard = VALUES(can_view_dashboard),
                 can_adhoc_supervision = VALUES(can_adhoc_supervision),
                 can_evaluate = VALUES(can_evaluate),
-                can_review_plans = VALUES(can_review_plans)
+                can_review_plans = VALUES(can_review_plans),
+                can_evaluate_supervisors = VALUES(can_evaluate_supervisors)
         ");
 
         foreach ($valid_positions as $pos) {
@@ -89,7 +90,8 @@ try {
             $can_adhoc_supervision = isset($p['can_adhoc_supervision']) ? 1 : 0;
             $can_evaluate = isset($p['can_evaluate']) ? 1 : 0;
             $can_review_plans = isset($p['can_review_plans']) ? 1 : 0;
-            $stmt->execute([$pos, $can_view_dashboard, $can_adhoc_supervision, $can_evaluate, $can_review_plans]);
+            $can_evaluate_supervisors = isset($p['can_evaluate_supervisors']) ? 1 : 0;
+            $stmt->execute([$pos, $can_view_dashboard, $can_adhoc_supervision, $can_evaluate, $can_review_plans, $can_evaluate_supervisors]);
         }
 
         echo json_encode(['status' => 'success', 'message' => 'บันทึกสิทธิ์การใช้งานตามตำแหน่งเรียบร้อยแล้ว']);

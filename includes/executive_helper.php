@@ -36,22 +36,29 @@ function ensureExecutiveTables($pdo) {
             can_adhoc_supervision TINYINT(1) NOT NULL DEFAULT 1,
             can_evaluate TINYINT(1) NOT NULL DEFAULT 1,
             can_review_plans TINYINT(1) NOT NULL DEFAULT 1,
+            can_evaluate_supervisors TINYINT(1) NOT NULL DEFAULT 1,
             updated_at DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
         ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
     ");
 
+    // Ensure can_evaluate_supervisors column exists for existing installations
+    $col_check = $pdo->query("SHOW COLUMNS FROM executive_position_permissions LIKE 'can_evaluate_supervisors'")->fetch();
+    if (!$col_check) {
+        $pdo->exec("ALTER TABLE executive_position_permissions ADD COLUMN can_evaluate_supervisors TINYINT(1) NOT NULL DEFAULT 1 AFTER can_review_plans");
+    }
+
     // Seed default permissions for the 4 executive positions if not already present
     $defaults = [
-        ['ผู้อำนวยการ', 1, 0, 1, 1],
-        ['รองผู้อำนวยการฝ่ายวิชาการ', 1, 1, 1, 1],
-        ['รองผู้อำนวยการฝ่ายยุทธศาสตร์และแผนงาน', 1, 1, 1, 1],
-        ['รองผู้อำนวยการฝ่ายกิจการนักเรียน นักศึกษา', 1, 1, 1, 1],
+        ['ผู้อำนวยการ', 1, 0, 1, 1, 1],
+        ['รองผู้อำนวยการฝ่ายวิชาการ', 1, 1, 1, 1, 1],
+        ['รองผู้อำนวยการฝ่ายยุทธศาสตร์และแผนงาน', 1, 1, 1, 1, 1],
+        ['รองผู้อำนวยการฝ่ายกิจการนักเรียน นักศึกษา', 1, 1, 1, 1, 1],
     ];
 
     $stmt = $pdo->prepare("
         INSERT IGNORE INTO executive_position_permissions 
-        (position, can_view_dashboard, can_adhoc_supervision, can_evaluate, can_review_plans) 
-        VALUES (?, ?, ?, ?, ?)
+        (position, can_view_dashboard, can_adhoc_supervision, can_evaluate, can_review_plans, can_evaluate_supervisors) 
+        VALUES (?, ?, ?, ?, ?, ?)
     ");
     foreach ($defaults as $row) {
         $stmt->execute($row);
@@ -133,6 +140,7 @@ function getExecutivePositionPermissions($pdo, $position) {
         'can_adhoc_supervision' => (strpos($position, 'รองผู้อำนวยการ') !== false) ? 1 : 0,
         'can_evaluate' => 1,
         'can_review_plans' => 1,
+        'can_evaluate_supervisors' => 1,
     ];
 }
 ?>
