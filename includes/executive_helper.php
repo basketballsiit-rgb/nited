@@ -23,6 +23,7 @@ function ensureExecutiveTables($pdo) {
             user_id INT NULL,
             effective_date DATE NOT NULL,
             is_acting TINYINT(1) NOT NULL DEFAULT 0,
+            acting_title VARCHAR(255) NULL,
             note VARCHAR(255) NULL,
             created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
             INDEX idx_pos_date (position, effective_date),
@@ -30,10 +31,14 @@ function ensureExecutiveTables($pdo) {
         ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
     ");
 
-    // Ensure is_acting column exists for existing installations
+    // Ensure is_acting and acting_title columns exist for existing installations
     $col_acting = $pdo->query("SHOW COLUMNS FROM executive_settings LIKE 'is_acting'")->fetch();
     if (!$col_acting) {
         $pdo->exec("ALTER TABLE executive_settings ADD COLUMN is_acting TINYINT(1) NOT NULL DEFAULT 0 AFTER effective_date");
+    }
+    $col_acting_title = $pdo->query("SHOW COLUMNS FROM executive_settings LIKE 'acting_title'")->fetch();
+    if (!$col_acting_title) {
+        $pdo->exec("ALTER TABLE executive_settings ADD COLUMN acting_title VARCHAR(255) NULL AFTER is_acting");
     }
 
     $pdo->exec("
@@ -73,9 +78,13 @@ function ensureExecutiveTables($pdo) {
 }
 
 /**
- * Format position title, adding 'ครูทำหน้าที่' prefix when acting as Deputy Director.
+ * Format position title, using custom acting_title if provided, or 'ครูทำหน้าที่' prefix when is_acting = 1.
  */
-function formatExecutivePosition($position, $is_acting = 0) {
+function formatExecutivePosition($position, $is_acting = 0, $acting_title = '') {
+    $acting_title = trim((string)$acting_title);
+    if ($acting_title !== '') {
+        return $acting_title;
+    }
     if (!empty($is_acting) && strpos($position, 'รองผู้อำนวยการ') !== false) {
         return 'ครูทำหน้าที่' . $position;
     }
@@ -103,7 +112,7 @@ function getExecutiveForDate($pdo, $position, $docDate) {
     $stmt->execute([$position, $docDate]);
     $row = $stmt->fetch();
     if ($row) {
-        $row['display_position'] = formatExecutivePosition($row['position'], $row['is_acting'] ?? 0);
+        $row['display_position'] = formatExecutivePosition($row['position'], $row['is_acting'] ?? 0, $row['acting_title'] ?? '');
     }
     return $row;
 }
@@ -124,7 +133,7 @@ function getExecutiveByUserIdForDate($pdo, $userId, $docDate) {
     $stmt->execute([$userId, $docDate]);
     $row = $stmt->fetch();
     if ($row) {
-        $row['display_position'] = formatExecutivePosition($row['position'], $row['is_acting'] ?? 0);
+        $row['display_position'] = formatExecutivePosition($row['position'], $row['is_acting'] ?? 0, $row['acting_title'] ?? '');
     }
     return $row;
 }

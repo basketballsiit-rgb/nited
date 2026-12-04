@@ -23,7 +23,8 @@ try {
         $executive_name = trim($_POST['executive_name'] ?? '');
         $user_id = !empty($_POST['user_id']) ? intval($_POST['user_id']) : null;
         $effective_date = trim($_POST['effective_date'] ?? '');
-        $is_acting = (isset($_POST['is_acting']) && $_POST['is_acting'] == '1' && strpos($position, 'รองผู้อำนวยการ') !== false) ? 1 : 0;
+        $acting_title = (strpos($position, 'รองผู้อำนวยการ') !== false) ? trim($_POST['acting_title'] ?? '') : '';
+        $is_acting = ($acting_title !== '') ? 1 : 0;
         $note = trim($_POST['note'] ?? '');
         $sync_user = isset($_POST['sync_user_position']) && $_POST['sync_user_position'] == '1';
 
@@ -43,16 +44,16 @@ try {
         if ($id > 0) {
             $stmt = $pdo->prepare("
                 UPDATE executive_settings 
-                SET position = ?, executive_name = ?, user_id = ?, effective_date = ?, is_acting = ?, note = ?
+                SET position = ?, executive_name = ?, user_id = ?, effective_date = ?, is_acting = ?, acting_title = ?, note = ?
                 WHERE id = ?
             ");
-            $stmt->execute([$position, $executive_name, $user_id, $effective_date, $is_acting, $note, $id]);
+            $stmt->execute([$position, $executive_name, $user_id, $effective_date, $is_acting, $acting_title ?: null, $note, $id]);
         } else {
             $stmt = $pdo->prepare("
-                INSERT INTO executive_settings (position, executive_name, user_id, effective_date, is_acting, note)
-                VALUES (?, ?, ?, ?, ?, ?)
+                INSERT INTO executive_settings (position, executive_name, user_id, effective_date, is_acting, acting_title, note)
+                VALUES (?, ?, ?, ?, ?, ?, ?)
             ");
-            $stmt->execute([$position, $executive_name, $user_id, $effective_date, $is_acting, $note]);
+            $stmt->execute([$position, $executive_name, $user_id, $effective_date, $is_acting, $acting_title ?: null, $note]);
         }
 
         // Sync linked user's role & position if requested and effective_date <= today

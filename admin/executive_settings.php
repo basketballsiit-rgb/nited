@@ -178,9 +178,9 @@ function formatThaiDateShort($dateStr) {
                         <?php echo formatThaiDateShort($row['effective_date']); ?>
                     </td>
                     <td style="padding: 12px;">
-                        <?php echo htmlspecialchars(formatExecutivePosition($row['position'], $row['is_acting'] ?? 0)); ?>
-                        <?php if (!empty($row['is_acting'])): ?>
-                            <span style="display:inline-block; margin-left:4px; background:#fef3c7; color:#92400e; padding:2px 6px; border-radius:4px; font-size:11px;">ปฏิบัติหน้าที่แทน</span>
+                        <?php echo htmlspecialchars(formatExecutivePosition($row['position'], $row['is_acting'] ?? 0, $row['acting_title'] ?? '')); ?>
+                        <?php if (!empty($row['is_acting']) || !empty($row['acting_title'])): ?>
+                            <span style="display:inline-block; margin-left:4px; background:#fef3c7; color:#92400e; padding:2px 6px; border-radius:4px; font-size:11px;">รักษาการ/ปฏิบัติหน้าที่แทน</span>
                         <?php endif; ?>
                     </td>
                     <td style="padding: 12px; font-weight: bold; color: #1f2937;"><?php echo htmlspecialchars($row['executive_name']); ?></td>
@@ -227,11 +227,11 @@ function formatThaiDateShort($dateStr) {
                         <option value="<?php echo htmlspecialchars($pos); ?>"><?php echo htmlspecialchars($pos); ?></option>
                     <?php endforeach; ?>
                 </select>
-                <div id="acting_wrapper" style="display: none; margin-top: 8px; padding: 8px 10px; background: #fffbeb; border: 1px solid #fde68a; border-radius: 6px;">
-                    <label style="font-size: 13px; color: #92400e; cursor: pointer; display: flex; align-items: center; gap: 8px; margin: 0;">
-                        <input type="checkbox" name="is_acting" id="exec_is_acting" value="1">
-                        <span>กรณีครูปฏิบัติหน้าที่แทน (เพิ่มคำนำหน้า <strong>"ครูทำหน้าที่"</strong> หน้าตำแหน่งในเอกสารทั้งหมด)</span>
+                <div id="acting_wrapper" style="display: none; margin-top: 8px; padding: 10px 12px; background: #fffbeb; border: 1px solid #fde68a; border-radius: 6px;">
+                    <label for="exec_acting_title" style="display: block; font-size: 13px; color: #92400e; font-weight: bold; margin-bottom: 5px;">
+                        กรณีครูทำหน้าที่รักษาการแทน (ระบุข้อความตำแหน่งที่จะแสดงในเอกสาร)
                     </label>
+                    <input type="text" name="acting_title" id="exec_acting_title" class="form-control" style="width: 100%; padding: 8px; border: 1px solid #fcd34d; border-radius: 4px; box-sizing: border-box;" placeholder="เช่น ครูทำหน้าที่รองผู้อำนวยการฝ่ายวิชาการ (ปล่อยว่างไว้หากใช้ชื่อตำแหน่งปกติ)">
                 </div>
             </div>
 
@@ -281,12 +281,12 @@ function formatThaiDateShort($dateStr) {
 function toggleActingOption() {
     const pos = document.getElementById('exec_position').value;
     const wrapper = document.getElementById('acting_wrapper');
-    const cb = document.getElementById('exec_is_acting');
+    const input = document.getElementById('exec_acting_title');
     if (pos.indexOf('รองผู้อำนวยการ') !== -1) {
         wrapper.style.display = 'block';
     } else {
         wrapper.style.display = 'none';
-        cb.checked = false;
+        input.value = '';
     }
 }
 
@@ -294,7 +294,7 @@ function openExecModal() {
     document.getElementById('execModalTitle').innerText = 'เพิ่ม / เปลี่ยนแปลงผู้บริหาร';
     document.getElementById('execForm').reset();
     document.getElementById('exec_id').value = '';
-    document.getElementById('exec_is_acting').checked = false;
+    document.getElementById('exec_acting_title').value = '';
     document.getElementById('exec_effective_date').value = '<?php echo $today; ?>';
     toggleActingOption();
     document.getElementById('execModal').style.display = 'flex';
@@ -313,7 +313,7 @@ function editExec(row) {
     document.getElementById('exec_user_id').value = row.user_id || '';
     document.getElementById('exec_name').value = row.executive_name;
     document.getElementById('exec_effective_date').value = row.effective_date;
-    document.getElementById('exec_is_acting').checked = (parseInt(row.is_acting || 0, 10) === 1);
+    document.getElementById('exec_acting_title').value = row.acting_title || (parseInt(row.is_acting || 0, 10) === 1 ? 'ครูทำหน้าที่' + row.position : '');
     document.getElementById('exec_note').value = row.note || '';
     toggleActingOption();
     document.getElementById('execModal').style.display = 'flex';
