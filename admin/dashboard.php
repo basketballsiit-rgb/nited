@@ -172,6 +172,34 @@ $stmt_workload = $pdo->prepare("
 ");
 $stmt_workload->execute([$year_id]);
 $reviewer_workload = $stmt_workload->fetchAll();
+
+// Fetch detailed list of completed supervisions for selected year
+$stmt_sup_details = $pdo->prepare("
+    SELECT s.id, s.subject_code, s.subject_name, s.level, s.scheduled_date, s.end_time, s.teaching_department,
+           t.name as teacher_name, t.department as teacher_department,
+           su.name as supervisor_name
+    FROM supervisions s
+    JOIN users t ON s.teacher_id = t.id
+    LEFT JOIN users su ON s.supervisor_id = su.id
+    WHERE s.academic_year_id = ? AND s.status = 'completed'
+    ORDER BY s.scheduled_date DESC
+");
+$stmt_sup_details->execute([$year_id]);
+$completed_supervision_list = $stmt_sup_details->fetchAll();
+
+// Fetch detailed list of submitted lesson plans for selected year
+$stmt_lp_details = $pdo->prepare("
+    SELECT lp.id, lp.subject_code, lp.subject_name, lp.level, lp.file_path, lp.status, lp.submitted_at,
+           t.name as teacher_name, t.department as teacher_department,
+           r.name as reviewer_name
+    FROM lesson_plans lp
+    JOIN users t ON lp.teacher_id = t.id
+    LEFT JOIN users r ON lp.reviewer_id = r.id
+    WHERE lp.academic_year_id = ?
+    ORDER BY lp.submitted_at DESC
+");
+$stmt_lp_details->execute([$year_id]);
+$submitted_plan_list = $stmt_lp_details->fetchAll();
 ?>
 
 <div class="content-header" style="margin-top: 40px; margin-bottom: 20px;">
@@ -276,6 +304,180 @@ $reviewer_workload = $stmt_workload->fetchAll();
         <p style="text-align: center; color: #888; margin-top: 20px;">ยังไม่มีข้อมูลการประเมินในเทอมนี้</p>
     <?php endif; ?>
 </div>
+
+<!-- Collapsible Section 1: Completed Supervisions Detail -->
+<div class="content-card" style="margin-bottom: 25px;">
+    <div onclick="toggleSection('supDetailsBody', 'supDetailsIcon', 'supDetailsLabel')" style="display: flex; justify-content: space-between; align-items: center; cursor: pointer; user-select: none; flex-wrap: wrap; gap: 10px;">
+        <div style="display: flex; align-items: center; gap: 10px;">
+            <h3 style="margin: 0;"><i class="fas fa-clipboard-check" style="color: #198754;"></i> รายละเอียดการนิเทศที่ได้รับการนิเทศแล้ว</h3>
+            <span style="background: #d1e7dd; color: #0f5132; padding: 3px 10px; border-radius: 12px; font-size: 13px; font-weight: bold;">
+                <?php echo count($completed_supervision_list); ?> รายการ
+            </span>
+        </div>
+        <button type="button" style="background: #f8f9fa; border: 1px solid #ddd; padding: 6px 14px; border-radius: 6px; cursor: pointer; font-size: 13px; color: #333; display: flex; align-items: center; gap: 6px;">
+            <span id="supDetailsLabel">แสดงรายละเอียด</span>
+            <i id="supDetailsIcon" class="fas fa-chevron-down"></i>
+        </button>
+    </div>
+
+    <div id="supDetailsBody" style="display: none; margin-top: 15px; border-top: 1px solid #eee; padding-top: 15px;">
+        <?php if (!empty($completed_supervision_list)): ?>
+            <div style="margin-bottom: 12px;">
+                <input type="text" onkeyup="filterTable('supDetailsTable', this.value)" placeholder="ค้นหาชื่อครู, สาขาวิชา, รายวิชา หรือกรรมการ..." style="width: 100%; max-width: 380px; padding: 8px 12px; border: 1px solid #ccc; border-radius: 6px;">
+            </div>
+            <div style="overflow-x: auto; max-height: 450px; overflow-y: auto;">
+                <table id="supDetailsTable" style="width: 100%; border-collapse: collapse; text-align: left; font-size: 14px;">
+                    <thead style="position: sticky; top: 0; background-color: #f8f9fa; z-index: 1;">
+                        <tr>
+                            <th style="padding: 10px; border-bottom: 2px solid #ddd; width: 50px; text-align: center;">ลำดับ</th>
+                            <th style="padding: 10px; border-bottom: 2px solid #ddd;">วันเวลาที่นิเทศ</th>
+                            <th style="padding: 10px; border-bottom: 2px solid #ddd;">ครูผู้รับการนิเทศ / สาขาวิชา</th>
+                            <th style="padding: 10px; border-bottom: 2px solid #ddd;">รายวิชา / ระดับชั้น</th>
+                            <th style="padding: 10px; border-bottom: 2px solid #ddd;">กรรมการผู้นิเทศ</th>
+                            <th style="padding: 10px; border-bottom: 2px solid #ddd; text-align: center;">เอกสาร</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <?php foreach ($completed_supervision_list as $idx => $sup):
+                            $dept = !empty($sup['teaching_department']) ? $sup['teaching_department'] : ($sup['teacher_department'] ?? '-');
+                        ?>
+                        <tr style="border-bottom: 1px solid #eee;">
+                            <td style="padding: 10px; text-align: center;"><?php echo $idx + 1; ?></td>
+                            <td style="padding: 10px; white-space: nowrap;">
+                                <?php echo date('d/m/Y', strtotime($sup['scheduled_date'])); ?><br>
+                                <small style="color: #666;"><?php echo date('H:i', strtotime($sup['scheduled_date'])) . ' - ' . date('H:i', strtotime($sup['end_time'])); ?> น.</small>
+                            </td>
+                            <td style="padding: 10px;">
+                                <strong><?php echo htmlspecialchars($sup['teacher_name']); ?></strong><br>
+                                <small style="color: #666;"><?php echo htmlspecialchars($dept); ?></small>
+                            </td>
+                            <td style="padding: 10px;">
+                                <?php echo htmlspecialchars($sup['subject_code'] . ' ' . $sup['subject_name']); ?><br>
+                                <small style="color: #666;">ระดับ: <?php echo htmlspecialchars($sup['level']); ?></small>
+                            </td>
+                            <td style="padding: 10px;"><?php echo htmlspecialchars($sup['supervisor_name'] ?? '-'); ?></td>
+                            <td style="padding: 10px; text-align: center;">
+                                <a href="/nited/teacher/export_observation_pdf.php?id=<?php echo $sup['id']; ?>" target="_blank" style="background: #dc3545; color: #fff; padding: 4px 10px; border-radius: 4px; text-decoration: none; font-size: 12px; white-space: nowrap;">
+                                    <i class="fas fa-file-pdf"></i> PDF
+                                </a>
+                            </td>
+                        </tr>
+                        <?php endforeach; ?>
+                    </tbody>
+                </table>
+            </div>
+        <?php else: ?>
+            <p style="text-align: center; color: #888; padding: 15px 0; margin: 0;">ยังไม่มีรายการนิเทศที่เสร็จสิ้นในภาคเรียนนี้</p>
+        <?php endif; ?>
+    </div>
+</div>
+
+<!-- Collapsible Section 2: Submitted Lesson Plans Detail -->
+<div class="content-card" style="margin-bottom: 30px;">
+    <div onclick="toggleSection('lpDetailsBody', 'lpDetailsIcon', 'lpDetailsLabel')" style="display: flex; justify-content: space-between; align-items: center; cursor: pointer; user-select: none; flex-wrap: wrap; gap: 10px;">
+        <div style="display: flex; align-items: center; gap: 10px;">
+            <h3 style="margin: 0;"><i class="fas fa-file-upload" style="color: #667eea;"></i> รายละเอียดแผนการจัดการเรียนรู้ที่ได้ส่งมาแล้ว</h3>
+            <span style="background: #e0e7ff; color: #3730a3; padding: 3px 10px; border-radius: 12px; font-size: 13px; font-weight: bold;">
+                <?php echo count($submitted_plan_list); ?> รายการ
+            </span>
+        </div>
+        <button type="button" style="background: #f8f9fa; border: 1px solid #ddd; padding: 6px 14px; border-radius: 6px; cursor: pointer; font-size: 13px; color: #333; display: flex; align-items: center; gap: 6px;">
+            <span id="lpDetailsLabel">แสดงรายละเอียด</span>
+            <i id="lpDetailsIcon" class="fas fa-chevron-down"></i>
+        </button>
+    </div>
+
+    <div id="lpDetailsBody" style="display: none; margin-top: 15px; border-top: 1px solid #eee; padding-top: 15px;">
+        <?php if (!empty($submitted_plan_list)): ?>
+            <div style="margin-bottom: 12px;">
+                <input type="text" onkeyup="filterTable('lpDetailsTable', this.value)" placeholder="ค้นหาชื่อครู, สาขาวิชา, รายวิชา, กรรมการ หรือสถานะ..." style="width: 100%; max-width: 380px; padding: 8px 12px; border: 1px solid #ccc; border-radius: 6px;">
+            </div>
+            <div style="overflow-x: auto; max-height: 450px; overflow-y: auto;">
+                <table id="lpDetailsTable" style="width: 100%; border-collapse: collapse; text-align: left; font-size: 14px;">
+                    <thead style="position: sticky; top: 0; background-color: #f8f9fa; z-index: 1;">
+                        <tr>
+                            <th style="padding: 10px; border-bottom: 2px solid #ddd; width: 50px; text-align: center;">ลำดับ</th>
+                            <th style="padding: 10px; border-bottom: 2px solid #ddd;">วันที่ส่ง</th>
+                            <th style="padding: 10px; border-bottom: 2px solid #ddd;">ครูผู้ส่ง / สาขาวิชา</th>
+                            <th style="padding: 10px; border-bottom: 2px solid #ddd;">รายวิชา / ระดับชั้น</th>
+                            <th style="padding: 10px; border-bottom: 2px solid #ddd;">กรรมการผู้ตรวจ</th>
+                            <th style="padding: 10px; border-bottom: 2px solid #ddd; text-align: center;">สถานะ</th>
+                            <th style="padding: 10px; border-bottom: 2px solid #ddd; text-align: center;">ไฟล์แผนฯ</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <?php foreach ($submitted_plan_list as $idx => $lp): ?>
+                        <tr style="border-bottom: 1px solid #eee;">
+                            <td style="padding: 10px; text-align: center;"><?php echo $idx + 1; ?></td>
+                            <td style="padding: 10px; white-space: nowrap;">
+                                <?php echo date('d/m/Y', strtotime($lp['submitted_at'])); ?><br>
+                                <small style="color: #666;"><?php echo date('H:i', strtotime($lp['submitted_at'])); ?> น.</small>
+                            </td>
+                            <td style="padding: 10px;">
+                                <strong><?php echo htmlspecialchars($lp['teacher_name']); ?></strong><br>
+                                <small style="color: #666;"><?php echo htmlspecialchars($lp['teacher_department'] ?? '-'); ?></small>
+                            </td>
+                            <td style="padding: 10px;">
+                                <?php echo htmlspecialchars($lp['subject_code'] . ' ' . $lp['subject_name']); ?><br>
+                                <small style="color: #666;">ระดับ: <?php echo htmlspecialchars($lp['level']); ?></small>
+                            </td>
+                            <td style="padding: 10px;"><?php echo htmlspecialchars($lp['reviewer_name'] ?? '-'); ?></td>
+                            <td style="padding: 10px; text-align: center; white-space: nowrap;">
+                                <?php if ($lp['status'] === 'pending'): ?>
+                                    <span style="background-color: #ffc107; color: #000; padding: 3px 10px; border-radius: 12px; font-size: 12px; font-weight: bold;">รอการตรวจ</span>
+                                <?php elseif ($lp['status'] === 'approved'): ?>
+                                    <span style="background-color: #198754; color: #fff; padding: 3px 10px; border-radius: 12px; font-size: 12px; font-weight: bold;">ตรวจแล้ว (ผ่าน)</span>
+                                <?php elseif ($lp['status'] === 'revision'): ?>
+                                    <span style="background-color: #fd7e14; color: #fff; padding: 3px 10px; border-radius: 12px; font-size: 12px; font-weight: bold;">กลับไปแก้ไข</span>
+                                <?php elseif ($lp['status'] === 'rejected'): ?>
+                                    <span style="background-color: #dc3545; color: #fff; padding: 3px 10px; border-radius: 12px; font-size: 12px; font-weight: bold;">ไม่ผ่าน</span>
+                                <?php endif; ?>
+                            </td>
+                            <td style="padding: 10px; text-align: center;">
+                                <?php if (!empty($lp['file_path'])): ?>
+                                    <a href="/nited/<?php echo htmlspecialchars($lp['file_path']); ?>" target="_blank" style="color: #0d6efd; text-decoration: none; font-size: 13px; white-space: nowrap;">
+                                        <i class="fas fa-download"></i> โหลดไฟล์
+                                    </a>
+                                <?php else: ?>
+                                    -
+                                <?php endif; ?>
+                            </td>
+                        </tr>
+                        <?php endforeach; ?>
+                    </tbody>
+                </table>
+            </div>
+        <?php else: ?>
+            <p style="text-align: center; color: #888; padding: 15px 0; margin: 0;">ยังไม่มีการส่งแผนการจัดการเรียนรู้ในภาคเรียนนี้</p>
+        <?php endif; ?>
+    </div>
+</div>
+
+<script>
+function toggleSection(bodyId, iconId, labelId) {
+    const body = document.getElementById(bodyId);
+    const icon = document.getElementById(iconId);
+    const label = document.getElementById(labelId);
+    if (body.style.display === 'none') {
+        body.style.display = 'block';
+        icon.className = 'fas fa-chevron-up';
+        label.innerText = 'ซ่อนรายละเอียด';
+    } else {
+        body.style.display = 'none';
+        icon.className = 'fas fa-chevron-down';
+        label.innerText = 'แสดงรายละเอียด';
+    }
+}
+
+function filterTable(tableId, query) {
+    const filter = query.toLowerCase().trim();
+    const rows = document.querySelectorAll('#' + tableId + ' tbody tr');
+    rows.forEach(row => {
+        const text = row.innerText.toLowerCase();
+        row.style.display = text.includes(filter) ? '' : 'none';
+    });
+}
+</script>
 
 <script>
     document.addEventListener('DOMContentLoaded', function () {
