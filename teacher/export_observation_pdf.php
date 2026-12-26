@@ -93,25 +93,25 @@ $html = '
 <style>
     body, div, span, p {
         font-family: "sarabun", sans-serif;
-        font-size: 13pt;
+        font-size: 11pt;
         color: #000;
         line-height: 1.5;
     }
     table, th, td {
         font-family: "sarabun", sans-serif;
-        font-size: 13pt;
+        font-size: 11pt;
         line-height: 1.5;
     }
     .header {
         text-align: center;
-        font-size: 13pt;
+        font-size: 11pt;
         font-weight: bold;
         line-height: 1.5;
         margin-bottom: 6px;
     }
     .paragraph-intro {
         text-align: center;
-        font-size: 13pt;
+        font-size: 11pt;
         font-weight: normal;
         line-height: 1.5;
         margin-bottom: 10px;
@@ -147,7 +147,7 @@ $html = '
     }
     .sig-box {
         text-align: center;
-        font-size: 13pt;
+        font-size: 11pt;
         font-weight: bold;
         line-height: 1.5;
     }
@@ -219,8 +219,8 @@ $html .= '<table class="signature-area"><tr>';
 $html .= '<td style="width: 50%;" class="sig-box">';
 $html .= '<table style="width: 100%; border: none; margin-top: 20px;">';
 $html .= '<tr>';
-$html .= '<td style="width: 25%; text-align: right; vertical-align: middle; border: none; padding: 0; font-size: 13pt; font-weight: normal;">(ลงชื่อ)</td>';
-$html .= '<td style="width: 75%; text-align: center; vertical-align: middle; border: none; padding: 0; font-size: 13pt; font-weight: normal;">';
+$html .= '<td style="width: 25%; text-align: right; vertical-align: middle; border: none; padding: 0; font-size: 11pt; font-weight: normal;">(ลงชื่อ)</td>';
+$html .= '<td style="width: 75%; text-align: center; vertical-align: middle; border: none; padding: 0; font-size: 11pt; font-weight: normal;">';
 
 $teacher_sig = $supervision['teacher_signature_path'] ?? '';
 $t_sig_local = !empty($teacher_sig) ? __DIR__ . '/..' . str_replace('/nited', '', $teacher_sig) : '';
@@ -235,11 +235,11 @@ $html .= '</td>';
 $html .= '</tr>';
 $html .= '<tr>';
 $html .= '<td style="border: none; padding: 0;"></td>';
-$html .= '<td style="text-align: center; border: none; padding: 0; font-size: 13pt; font-weight: normal;">';
+$html .= '<td style="text-align: center; border: none; padding: 0; font-size: 11pt; font-weight: normal;">';
 $html .= '(' . $teacher_name . ')<br>';
 $html .= 'ครูผู้สอน / ผู้รับการนิเทศ<br>';
 if (!empty($supervision['teacher_signed_at'])) {
-    $html .= '<span style="font-size: 11pt; color: #555;">วันที่รับทราบ: ' . date('d/m/Y', strtotime($supervision['teacher_signed_at'])) . '</span>';
+    $html .= '<span style="font-size: 9pt; color: #555;">วันที่รับทราบ: ' . date('d/m/Y', strtotime($supervision['teacher_signed_at'])) . '</span>';
 }
 $html .= '</td>';
 $html .= '</tr>';
@@ -250,8 +250,8 @@ $html .= '</td>';
 $html .= '<td style="width: 50%;" class="sig-box">';
 $html .= '<table style="width: 100%; border: none; margin-top: 20px;">';
 $html .= '<tr>';
-$html .= '<td style="width: 25%; text-align: right; vertical-align: middle; border: none; padding: 0; font-size: 13pt; font-weight: normal;">(ลงชื่อ)</td>';
-$html .= '<td style="width: 75%; text-align: center; vertical-align: middle; border: none; padding: 0; font-size: 13pt; font-weight: normal;">';
+$html .= '<td style="width: 25%; text-align: right; vertical-align: middle; border: none; padding: 0; font-size: 11pt; font-weight: normal;">(ลงชื่อ)</td>';
+$html .= '<td style="width: 75%; text-align: center; vertical-align: middle; border: none; padding: 0; font-size: 11pt; font-weight: normal;">';
 if (!empty($sig_local) && file_exists($sig_local)) {
     $html .= '<img src="' . $sig_local . '" style="max-height: 50px; max-width: 150px;">';
 } else {
@@ -261,7 +261,7 @@ $html .= '</td>';
 $html .= '</tr>';
 $html .= '<tr>';
 $html .= '<td style="border: none; padding: 0;"></td>';
-$html .= '<td style="text-align: center; border: none; padding: 0; font-size: 13pt; font-weight: normal;">';
+$html .= '<td style="text-align: center; border: none; padding: 0; font-size: 11pt; font-weight: normal;">';
 $html .= '(' . $supervisor_name . ')<br>';
 $html .= 'กรรมการนิเทศ';
 $html .= '</td>';
@@ -329,7 +329,7 @@ try {
             ]
         ],
         'default_font' => 'sarabun',
-        'default_font_size' => 13,
+        'default_font_size' => 11,
         'format' => 'A4',
         'margin_left' => 25,
         'margin_right' => 10,
