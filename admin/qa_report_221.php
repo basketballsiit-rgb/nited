@@ -19,11 +19,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action'])) {
         $curriculum_head = trim($_POST['curriculum_head_name'] ?? '');
         $target_pct = floatval($_POST['school_target_percent'] ?? 80);
         if ($target_pct <= 0 || $target_pct > 100) $target_pct = 80;
+        $policy_mode_post = ($_POST['policy_mode'] ?? 'per_subject') === 'one_plan_covers_all' ? 'one_plan_covers_all' : 'per_subject';
 
         $stmt = $pdo->prepare("INSERT INTO qa_report_settings (setting_key, setting_value) VALUES (?, ?) ON DUPLICATE KEY UPDATE setting_value = VALUES(setting_value)");
         $stmt->execute(['college_name', $college_name]);
         $stmt->execute(['curriculum_head_name', $curriculum_head]);
         $stmt->execute(['school_target_percent', (string)$target_pct]);
+        $stmt->execute(['policy_mode', $policy_mode_post]);
 
         if (!empty($_POST['dept_head_dept'])) {
             $d_name = trim($_POST['dept_head_dept']);
@@ -71,6 +73,7 @@ $dept_heads = getQaDepartmentHeads($pdo);
 
 $target_school = floatval($settings['school_target_percent'] ?? 80);
 $target_central = 80.0;
+$policy_mode = $settings['policy_mode'] ?? 'per_subject';
 $college = $full_data['college'];
 $selected_dept_data = ($selected_dept !== '' && isset($full_data['departments'][$selected_dept])) ? $full_data['departments'][$selected_dept] : null;
 ?>
@@ -78,7 +81,18 @@ $selected_dept_data = ($selected_dept !== '' && isset($full_data['departments'][
 <div class="content-header" style="margin-bottom: 20px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
     <div>
         <h2><i class="fas fa-file-contract"></i> รายงานการตรวจแผนการจัดการเรียนรู้ (ตัวชี้วัด 2.2.1)</h2>
-        <p class="text-muted">สอดคล้องตามคู่มือการขับเคลื่อนการประกันคุณภาพการอาชีวศึกษา พ.ศ. 2569 (หน้า 180–187)</p>
+        <p class="text-muted">
+            สอดคล้องตามคู่มือการขับเคลื่อนการประกันคุณภาพการอาชีวศึกษา พ.ศ. 2569 (หน้า 180–187)
+            <?php if ($policy_mode === 'one_plan_covers_all'): ?>
+                <span style="display:inline-block; margin-left: 8px; background:#ede9fe; color:#6d28d9; padding:2px 8px; border-radius:10px; font-size:12px; font-weight:bold;">
+                    โหมดนโยบายวิทยาลัย: ส่งแผนฉบับเต็ม 1 วิชา ครอบคลุมทุกรายวิชาที่สอน
+                </span>
+            <?php else: ?>
+                <span style="display:inline-block; margin-left: 8px; background:#e0f2fe; color:#0369a1; padding:2px 8px; border-radius:10px; font-size:12px; font-weight:bold;">
+                    โหมดปกติ: นับตามรายวิชาที่ส่งแผนและอนุมัติจริง
+                </span>
+            <?php endif; ?>
+        </p>
     </div>
     <div style="display: flex; gap: 10px; flex-wrap: wrap;">
         <?php if ($_SESSION['role'] === 'admin'): ?>
@@ -157,6 +171,17 @@ $selected_dept_data = ($selected_dept !== '' && isset($full_data['departments'][
                 <div>
                     <label style="display: block; font-size: 13px; font-weight: bold; margin-bottom: 4px;">ค่าเป้าหมายของสถานศึกษา (ร้อยละ)</label>
                     <input type="number" step="0.01" min="1" max="100" name="school_target_percent" class="form-control" value="<?php echo htmlspecialchars($settings['school_target_percent'] ?? '80'); ?>">
+                </div>
+                <div style="grid-column: span 2;">
+                    <label style="display: block; font-size: 13px; font-weight: bold; margin-bottom: 4px;">รูปแบบการนับจำนวนแผนฯ (นโยบายสถานศึกษา)</label>
+                    <select name="policy_mode" class="form-control">
+                        <option value="per_subject" <?php echo ($policy_mode === 'per_subject') ? 'selected' : ''; ?>>
+                            โหมดปกติ: นับตามจำนวนรายวิชาที่ครูส่งแผนและได้รับอนุมัติจริงทีละรายวิชา
+                        </option>
+                        <option value="one_plan_covers_all" <?php echo ($policy_mode === 'one_plan_covers_all') ? 'selected' : ''; ?>>
+                            โหมดนโยบายวิทยาลัย: ครูส่งแผนฉบับเต็ม 1 วิชา (อนุมัติแล้ว) ให้นับครบทุกรายวิชาที่ครูระบุและใช้ผล 5 กระบวนการร่วมกัน
+                        </option>
+                    </select>
                 </div>
                 <?php if ($selected_dept !== ''): ?>
                     <div>
@@ -288,8 +313,10 @@ $selected_dept_data = ($selected_dept !== '' && isset($full_data['departments'][
                         <tr>
                             <td style="padding: 7px; border: 1px solid #e2e8f0;"></td>
                             <td style="padding: 7px 7px 7px 22px; border: 1px solid #e2e8f0;">
-                                - วิชา <?php echo htmlspecialchars($pl['subject_code'] . ' ' . $pl['subject_name']); ?>
-                                <?php if (!$pl['is_approved']): ?>
+                                - วิชา <?php echo htmlspecialchars(trim($pl['subject_code'] . ' ' . $pl['subject_name'])); ?>
+                                <?php if (!empty($pl['is_policy_covered'])): ?>
+                                    <span style="font-size: 11px; color: #6d28d9; background: #ede9fe; padding: 1px 6px; border-radius: 8px; margin-left: 6px;">เทียบผลจากแผนฉบับเต็ม</span>
+                                <?php elseif (!$pl['is_approved']): ?>
                                     <span style="font-size: 11px; color: #d97706; background: #fef3c7; padding: 1px 6px; border-radius: 8px; margin-left: 6px;">ยังไม่ผ่านอนุมัติ</span>
                                 <?php endif; ?>
                             </td>
@@ -339,7 +366,12 @@ $selected_dept_data = ($selected_dept !== '' && isset($full_data['departments'][
                             <?php endif; ?>
                         </td>
                         <td style="padding: 8px; border: 1px solid #e2e8f0; text-align: center;"><?php echo $t['total_subjects']; ?></td>
-                        <td style="padding: 8px; border: 1px solid #e2e8f0; text-align: center; font-weight: bold; color: <?php echo $t['is_qualified'] ? '#15803d' : '#b45309'; ?>;"><?php echo $t['approved_count']; ?></td>
+                        <td style="padding: 8px; border: 1px solid #e2e8f0; text-align: center; font-weight: bold; color: <?php echo $t['is_qualified'] ? '#15803d' : '#b45309'; ?>;">
+                            <?php echo $t['approved_count']; ?>
+                            <?php if (!empty($t['is_policy_applied'])): ?>
+                                <div style="font-size: 11px; font-weight: normal; color: #6d28d9;">(ส่งจริง <?php echo $t['actual_approved_count']; ?> ฉบับเต็ม)</div>
+                            <?php endif; ?>
+                        </td>
                         <td style="padding: 8px; border: 1px solid #e2e8f0; text-align: center; font-weight: bold;"><?php echo number_format($t['percent'], 2); ?></td>
                     </tr>
                 <?php endforeach; ?>

@@ -190,9 +190,10 @@ if ($type === 'department') {
             </tr>';
         } else {
             foreach ($t['plans'] as $pl) {
+                $subj_title = trim(($pl['subject_code'] ?? '') . ' ' . ($pl['subject_name'] ?? ''));
                 $html .= '<tr>
                     <td></td>
-                    <td style="padding-left: 18px;">- วิชา ' . htmlspecialchars($pl['subject_code'] . ' ' . $pl['subject_name']) . '</td>';
+                    <td style="padding-left: 18px;">- วิชา ' . htmlspecialchars($subj_title) . '</td>';
                 for ($p = 1; $p <= 5; $p++) {
                     $html .= '<td class="text-center">' . (!empty($pl['processes'][$p]) ? $check_mark : '') . '</td>';
                 }

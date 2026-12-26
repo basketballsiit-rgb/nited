@@ -69,6 +69,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $stmt->execute([$id]);
             echo json_encode(['status' => 'success']);
         }
+        elseif ($action === 'auto_map_qa') {
+            $count = autoMapQa221Criteria($pdo, true);
+            echo json_encode(['status' => 'success', 'updated' => $count]);
+        }
         else {
             echo json_encode(['status' => 'error', 'message' => 'Invalid action']);
         }

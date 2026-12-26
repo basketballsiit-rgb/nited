@@ -18,16 +18,20 @@ $active_year = $stmt->fetch();
 $year_id = $active_year ? $active_year['id'] : 0;
 $year_txt = $active_year ? ($active_year['term'] . '/' . $active_year['year']) : 'ยังไม่ได้กำหนดปีการศึกษา';
 
-// Get teacher's configured total subjects for active term
+// Get teacher's configured total subjects & other subject names for active term
 $total_subjects_taught = 0;
+$other_subjects_text = '';
 if ($year_id > 0) {
-    $stmt_load = $pdo->prepare("SELECT total_subjects FROM teacher_teaching_loads WHERE teacher_id = ? AND academic_year_id = ?");
+    $stmt_load = $pdo->prepare("SELECT total_subjects, other_subjects FROM teacher_teaching_loads WHERE teacher_id = ? AND academic_year_id = ?");
     $stmt_load->execute([$teacher_id, $year_id]);
-    $load_val = $stmt_load->fetchColumn();
-    if ($load_val !== false) {
-        $total_subjects_taught = (int)$load_val;
+    $load_row = $stmt_load->fetch();
+    if ($load_row) {
+        $total_subjects_taught = (int)$load_row['total_subjects'];
+        $other_subjects_text = (string)($load_row['other_subjects'] ?? '');
     }
 }
+$qa_settings = getQaReportSettings($pdo);
+$qa_policy_mode = $qa_settings['policy_mode'] ?? 'per_subject';
 
 // Fetch submitted lesson plans
 $stmt = $pdo->prepare("
@@ -59,35 +63,60 @@ foreach ($lesson_plans as $lp_item) {
 </div>
 
 <!-- Teaching Load (Total Subjects Taught) Card for QA 2.2.1 -->
+<?php
+$effective_approved = $term_approved_count;
+$is_covered_by_policy = ($qa_policy_mode === 'one_plan_covers_all' && $term_approved_count >= 1 && $total_subjects_taught > $term_approved_count);
+if ($is_covered_by_policy) {
+    $effective_approved = $total_subjects_taught;
+}
+$is_complete_all = ($total_subjects_taught > 0 && $effective_approved >= $total_subjects_taught);
+?>
 <div class="content-card" style="margin-bottom: 20px; border-left: 4px solid #0d6efd; background: #f8fbff;">
-    <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 15px;">
-        <div>
-            <h4 style="margin: 0 0 6px 0; color: #0d6efd;"><i class="fas fa-book-reader"></i> จำนวนรายวิชาที่ทำการสอนในภาคเรียนที่ <?php echo htmlspecialchars($year_txt); ?></h4>
-            <div style="font-size: 13px; color: #555;">
-                ระบุจำนวนรายวิชาทั้งหมดที่ท่านทำการสอนในภาคเรียนนี้ เพื่อใช้คำนวณร้อยละในรายงานการตรวจแผนฯ (ตัวชี้วัด 2.2.1) และสามารถทยอยส่งไฟล์แผนฯ ของทุกรายวิชาด้านล่างได้
-            </div>
-            <div style="margin-top: 8px; display: flex; gap: 10px; flex-wrap: wrap; font-size: 13px;">
-                <span style="background: #e0e7ff; color: #3730a3; padding: 3px 10px; border-radius: 12px; font-weight: bold;">
-                    ส่งแผนแล้ว: <?php echo $term_submitted_count; ?><?php echo $total_subjects_taught > 0 ? ' / ' . $total_subjects_taught : ''; ?> วิชา
-                </span>
-                <span style="background: <?php echo ($total_subjects_taught > 0 && $term_approved_count >= $total_subjects_taught) ? '#dcfce7' : '#fef3c7'; ?>; color: <?php echo ($total_subjects_taught > 0 && $term_approved_count >= $total_subjects_taught) ? '#15803d' : '#92400e'; ?>; padding: 3px 10px; border-radius: 12px; font-weight: bold;">
-                    ผ่านการประเมิน (อนุมัติ): <?php echo $term_approved_count; ?><?php echo $total_subjects_taught > 0 ? ' / ' . $total_subjects_taught : ''; ?> วิชา
-                    <?php if ($total_subjects_taught > 0 && $term_approved_count >= $total_subjects_taught): ?>
-                        <i class="fas fa-check-circle"></i> ครบทุกรายวิชา
-                    <?php elseif ($total_subjects_taught > 0): ?>
-                        (ยังขาดอีก <?php echo max(0, $total_subjects_taught - $term_approved_count); ?> วิชา)
+    <form id="teachingLoadForm">
+        <input type="hidden" name="action" value="save_teaching_load">
+        <input type="hidden" name="academic_year_id" value="<?php echo $year_id; ?>">
+        <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 15px;">
+            <div style="flex: 1; min-width: 280px;">
+                <h4 style="margin: 0 0 6px 0; color: #0d6efd;"><i class="fas fa-book-reader"></i> จำนวนรายวิชาที่ทำการสอนในภาคเรียนที่ <?php echo htmlspecialchars($year_txt); ?></h4>
+                <div style="font-size: 13px; color: #555; line-height: 1.5;">
+                    <?php if ($qa_policy_mode === 'one_plan_covers_all'): ?>
+                        <span style="display:inline-block; background:#ede9fe; color:#6d28d9; padding:2px 8px; border-radius:10px; font-size:12px; font-weight:bold; margin-bottom:4px;">โหมดนโยบายวิทยาลัย</span><br>
+                        ระบุจำนวนรายวิชาทั้งหมดที่ท่านสอน (และสามารถระบุรายชื่อวิชาอื่น ๆ เพิ่มเติมด้านล่าง) เมื่อส่งแผนฉบับเต็มอย่างน้อย 1 วิชาและได้รับอนุมัติ ระบบจะนำผลประเมินไปนับครอบคลุมทุกรายวิชาที่ท่านสอนในรายงาน 2.2.1 (และยังคงสามารถแนบไฟล์แผนฯ ของรายวิชาอื่นเพิ่มได้ตามต้องการ)
+                    <?php else: ?>
+                        ระบุจำนวนรายวิชาทั้งหมดที่ท่านทำการสอนในภาคเรียนนี้ เพื่อใช้คำนวณร้อยละในรายงานการตรวจแผนฯ (ตัวชี้วัด 2.2.1) และสามารถทยอยส่งไฟล์แผนฯ ของทุกรายวิชาด้านล่างได้
                     <?php endif; ?>
-                </span>
+                </div>
+                <div style="margin-top: 8px; display: flex; gap: 10px; flex-wrap: wrap; font-size: 13px;">
+                    <span style="background: #e0e7ff; color: #3730a3; padding: 3px 10px; border-radius: 12px; font-weight: bold;">
+                        ส่งไฟล์แผนแล้ว: <?php echo $term_submitted_count; ?><?php echo $total_subjects_taught > 0 ? ' / ' . $total_subjects_taught : ''; ?> วิชา
+                    </span>
+                    <span style="background: <?php echo $is_complete_all ? '#dcfce7' : '#fef3c7'; ?>; color: <?php echo $is_complete_all ? '#15803d' : '#92400e'; ?>; padding: 3px 10px; border-radius: 12px; font-weight: bold;">
+                        ผ่านการประเมิน (อนุมัติ): <?php echo $effective_approved; ?><?php echo $total_subjects_taught > 0 ? ' / ' . $total_subjects_taught : ''; ?> วิชา
+                        <?php if ($is_covered_by_policy): ?>
+                            <i class="fas fa-check-circle"></i> ครบทุกรายวิชา (ตามนโยบายส่ง 1 ฉบับเต็ม)
+                        <?php elseif ($is_complete_all): ?>
+                            <i class="fas fa-check-circle"></i> ครบทุกรายวิชา
+                        <?php elseif ($total_subjects_taught > 0): ?>
+                            (ยังขาดอีก <?php echo max(0, $total_subjects_taught - $effective_approved); ?> วิชา)
+                        <?php endif; ?>
+                    </span>
+                </div>
+            </div>
+            <div style="display: flex; align-items: center; gap: 10px;">
+                <label for="totalSubjectsInput" style="font-weight: bold; font-size: 14px; white-space: nowrap;">จำนวนวิชาที่สอน:</label>
+                <input type="number" id="totalSubjectsInput" name="total_subjects" class="form-control" min="1" max="30" style="width: 90px; text-align: center;" value="<?php echo $total_subjects_taught > 0 ? $total_subjects_taught : ''; ?>" placeholder="เช่น 4" required>
+                <button type="submit" class="btn-gradient" style="padding: 8px 16px; white-space: nowrap;"><i class="fas fa-save"></i> บันทึก</button>
             </div>
         </div>
-        <form id="teachingLoadForm" style="display: flex; align-items: center; gap: 10px;">
-            <input type="hidden" name="action" value="save_teaching_load">
-            <input type="hidden" name="academic_year_id" value="<?php echo $year_id; ?>">
-            <label for="totalSubjectsInput" style="font-weight: bold; font-size: 14px; white-space: nowrap;">จำนวนวิชาที่สอน:</label>
-            <input type="number" id="totalSubjectsInput" name="total_subjects" class="form-control" min="1" max="30" style="width: 90px; text-align: center;" value="<?php echo $total_subjects_taught > 0 ? $total_subjects_taught : ''; ?>" placeholder="เช่น 4" required>
-            <button type="submit" class="btn-gradient" style="padding: 8px 16px; white-space: nowrap;"><i class="fas fa-save"></i> บันทึก</button>
-        </form>
-    </div>
+        <?php if ($qa_policy_mode === 'one_plan_covers_all'): ?>
+        <div style="margin-top: 12px; padding-top: 10px; border-top: 1px dashed #cbd5e1;">
+            <label for="otherSubjectsInput" style="display: block; font-size: 13px; font-weight: bold; color: #334155; margin-bottom: 4px;">
+                รายชื่อรายวิชาอื่น ๆ ที่สอนในภาคเรียนนี้ (ถ้ามี — ใส่บรรทัดละ 1 วิชา เพื่อแสดงชื่อวิชาในตารางรายงาน 2.2.1)
+            </label>
+            <textarea id="otherSubjectsInput" name="other_subjects" class="form-control" rows="2" placeholder="ตัวอย่าง:&#10;20104-2002 การติดตั้งไฟฟ้าในอาคาร&#10;20104-2003 เครื่องกลไฟฟ้ากระแสตรง"><?php echo htmlspecialchars($other_subjects_text); ?></textarea>
+        </div>
+        <?php endif; ?>
+    </form>
 </div>
 
 <!-- Upload New Plan Form -->

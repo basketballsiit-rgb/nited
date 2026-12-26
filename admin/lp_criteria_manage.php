@@ -54,9 +54,14 @@ while ($row = $stmt->fetch()) {
 
 <!-- QA 2.2.1 5-Process Reference & Mapping Status -->
 <div class="content-card" style="margin-bottom: 20px; background: #f8fafc; border-left: 4px solid #4f46e5;">
-    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
-        <h4 style="margin: 0; color: #1e293b;"><i class="fas fa-project-diagram" style="color: #4f46e5;"></i> การเชื่อมโยงเกณฑ์ตรวจแผนเข้ากับ 5 กระบวนการ (ตัวชี้วัด 2.2.1 คู่มือฯ พ.ศ. 2569 หน้า 181)</h4>
-        <span style="font-size: 12px; color: #64748b;">กดแก้ไขข้อย่อยด้านล่างเพื่อกำหนดว่าแต่ละข้ออยู่ในกระบวนการใด</span>
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; flex-wrap: wrap; gap: 10px;">
+        <div>
+            <h4 style="margin: 0; color: #1e293b;"><i class="fas fa-project-diagram" style="color: #4f46e5;"></i> การเชื่อมโยงเกณฑ์ตรวจแผนเข้ากับ 5 กระบวนการ (ตัวชี้วัด 2.2.1 คู่มือฯ พ.ศ. 2569 หน้า 181)</h4>
+            <span style="font-size: 12px; color: #64748b;">ระบบผูกเกณฑ์เดิมให้อัตโนมัติตามคำสำคัญ และท่านสามารถแก้ไขหรือเพิ่มข้อใหม่ในแต่ละกระบวนการได้อิสระ</span>
+        </div>
+        <button type="button" onclick="autoMapQaProcesses()" style="padding: 6px 12px; border: 1px solid #4f46e5; background: #fff; color: #4f46e5; border-radius: 6px; cursor: pointer; font-size: 12px; font-weight: bold;">
+            <i class="fas fa-magic"></i> ผูกเกณฑ์อัตโนมัติ (เฉพาะข้อที่ยังไม่ผูก)
+        </button>
     </div>
     <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 10px;">
         <?php foreach ($qa_processes as $pno => $pinfo): ?>
@@ -64,18 +69,27 @@ while ($row = $stmt->fetch()) {
             $cnt = $process_counts[$pno];
             $clr = $process_badge_colors[$pno];
             ?>
-            <div style="background: #fff; border: 1px solid #e2e8f0; border-radius: 8px; padding: 10px 12px;">
-                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px;">
-                    <span style="background: <?php echo $clr['bg']; ?>; color: <?php echo $clr['fg']; ?>; padding: 2px 8px; border-radius: 12px; font-size: 12px; font-weight: bold;">
-                        <?php echo htmlspecialchars($pinfo['label']); ?>
-                    </span>
-                    <span style="font-size: 12px; font-weight: bold; color: <?php echo $cnt > 0 ? '#15803d' : '#dc2626'; ?>;">
-                        <?php echo $cnt > 0 ? "ผูกแล้ว {$cnt} ข้อ" : 'ยังไม่ผูกเกณฑ์'; ?>
-                    </span>
+            <div style="background: #fff; border: 1px solid #e2e8f0; border-radius: 8px; padding: 10px 12px; display: flex; flex-direction: column; justify-content: space-between;">
+                <div>
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px;">
+                        <span style="background: <?php echo $clr['bg']; ?>; color: <?php echo $clr['fg']; ?>; padding: 2px 8px; border-radius: 12px; font-size: 12px; font-weight: bold;">
+                            <?php echo htmlspecialchars($pinfo['label']); ?>
+                        </span>
+                        <span style="font-size: 12px; font-weight: bold; color: <?php echo $cnt > 0 ? '#15803d' : '#dc2626'; ?>;">
+                            <?php echo $cnt > 0 ? "ผูกแล้ว {$cnt} ข้อ" : 'ยังไม่ผูกเกณฑ์'; ?>
+                        </span>
+                    </div>
+                    <div style="font-size: 12px; color: #475569; line-height: 1.45; margin-bottom: 8px;">
+                        <?php echo htmlspecialchars($pinfo['full']); ?>
+                    </div>
                 </div>
-                <div style="font-size: 12px; color: #475569; line-height: 1.45;">
-                    <?php echo htmlspecialchars($pinfo['full']); ?>
+                <?php if (!empty($categories)): ?>
+                <div style="text-align: right;">
+                    <button type="button" onclick="openAddItemForProcess(<?php echo $pno; ?>)" style="background: none; border: 1px dashed #94a3b8; color: #334155; padding: 3px 8px; border-radius: 5px; cursor: pointer; font-size: 11px;">
+                        <i class="fas fa-plus"></i> เพิ่มข้อในกระบวนการนี้
+                    </button>
                 </div>
+                <?php endif; ?>
             </div>
         <?php endforeach; ?>
     </div>
@@ -195,6 +209,14 @@ while ($row = $stmt->fetch()) {
             <input type="hidden" name="action" id="itemAction" value="add_item">
             <input type="hidden" name="id" id="itemId" value="0">
             <input type="hidden" name="category_id" id="itemCatId" value="0">
+            <div id="itemCatSelectContainer" style="display: none; margin-bottom: 15px;">
+                <label style="display: block; margin-bottom: 5px; font-weight: bold;">เลือกหมวดหมู่ที่จะเพิ่มข้อนี้</label>
+                <select id="itemCatSelect" class="form-control" onchange="document.getElementById('itemCatId').value = this.value;">
+                    <?php foreach ($categories as $c_opt): ?>
+                        <option value="<?php echo $c_opt['id']; ?>"><?php echo htmlspecialchars($c_opt['title']); ?></option>
+                    <?php endforeach; ?>
+                </select>
+            </div>
             <div style="margin-bottom: 15px;">
                 <label style="display: block; margin-bottom: 5px;">
                     <input type="checkbox" name="is_header" id="itemIsHeader" value="1" onchange="toggleItemFields()"> 
@@ -309,13 +331,44 @@ function openAddItemModal(catId) {
     document.getElementById('itemIsOptional').checked = false;
     document.getElementById('itemQaProcess').value = '';
     document.getElementById('itemCatId').value = catId;
+    document.getElementById('itemCatSelectContainer').style.display = 'none';
     toggleItemFields();
     document.getElementById('itemModal').style.display = 'flex';
+}
+function openAddItemForProcess(processNo) {
+    document.getElementById('itemModalTitle').innerText = 'เพิ่มข้อประเมินใน กระบวนการที่ ' + processNo;
+    document.getElementById('itemAction').value = 'add_item';
+    document.getElementById('itemForm').reset();
+    document.getElementById('itemIsHeader').checked = false;
+    document.getElementById('itemIsOptional').checked = false;
+    document.getElementById('itemQaProcess').value = String(processNo);
+    const catSelect = document.getElementById('itemCatSelect');
+    if (catSelect && catSelect.options.length > 0) {
+        document.getElementById('itemCatId').value = catSelect.value;
+    }
+    document.getElementById('itemCatSelectContainer').style.display = 'block';
+    toggleItemFields();
+    document.getElementById('itemModal').style.display = 'flex';
+}
+function autoMapQaProcesses() {
+    Swal.fire({
+        title: 'ผูกเกณฑ์เข้า 5 กระบวนการอัตโนมัติ?',
+        text: 'ระบบจะจับคู่เฉพาะข้อที่ยังไม่ได้ระบุกระบวนการ (ไม่ทับข้อที่ท่านกำหนดไว้แล้ว)',
+        icon: 'question',
+        showCancelButton: true,
+        confirmButtonText: 'ดำเนินการ',
+        cancelButtonText: 'ยกเลิก'
+    }).then((result) => {
+        if (result.isConfirmed) {
+            submitAction({action: 'auto_map_qa'});
+        }
+    });
 }
 function openEditItemModal(id, desc, indicator, maxScore, order, isHeader, isOptional, qaProcessNo) {
     document.getElementById('itemModalTitle').innerText = 'แก้ไขข้อประเมินย่อย';
     document.getElementById('itemAction').value = 'edit_item';
     document.getElementById('itemId').value = id;
+    document.getElementById('itemCatSelectContainer').style.display = 'none';
     document.getElementById('itemIsHeader').checked = isHeader;
     document.getElementById('itemIsOptional').checked = isOptional;
     document.getElementById('itemDesc').value = desc;

@@ -60,13 +60,20 @@ function ensureQa221Tables($pdo) {
             teacher_id INT NOT NULL,
             academic_year_id INT NOT NULL,
             total_subjects INT NOT NULL DEFAULT 0,
+            other_subjects TEXT NULL,
             updated_at DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
             UNIQUE KEY uniq_teacher_year (teacher_id, academic_year_id),
             INDEX idx_year (academic_year_id)
         ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
     ");
 
-    // 3. Report settings (college name, curriculum head, school target %)
+    // Ensure other_subjects column exists for existing installations
+    $col_other = $pdo->query("SHOW COLUMNS FROM teacher_teaching_loads LIKE 'other_subjects'")->fetch();
+    if (!$col_other) {
+        $pdo->exec("ALTER TABLE teacher_teaching_loads ADD COLUMN other_subjects TEXT NULL AFTER total_subjects");
+    }
+
+    // 3. Report settings (college name, curriculum head, school target %, policy mode)
     $pdo->exec("
         CREATE TABLE IF NOT EXISTS qa_report_settings (
             setting_key VARCHAR(100) PRIMARY KEY,
@@ -80,6 +87,7 @@ function ensureQa221Tables($pdo) {
         'college_name' => 'วิทยาลัยสารพัดช่างน่าน',
         'curriculum_head_name' => '',
         'school_target_percent' => '80',
+        'policy_mode' => 'per_subject', // 'per_subject' or 'one_plan_covers_all'
     ];
     $stmt = $pdo->prepare("INSERT IGNORE INTO qa_report_settings (setting_key, setting_value) VALUES (?, ?)");
     foreach ($defaults as $k => $v) {
@@ -94,6 +102,77 @@ function ensureQa221Tables($pdo) {
             updated_at DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
         ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
     ");
+
+    // 5. Auto-map existing criteria items to the 5 processes once if none are mapped yet
+    $mapped_any = (int)$pdo->query("SELECT COUNT(*) FROM lp_criteria_items WHERE is_header = 0 AND qa_process_no IS NOT NULL")->fetchColumn();
+    if ($mapped_any === 0) {
+        autoMapQa221Criteria($pdo, true);
+    }
+}
+
+/**
+ * Automatically map unmapped lesson plan criteria items to QA 2.2.1 processes (1-5)
+ * based on Thai keywords in category title, item description, and indicator.
+ * Returns number of updated items.
+ */
+function autoMapQa221Criteria($pdo, $only_unmapped = true) {
+    $sql = "
+        SELECT i.id, i.description, i.indicator, i.qa_process_no, c.title AS cat_title
+        FROM lp_criteria_items i
+        LEFT JOIN lp_criteria_categories c ON i.category_id = c.id
+        WHERE i.is_header = 0
+    ";
+    if ($only_unmapped) {
+        $sql .= " AND (i.qa_process_no IS NULL OR i.qa_process_no = 0)";
+    }
+    $rows = $pdo->query($sql)->fetchAll();
+    if (empty($rows)) return 0;
+
+    // Keyword rules ordered from most specific (5 -> 4 -> 2 -> 3 -> 1)
+    $rules = [
+        5 => ['วัดผล', 'ประเมินผล', 'วัดและประเมิน', 'การประเมิน', 'แบบทดสอบ', 'ข้อสอบ', 'เกณฑ์การประเมิน', 'รูบริค', 'rubric', 'สภาพจริง', 'แบบสังเกต', 'วิธีประเมิน', 'เกณฑ์การปฏิบัติงาน', '(pc)'],
+        4 => ['สื่อ', 'อุปกรณ์', 'เครื่องมือ', 'เทคโนโลยี', 'แหล่งเรียนรู้', 'ใบความรู้', 'ใบงาน', 'ใบมอบหมาย', 'เอกสารประกอบ', 'นวัตกรรม', 'ดิจิทัล', 'ออนไลน์', 'ห้องปฏิบัติการ'],
+        2 => ['คุณธรรม', 'จริยธรรม', 'ค่านิยม', 'คุณลักษณะ', 'จิตพิสัย', 'พอเพียง', '3d', 'จิตอาสา', 'ทักษะชีวิต', 'เจตคติ', 'บูรณาการ'],
+        3 => ['กิจกรรม', 'กระบวนการเรียนรู้', 'รูปแบบการเรียนรู้', 'การจัดการเรียนรู้', 'วิธีสอน', 'เทคนิคการสอน', 'active learning', 'pjbl', 'stem', 'work based', 'block course', 'miap', 'ขั้นสอน', 'นำเข้าสู่บทเรียน', 'ขั้นสรุป', 'ฝึกปฏิบัติ', 'เน้นผู้เรียนเป็นสำคัญ', 'ผู้เรียนเป็นสำคัญ'],
+        1 => ['วิเคราะห์หลักสูตร', 'หลักสูตร', 'หน่วยการเรียนรู้', 'กำหนดหน่วย', 'ตารางวิเคราะห์', 'คำอธิบายรายวิชา', 'จุดประสงค์รายวิชา', 'สมรรถนะรายวิชา', 'ผลลัพธ์การเรียนรู้', 'สาระสำคัญ', 'ความคิดรวบยอด', 'จุดประสงค์', 'มาตรฐานอาชีพ', 'โครงสร้าง', 'กำหนดการสอน', 'ลักษณะรายวิชา', 'ทปน', 'สมรรถนะ', 'uoc', 'eoc', 'รหัสวิชา', 'ชื่อวิชา', 'อ้างอิงมาตรฐาน'],
+    ];
+
+    $upd = $pdo->prepare("UPDATE lp_criteria_items SET qa_process_no = ? WHERE id = ?");
+    $updated = 0;
+
+    foreach ($rows as $row) {
+        $text = mb_strtolower(trim(($row['description'] ?? '') . ' ' . ($row['indicator'] ?? '')), 'UTF-8');
+        $cat_text = mb_strtolower(trim($row['cat_title'] ?? ''), 'UTF-8');
+        $matched = null;
+
+        // First match against item description + indicator
+        foreach ($rules as $pno => $keywords) {
+            foreach ($keywords as $kw) {
+                if (mb_strpos($text, $kw, 0, 'UTF-8') !== false) {
+                    $matched = $pno;
+                    break 2;
+                }
+            }
+        }
+        // Fallback: match against category title
+        if ($matched === null && $cat_text !== '') {
+            foreach ($rules as $pno => $keywords) {
+                foreach ($keywords as $kw) {
+                    if (mb_strpos($cat_text, $kw, 0, 'UTF-8') !== false) {
+                        $matched = $pno;
+                        break 2;
+                    }
+                }
+            }
+        }
+
+        if ($matched !== null) {
+            $upd->execute([$matched, $row['id']]);
+            $updated++;
+        }
+    }
+
+    return $updated;
 }
 
 function getQaReportSettings($pdo) {
@@ -102,6 +181,7 @@ function getQaReportSettings($pdo) {
         'college_name' => 'วิทยาลัยสารพัดช่างน่าน',
         'curriculum_head_name' => '',
         'school_target_percent' => '80',
+        'policy_mode' => 'per_subject',
     ];
     $stmt = $pdo->query("SELECT setting_key, setting_value FROM qa_report_settings");
     while ($row = $stmt->fetch()) {
@@ -174,11 +254,16 @@ function computeQa221Data($pdo, $academic_year_id, $department_filter = '') {
 
     // 3. Load teaching loads for academic_year_id
     $loads = [];
-    $stmt_l = $pdo->prepare("SELECT teacher_id, total_subjects FROM teacher_teaching_loads WHERE academic_year_id = ?");
+    $other_subjects_map = [];
+    $stmt_l = $pdo->prepare("SELECT teacher_id, total_subjects, other_subjects FROM teacher_teaching_loads WHERE academic_year_id = ?");
     $stmt_l->execute([$academic_year_id]);
     while ($row = $stmt_l->fetch()) {
         $loads[$row['teacher_id']] = (int)$row['total_subjects'];
+        $other_subjects_map[$row['teacher_id']] = (string)($row['other_subjects'] ?? '');
     }
+
+    $report_settings = getQaReportSettings($pdo);
+    $policy_mode = $report_settings['policy_mode'] ?? 'per_subject';
 
     // 4. Load lesson plans for academic_year_id
     $stmt_lp = $pdo->prepare("
@@ -273,18 +358,48 @@ function computeQa221Data($pdo, $academic_year_id, $department_filter = '') {
 
         $t_plans = $plans_by_teacher[$t['id']] ?? [];
         $submitted_count = count($t_plans);
-        $approved_count = 0;
+        $actual_approved_count = 0;
+        $first_approved_plan = null;
         foreach ($t_plans as $tp) {
             if ($tp['is_approved']) {
-                $approved_count++;
+                $actual_approved_count++;
+                if ($first_approved_plan === null) {
+                    $first_approved_plan = $tp;
+                }
             }
         }
 
         $configured_subjects = $loads[$t['id']] ?? 0;
         $total_subjects = $configured_subjects > 0 ? $configured_subjects : $submitted_count;
         // If teacher submitted more plans than configured, use max so percent doesn't exceed 100%
-        if ($approved_count > $total_subjects) {
-            $total_subjects = $approved_count;
+        if ($actual_approved_count > $total_subjects) {
+            $total_subjects = $actual_approved_count;
+        }
+
+        $display_plans = $t_plans;
+        $approved_count = $actual_approved_count;
+        $is_policy_applied = false;
+
+        // College Policy Mode: 1 approved full lesson plan covers all total_subjects taught
+        if ($policy_mode === 'one_plan_covers_all' && $first_approved_plan !== null && $total_subjects > $actual_approved_count) {
+            $approved_count = $total_subjects;
+            $is_policy_applied = true;
+
+            $extra_lines = array_values(array_filter(array_map('trim', preg_split('/\r\n|\r|\n/', $other_subjects_map[$t['id']] ?? ''))));
+            $remaining_rows = max(0, $total_subjects - count($t_plans));
+            for ($k = 0; $k < $remaining_rows; $k++) {
+                $extra_label = isset($extra_lines[$k])
+                    ? $extra_lines[$k]
+                    : ('รายวิชาที่สอนเพิ่มเติม (วิชาที่ ' . (count($t_plans) + $k + 1) . ' - เทียบผลจากแผนฉบับเต็ม)');
+                $display_plans[] = [
+                    'id' => 0,
+                    'subject_code' => '',
+                    'subject_name' => $extra_label,
+                    'is_approved' => true,
+                    'is_policy_covered' => true,
+                    'processes' => $first_approved_plan['processes'],
+                ];
+            }
         }
 
         $percent = $total_subjects > 0 ? round(($approved_count / $total_subjects) * 100, 2) : 0.0;
@@ -297,10 +412,12 @@ function computeQa221Data($pdo, $academic_year_id, $department_filter = '') {
             'configured_subjects' => $configured_subjects,
             'total_subjects' => $total_subjects,
             'submitted_count' => $submitted_count,
+            'actual_approved_count' => $actual_approved_count,
             'approved_count' => $approved_count,
+            'is_policy_applied' => $is_policy_applied,
             'percent' => $percent,
             'is_qualified' => $is_qualified,
-            'plans' => $t_plans,
+            'plans' => $display_plans,
         ];
 
         $departments[$dept_name]['total_teachers']++;

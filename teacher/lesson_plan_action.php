@@ -211,6 +211,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $teacher_id = $_SESSION['user_id'];
         $year_id = intval($_POST['academic_year_id'] ?? 0);
         $total_subjects = intval($_POST['total_subjects'] ?? 0);
+        $has_other = array_key_exists('other_subjects', $_POST);
+        $other_subjects = $has_other ? trim((string)$_POST['other_subjects']) : null;
 
         if ($year_id <= 0 || $total_subjects <= 0) {
             echo json_encode(['status' => 'error', 'message' => 'กรุณาระบุจำนวนรายวิชาที่ทำการสอนให้ถูกต้อง (มากกว่า 0)']);
@@ -218,12 +220,21 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
 
         try {
-            $stmt = $pdo->prepare("
-                INSERT INTO teacher_teaching_loads (teacher_id, academic_year_id, total_subjects)
-                VALUES (?, ?, ?)
-                ON DUPLICATE KEY UPDATE total_subjects = VALUES(total_subjects)
-            ");
-            $stmt->execute([$teacher_id, $year_id, $total_subjects]);
+            if ($has_other) {
+                $stmt = $pdo->prepare("
+                    INSERT INTO teacher_teaching_loads (teacher_id, academic_year_id, total_subjects, other_subjects)
+                    VALUES (?, ?, ?, ?)
+                    ON DUPLICATE KEY UPDATE total_subjects = VALUES(total_subjects), other_subjects = VALUES(other_subjects)
+                ");
+                $stmt->execute([$teacher_id, $year_id, $total_subjects, $other_subjects]);
+            } else {
+                $stmt = $pdo->prepare("
+                    INSERT INTO teacher_teaching_loads (teacher_id, academic_year_id, total_subjects)
+                    VALUES (?, ?, ?)
+                    ON DUPLICATE KEY UPDATE total_subjects = VALUES(total_subjects)
+                ");
+                $stmt->execute([$teacher_id, $year_id, $total_subjects]);
+            }
             echo json_encode(['status' => 'success']);
         } catch (PDOException $e) {
             echo json_encode(['status' => 'error', 'message' => 'Database Error: ' . $e->getMessage()]);
