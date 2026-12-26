@@ -30,6 +30,9 @@ if (!$plan) {
 
 $is_already_evaluated = ($plan['status'] !== 'pending');
 
+// Ensure กรมพัฒนาฝีมือแรงงาน header has optional (มี/ไม่มี) toggle enabled
+$pdo->exec("UPDATE lp_criteria_items SET is_optional = 1 WHERE description LIKE '%กรมพัฒนาฝีมือแรงงาน%' AND is_header = 1 AND is_optional = 0");
+
 // Fetch active Criteria categories and items
 $stmt = $pdo->query("SELECT * FROM lp_criteria_categories ORDER BY order_idx ASC, id ASC");
 $categories = $stmt->fetchAll();

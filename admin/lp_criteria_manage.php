@@ -5,6 +5,9 @@ requireRole('admin');
 require_once __DIR__ . '/../config/db.php';
 require_once __DIR__ . '/../includes/header.php';
 
+// Ensure กรมพัฒนาฝีมือแรงงาน header has optional (มี/ไม่มี) toggle enabled
+$pdo->exec("UPDATE lp_criteria_items SET is_optional = 1 WHERE description LIKE '%กรมพัฒนาฝีมือแรงงาน%' AND is_header = 1 AND is_optional = 0");
+
 // Fetch Categories with their Items
 $categories = [];
 $stmt = $pdo->query("SELECT * FROM lp_criteria_categories ORDER BY order_idx ASC, id ASC");
