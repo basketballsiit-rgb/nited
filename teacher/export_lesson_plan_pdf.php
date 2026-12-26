@@ -82,35 +82,35 @@ $html = '
         font-family: "sarabun", sans-serif;
         font-size: 11pt;
         color: #000;
-        line-height: 1.5;
+        line-height: 1.22;
     }
     table, th, td {
         font-family: "sarabun", sans-serif;
         font-size: 11pt;
-        line-height: 1.5;
+        line-height: 1.22;
     }
     .header {
         text-align: center;
         font-size: 11pt;
         font-weight: bold;
-        line-height: 1.5;
-        margin-bottom: 6px;
+        line-height: 1.25;
+        margin-bottom: 2px;
     }
     .paragraph-intro {
         text-align: center;
         font-size: 11pt;
         font-weight: normal;
-        line-height: 1.5;
-        margin-bottom: 10px;
+        line-height: 1.25;
+        margin-bottom: 4px;
     }
     table {
         width: 100%;
         border-collapse: collapse;
-        margin-bottom: 8px;
+        margin-bottom: 3px;
     }
     th, td {
         border: none;
-        padding: 3px 4px;
+        padding: 1px 2px;
         vertical-align: top;
     }
     th {
@@ -125,18 +125,18 @@ $html = '
     }
     .cat-title {
         font-weight: bold;
-        padding-top: 6px;
-        padding-bottom: 2px;
+        padding-top: 2px;
+        padding-bottom: 0px;
     }
     .signature-area {
-        margin-top: 15px;
+        margin-top: 4px;
         width: 100%;
     }
     .sig-box {
         text-align: center;
         font-size: 11pt;
         font-weight: bold;
-        line-height: 1.5;
+        line-height: 1.22;
     }
 </style>
 ';
@@ -212,29 +212,29 @@ $html .= '</tr>';
 
 $html .= '</tbody></table>';
 
-$html .= '<div style="margin-top:10px;"><strong>ข้อเสนอแนะ / ความคิดเห็นเพิ่มเติมจากกรรมการ:</strong> ' . (!empty(trim($review_comment)) ? '<br>' . nl2br($review_comment) : '-') . '</div>';
+$html .= '<div style="margin-top:4px;"><strong>ข้อเสนอแนะ / ความคิดเห็นเพิ่มเติมจากกรรมการ:</strong> ' . (!empty(trim($review_comment)) ? '<br>' . nl2br($review_comment) : '-') . '</div>';
 
 $status_text = "อนุมัติให้ใช้แผนการจัดการเรียนรู้ (ผ่านการประเมิน)";
 if ($plan['status'] === 'revision') $status_text = "ส่งกลับไปปรับปรุงแก้ไข";
 if ($plan['status'] === 'rejected') $status_text = "ไม่อนุมัติให้ใช้แผนการจัดการเรียนรู้";
 
-$html .= '<div style="margin-top:10px; font-weight:bold; text-align: center;">สรุปผลการพิจารณาของคณะกรรมการ: ' . $status_text . '</div>';
+$html .= '<div style="margin-top:4px; font-weight:bold; text-align: center;">สรุปผลการพิจารณาของคณะกรรมการ: ' . $status_text . '</div>';
 
 // Signature
 $html .= '<table class="signature-area"><tr>';
 
 // Left: Teacher
 $html .= '<td style="width: 50%; vertical-align: top;" class="sig-box">';
-$html .= '<table style="width: 100%; border: none; margin-top: 20px;">';
+$html .= '<table style="width: 100%; border: none; margin-top: 4px;">';
 $html .= '<tr>';
-$html .= '<td style="width: 25%; height: 55px; text-align: right; vertical-align: bottom; border: none; padding: 0 5px 4px 0; font-size: 11pt; font-weight: normal;">(ลงชื่อ)</td>';
-$html .= '<td style="width: 75%; height: 55px; text-align: center; vertical-align: bottom; border: none; padding: 0 0 4px 0; font-size: 11pt; font-weight: normal;">';
+$html .= '<td style="width: 25%; height: 40px; text-align: right; vertical-align: bottom; border: none; padding: 0 5px 2px 0; font-size: 11pt; font-weight: normal;">(ลงชื่อ)</td>';
+$html .= '<td style="width: 75%; height: 40px; text-align: center; vertical-align: bottom; border: none; padding: 0 0 2px 0; font-size: 11pt; font-weight: normal;">';
 
 $teacher_sig = $plan['teacher_signature_path'] ?? '';
 $t_sig_local = !empty($teacher_sig) ? __DIR__ . '/..' . str_replace('/nited', '', $teacher_sig) : '';
 
 if (!empty($t_sig_local) && file_exists($t_sig_local)) {
-    $html .= '<img src="' . $t_sig_local . '" style="max-height: 50px; max-width: 150px;">';
+    $html .= '<img src="' . $t_sig_local . '" style="max-height: 36px; max-width: 140px;">';
 } else {
     $html .= '...................................................';
 }
@@ -243,7 +243,7 @@ $html .= '</td>';
 $html .= '</tr>';
 $html .= '<tr>';
 $html .= '<td style="border: none; padding: 0;"></td>';
-$html .= '<td style="text-align: center; vertical-align: top; border: none; padding: 2px 0 0 0; font-size: 11pt; font-weight: normal;">';
+$html .= '<td style="text-align: center; vertical-align: top; border: none; padding: 1px 0 0 0; font-size: 11pt; font-weight: normal;">';
 $html .= '(' . $teacher_name . ')<br>';
 $html .= 'ผู้จัดทำแผนการจัดการเรียนรู้<br>';
 if (!empty($plan['teacher_signed_at'])) {
@@ -256,12 +256,12 @@ $html .= '</td>';
 
 // Right: Reviewer
 $html .= '<td style="width: 50%; vertical-align: top;" class="sig-box">';
-$html .= '<table style="width: 100%; border: none; margin-top: 20px;">';
+$html .= '<table style="width: 100%; border: none; margin-top: 4px;">';
 $html .= '<tr>';
-$html .= '<td style="width: 25%; height: 55px; text-align: right; vertical-align: bottom; border: none; padding: 0 5px 4px 0; font-size: 11pt; font-weight: normal;">(ลงชื่อ)</td>';
-$html .= '<td style="width: 75%; height: 55px; text-align: center; vertical-align: bottom; border: none; padding: 0 0 4px 0; font-size: 11pt; font-weight: normal;">';
+$html .= '<td style="width: 25%; height: 40px; text-align: right; vertical-align: bottom; border: none; padding: 0 5px 2px 0; font-size: 11pt; font-weight: normal;">(ลงชื่อ)</td>';
+$html .= '<td style="width: 75%; height: 40px; text-align: center; vertical-align: bottom; border: none; padding: 0 0 2px 0; font-size: 11pt; font-weight: normal;">';
 if (!empty($sig_local) && file_exists($sig_local)) {
-    $html .= '<img src="' . $sig_local . '" style="max-height: 50px; max-width: 150px;">';
+    $html .= '<img src="' . $sig_local . '" style="max-height: 36px; max-width: 140px;">';
 } else {
     $html .= '...................................................';
 }
@@ -303,8 +303,8 @@ try {
         'format' => 'A4',
         'margin_left' => 25,
         'margin_right' => 10,
-        'margin_top' => 15,
-        'margin_bottom' => 15,
+        'margin_top' => 10,
+        'margin_bottom' => 10,
         // Set tempDir to our uploads folder which is guaranteed to be 777 writable
         'tempDir' => __DIR__ . '/../uploads'
     ]);
