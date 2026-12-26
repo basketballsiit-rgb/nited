@@ -82,35 +82,35 @@ $html = '
         font-family: "sarabun", sans-serif;
         font-size: 11pt;
         color: #000;
-        line-height: 1.22;
+        line-height: 1.38;
     }
     table, th, td {
         font-family: "sarabun", sans-serif;
         font-size: 11pt;
-        line-height: 1.22;
+        line-height: 1.38;
     }
     .header {
         text-align: center;
         font-size: 11pt;
         font-weight: bold;
-        line-height: 1.25;
-        margin-bottom: 2px;
+        line-height: 1.4;
+        margin-bottom: 4px;
     }
     .paragraph-intro {
         text-align: center;
         font-size: 11pt;
         font-weight: normal;
-        line-height: 1.25;
-        margin-bottom: 4px;
+        line-height: 1.4;
+        margin-bottom: 6px;
     }
     table {
         width: 100%;
         border-collapse: collapse;
-        margin-bottom: 3px;
+        margin-bottom: 4px;
     }
     th, td {
         border: none;
-        padding: 1px 2px;
+        padding: 1.5px 3px;
         vertical-align: top;
     }
     th {
@@ -125,18 +125,18 @@ $html = '
     }
     .cat-title {
         font-weight: bold;
-        padding-top: 2px;
-        padding-bottom: 0px;
+        padding-top: 3px;
+        padding-bottom: 1px;
     }
     .signature-area {
-        margin-top: 4px;
+        margin-top: 8px;
         width: 100%;
     }
     .sig-box {
         text-align: center;
         font-size: 11pt;
         font-weight: bold;
-        line-height: 1.22;
+        line-height: 1.38;
     }
 </style>
 ';
@@ -227,14 +227,14 @@ $html .= '<table class="signature-area"><tr>';
 $html .= '<td style="width: 50%; vertical-align: top;" class="sig-box">';
 $html .= '<table style="width: 100%; border: none; margin-top: 4px;">';
 $html .= '<tr>';
-$html .= '<td style="width: 25%; height: 40px; text-align: right; vertical-align: bottom; border: none; padding: 0 5px 2px 0; font-size: 11pt; font-weight: normal;">(ลงชื่อ)</td>';
-$html .= '<td style="width: 75%; height: 40px; text-align: center; vertical-align: bottom; border: none; padding: 0 0 2px 0; font-size: 11pt; font-weight: normal;">';
+$html .= '<td style="width: 25%; height: 50px; text-align: right; vertical-align: bottom; border: none; padding: 0 5px 4px 0; font-size: 11pt; font-weight: normal;">(ลงชื่อ)</td>';
+$html .= '<td style="width: 75%; height: 50px; text-align: center; vertical-align: bottom; border: none; padding: 0 0 4px 0; font-size: 11pt; font-weight: normal;">';
 
 $teacher_sig = $plan['teacher_signature_path'] ?? '';
 $t_sig_local = !empty($teacher_sig) ? __DIR__ . '/..' . str_replace('/nited', '', $teacher_sig) : '';
 
 if (!empty($t_sig_local) && file_exists($t_sig_local)) {
-    $html .= '<img src="' . $t_sig_local . '" style="max-height: 36px; max-width: 140px;">';
+    $html .= '<img src="' . $t_sig_local . '" style="max-height: 45px; max-width: 150px;">';
 } else {
     $html .= '...................................................';
 }
@@ -243,7 +243,7 @@ $html .= '</td>';
 $html .= '</tr>';
 $html .= '<tr>';
 $html .= '<td style="border: none; padding: 0;"></td>';
-$html .= '<td style="text-align: center; vertical-align: top; border: none; padding: 1px 0 0 0; font-size: 11pt; font-weight: normal;">';
+$html .= '<td style="text-align: center; vertical-align: top; border: none; padding: 2px 0 0 0; font-size: 11pt; font-weight: normal;">';
 $html .= '(' . $teacher_name . ')<br>';
 $html .= 'ผู้จัดทำแผนการจัดการเรียนรู้<br>';
 if (!empty($plan['teacher_signed_at'])) {
@@ -258,10 +258,10 @@ $html .= '</td>';
 $html .= '<td style="width: 50%; vertical-align: top;" class="sig-box">';
 $html .= '<table style="width: 100%; border: none; margin-top: 4px;">';
 $html .= '<tr>';
-$html .= '<td style="width: 25%; height: 40px; text-align: right; vertical-align: bottom; border: none; padding: 0 5px 2px 0; font-size: 11pt; font-weight: normal;">(ลงชื่อ)</td>';
-$html .= '<td style="width: 75%; height: 40px; text-align: center; vertical-align: bottom; border: none; padding: 0 0 2px 0; font-size: 11pt; font-weight: normal;">';
+$html .= '<td style="width: 25%; height: 50px; text-align: right; vertical-align: bottom; border: none; padding: 0 5px 4px 0; font-size: 11pt; font-weight: normal;">(ลงชื่อ)</td>';
+$html .= '<td style="width: 75%; height: 50px; text-align: center; vertical-align: bottom; border: none; padding: 0 0 4px 0; font-size: 11pt; font-weight: normal;">';
 if (!empty($sig_local) && file_exists($sig_local)) {
-    $html .= '<img src="' . $sig_local . '" style="max-height: 36px; max-width: 140px;">';
+    $html .= '<img src="' . $sig_local . '" style="max-height: 45px; max-width: 150px;">';
 } else {
     $html .= '...................................................';
 }
@@ -301,10 +301,10 @@ try {
         'default_font' => 'sarabun',
         'default_font_size' => 11,
         'format' => 'A4',
-        'margin_left' => 25,
+        'margin_left' => 18,
         'margin_right' => 10,
-        'margin_top' => 10,
-        'margin_bottom' => 10,
+        'margin_top' => 8,
+        'margin_bottom' => 8,
         // Set tempDir to our uploads folder which is guaranteed to be 777 writable
         'tempDir' => __DIR__ . '/../uploads'
     ]);
