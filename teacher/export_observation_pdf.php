@@ -278,13 +278,14 @@ $html .= '</tr></table>';
 
 // Executive Signature Row (if configured on or before document date)
 if ($exec_vp_academic || $exec_director) {
-    $html .= '<table class="signature-area" style="margin-top: 10px;"><tr>';
     if ($exec_vp_academic && $exec_director) {
         $cols = [$exec_vp_academic, $exec_director];
         $w = '50%';
+        $html .= '<table class="signature-area" style="margin-top: 10px;"><tr>';
     } else {
         $cols = [$exec_vp_academic ?: $exec_director];
         $w = '100%';
+        $html .= '<table class="signature-area" style="width: 50%; margin: 10px auto 0 auto;"><tr>';
     }
     foreach ($cols as $ex) {
         $html .= '<td style="width: ' . $w . ';" class="sig-box">';
@@ -297,7 +298,7 @@ if ($exec_vp_academic || $exec_director) {
         $html .= '<td style="border: none; padding: 0;"></td>';
         $html .= '<td style="text-align: center; border: none; padding: 0; font-size: 11pt; font-weight: normal;">';
         $html .= '(' . htmlspecialchars($ex['executive_name']) . ')<br>';
-        $html .= htmlspecialchars($ex['display_position'] ?? formatExecutivePosition($ex['position'], $ex['is_acting'] ?? 0));
+        $html .= htmlspecialchars($ex['display_position'] ?? formatExecutivePosition($ex['position'], $ex['is_acting'] ?? 0, $ex['acting_title'] ?? ''));
         $html .= '</td>';
         $html .= '</tr>';
         $html .= '</table>';
