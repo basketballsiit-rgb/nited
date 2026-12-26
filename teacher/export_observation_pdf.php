@@ -276,37 +276,6 @@ $html .= '</td>';
 
 $html .= '</tr></table>';
 
-// Executive Signature Row (if configured on or before document date)
-if ($exec_vp_academic || $exec_director) {
-    if ($exec_vp_academic && $exec_director) {
-        $cols = [$exec_vp_academic, $exec_director];
-        $w = '50%';
-        $html .= '<table class="signature-area" style="margin-top: 10px;"><tr>';
-    } else {
-        $cols = [$exec_vp_academic ?: $exec_director];
-        $w = '100%';
-        $html .= '<table class="signature-area" style="width: 50%; margin: 10px auto 0 auto;"><tr>';
-    }
-    foreach ($cols as $ex) {
-        $html .= '<td style="width: ' . $w . ';" class="sig-box">';
-        $html .= '<table style="width: 100%; border: none; margin-top: 10px;">';
-        $html .= '<tr>';
-        $html .= '<td style="width: 25%; text-align: right; vertical-align: middle; border: none; padding: 0; font-size: 11pt; font-weight: normal;">(ลงชื่อ)</td>';
-        $html .= '<td style="width: 75%; text-align: center; vertical-align: middle; border: none; padding: 0; font-size: 11pt; font-weight: normal;">...................................................</td>';
-        $html .= '</tr>';
-        $html .= '<tr>';
-        $html .= '<td style="border: none; padding: 0;"></td>';
-        $html .= '<td style="text-align: center; border: none; padding: 0; font-size: 11pt; font-weight: normal;">';
-        $html .= '(' . htmlspecialchars($ex['executive_name']) . ')<br>';
-        $html .= htmlspecialchars($ex['display_position'] ?? formatExecutivePosition($ex['position'], $ex['is_acting'] ?? 0, $ex['acting_title'] ?? ''));
-        $html .= '</td>';
-        $html .= '</tr>';
-        $html .= '</table>';
-        $html .= '</td>';
-    }
-    $html .= '</tr></table>';
-}
-
 // Photos (if any)
 $photo_path_1 = $supervision['photo_path'] ?? '';
 $photo_path_2 = $supervision['photo_path_2'] ?? '';
