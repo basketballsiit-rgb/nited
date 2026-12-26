@@ -103,6 +103,7 @@ $html = '
         width: 100%;
         border-collapse: collapse;
         margin-bottom: 20px;
+        overflow: wrap;
     }
     th, td {
         border: 1px solid #000;
@@ -255,6 +256,7 @@ try {
             ]
         ],
         'default_font' => 'sarabun',
+        'default_font_size' => 16,
         'format' => 'A4',
         'margin_left' => 15,
         'margin_right' => 15,
@@ -262,6 +264,7 @@ try {
         'margin_bottom' => 20,
         'tempDir' => __DIR__ . '/../uploads'
     ]);
+    $mpdf->shrink_tables_to_fit = 1;
 
     $mpdf->SetTitle('Schedule - ' . $sup_name);
     $mpdf->WriteHTML($html);

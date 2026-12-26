@@ -120,6 +120,7 @@ $html = '
         width: 100%;
         border-collapse: collapse;
         margin-bottom: 10px;
+        overflow: wrap;
     }
     th, td {
         border: none;
@@ -185,14 +186,7 @@ foreach ($grouped_results as $cat => $items) {
         $total_score += $score;
         
         $html .= '<tr>';
-        $html .= '<td style="padding-left: 10px;">';
-        $html .= '<table style="width: 100%; border-collapse: collapse; margin: 0; padding: 0;">';
-        $html .= '<tr>';
-        $html .= '<td style="width: 15px; border: none; padding: 0; vertical-align: top;">-</td>';
-        $html .= '<td style="border: none; padding: 0; vertical-align: top;">' . $desc . '</td>';
-        $html .= '</tr>';
-        $html .= '</table>';
-        $html .= '</td>';
+        $html .= '<td style="padding-left: 12px;">- ' . $desc . '</td>';
         $html .= '<td class="text-center">' . $max . '</td>';
         $html .= '<td class="text-center">' . $score . '</td>';
         $html .= '</tr>';
@@ -345,7 +339,7 @@ try {
         // Set tempDir to our uploads folder which is guaranteed to be 777 writable
         'tempDir' => __DIR__ . '/../uploads'
     ]);
-    $mpdf->shrink_tables_to_fit = 0;
+    $mpdf->shrink_tables_to_fit = 1;
 
     $mpdf->SetTitle('Observation Report - ' . $subject_name);
     $mpdf->WriteHTML($html);
