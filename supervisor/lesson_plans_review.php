@@ -116,10 +116,11 @@ $assigned_plans = $stmt->fetchAll();
                             <i class="fas fa-download"></i> โหลดไฟล์
                         </a>
                         
-                        <?php if ($plan['status'] === 'pending'): ?>
+                        <?php if ($plan['status'] === 'pending' || $plan['status'] === 'draft'): ?>
                             <a href="lesson_plan_evaluate.php?id=<?php echo $plan['id']; ?>" class="btn-gradient" style="background: linear-gradient(135deg, #f39c12, #d35400); padding: 5px 10px; font-size: 12px; text-decoration: none;"><i class="fas fa-edit"></i> ทำการตรวจ</a>
                         <?php else: ?>
                             <a href="lesson_plan_evaluate.php?id=<?php echo $plan['id']; ?>" class="btn-gradient" style="padding: 5px 10px; font-size: 12px; text-decoration: none;"><i class="fas fa-eye"></i> ดูผลประเมิน</a>
+                            <a href="/nited/teacher/export_lesson_plan_pdf.php?id=<?php echo $plan['id']; ?>" target="_blank" style="display: inline-block; background: #dc3545; color: #fff; padding: 5px 10px; border-radius: 5px; font-size: 12px; text-decoration: none; margin-left: 5px;" title="พิมพ์แบบฟอร์มรายงานผลการตรวจ (PDF)"><i class="fas fa-file-pdf"></i> พิมพ์รายงาน</a>
                         <?php endif; ?>
                     </td>
                 </tr>

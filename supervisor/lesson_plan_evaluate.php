@@ -57,7 +57,12 @@ if ($is_already_evaluated) {
         <h2><i class="fas fa-file-signature"></i> ประเมินแผนการจัดการเรียนรู้เต็มเล่ม</h2>
         <p class="text-muted">ปีการศึกษา <?php echo $plan['term'] . '/' . $plan['year']; ?></p>
     </div>
-    <a href="lesson_plans_review.php" style="color: #666; text-decoration: none;"><i class="fas fa-arrow-left"></i> กลับ</a>
+    <div style="display: flex; align-items: center; gap: 15px;">
+        <?php if ($is_already_evaluated && $plan['status'] !== 'draft'): ?>
+            <a href="/nited/teacher/export_lesson_plan_pdf.php?id=<?php echo $plan['id']; ?>" target="_blank" style="background: #dc3545; color: #fff; padding: 8px 15px; border-radius: 6px; text-decoration: none; font-size: 14px; font-weight: bold;"><i class="fas fa-file-pdf"></i> พิมพ์รายงานผลการตรวจ (PDF)</a>
+        <?php endif; ?>
+        <a href="lesson_plans_review.php" style="color: #666; text-decoration: none;"><i class="fas fa-arrow-left"></i> กลับ</a>
+    </div>
 </div>
 
 <div class="stat-grid" style="grid-template-columns: repeat(2, 1fr); margin-bottom: 20px;">

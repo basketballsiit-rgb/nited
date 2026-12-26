@@ -433,13 +433,18 @@ $submitted_plan_list = $stmt_lp_details->fetchAll();
                                     <span style="background-color: #dc3545; color: #fff; padding: 3px 10px; border-radius: 12px; font-size: 12px; font-weight: bold;">ไม่ผ่าน</span>
                                 <?php endif; ?>
                             </td>
-                            <td style="padding: 10px; text-align: center;">
+                            <td style="padding: 10px; text-align: center; white-space: nowrap;">
                                 <?php if (!empty($lp['file_path'])): ?>
                                     <a href="/nited/<?php echo htmlspecialchars($lp['file_path']); ?>" target="_blank" style="color: #0d6efd; text-decoration: none; font-size: 13px; white-space: nowrap;">
                                         <i class="fas fa-download"></i> โหลดไฟล์
                                     </a>
                                 <?php else: ?>
                                     -
+                                <?php endif; ?>
+                                <?php if ($lp['status'] !== 'pending' && $lp['status'] !== 'draft'): ?>
+                                    <a href="/nited/teacher/export_lesson_plan_pdf.php?id=<?php echo $lp['id']; ?>" target="_blank" style="background: #dc3545; color: #fff; padding: 3px 8px; border-radius: 4px; text-decoration: none; font-size: 12px; margin-left: 6px; white-space: nowrap;" title="รายงานผลการตรวจ (PDF)">
+                                        <i class="fas fa-file-pdf"></i> PDF
+                                    </a>
                                 <?php endif; ?>
                             </td>
                         </tr>
