@@ -89,6 +89,7 @@ $css = '
         width: 100%;
         border-collapse: collapse;
         margin-top: 2px;
+        margin-bottom: 2px;
     }
     .memo-field-table td {
         border: none;
@@ -101,7 +102,7 @@ $css = '
         font-size: 14pt;
         font-weight: bold;
         white-space: nowrap;
-        padding-right: 6px;
+        padding-right: 4px;
     }
     .memo-dotted {
         border-bottom: 1px dotted #000000;
@@ -115,7 +116,7 @@ $css = '
     }
     .memo-indent {
         text-indent: 2.0cm;
-        text-align: justify;
+        text-align: left;
         margin: 4px 0;
         font-size: 11pt;
         line-height: 1.48;
@@ -237,18 +238,22 @@ if ($type === 'department') {
 
     $html .= '<table class="memo-field-table">
         <tr>
-            <td class="memo-label" style="width: 1%;">ส่วนราชการ</td>
-            <td class="memo-dotted" colspan="3">แผนกวิชา' . $dept_esc . ' ' . $college_name . '</td>
+            <td class="memo-label" style="width: 18%;">ส่วนราชการ</td>
+            <td class="memo-dotted" style="width: 82%;">แผนกวิชา' . $dept_esc . ' ' . $college_name . '</td>
         </tr>
+    </table>';
+    $html .= '<table class="memo-field-table">
         <tr>
-            <td class="memo-label" style="width: 1%;">ที่</td>
-            <td class="memo-dotted" style="width: 47%;">&nbsp;</td>
-            <td class="memo-label" style="width: 1%; padding-left: 10px;">วันที่</td>
-            <td class="memo-dotted" style="width: 51%;">' . $thai_today . '</td>
+            <td class="memo-label" style="width: 6%;">ที่</td>
+            <td class="memo-dotted" style="width: 44%;">&nbsp;</td>
+            <td class="memo-label" style="width: 10%; padding-left: 8px;">วันที่</td>
+            <td class="memo-dotted" style="width: 40%;">' . $thai_today . '</td>
         </tr>
+    </table>';
+    $html .= '<table class="memo-field-table">
         <tr>
-            <td class="memo-label" style="width: 1%; vertical-align: top;">เรื่อง</td>
-            <td colspan="3" style="font-size: 11pt; line-height: 1.42; padding-top: 3px;">
+            <td class="memo-label" style="width: 10%; vertical-align: top;">เรื่อง</td>
+            <td style="width: 90%; font-size: 11pt; line-height: 1.42; padding-top: 3px;">
                 รายงานผลการจัดทำแผนการจัดการเรียนรู้ที่เน้นผู้เรียนเป็นสำคัญที่มีคุณภาพของครูผู้สอน ของสาขาวิชา' . $dept_esc . ' ภาคเรียนที่ ' . $term . ' ปีการศึกษา ' . $year . '
             </td>
         </tr>
@@ -291,12 +296,12 @@ if ($type === 'department') {
         </tr>
     </table>';
 
-    $html .= '<div style="margin-top: 16px; margin-left: 1.5cm;">
+    $html .= '<div style="margin-top: 14px; margin-left: 1.5cm; page-break-inside: avoid;">
         <strong>ความเห็นผู้อำนวยการฯ</strong><br>
         ' . $box_empty . ' ทราบ<br>
         ' . $box_empty . ' มอบ รองฯวิชาการ/หน.งานพัฒนาหลักสูตรฯ/หน.แผนกวิชา ใช้เป็นข้อมูล<br>
         ในการพัฒนาการจัดการเรียนการสอนเพื่อเพิ่มผลสัมฤทธิ์ทางการเรียนของผู้เรียน
-        <div style="text-align: center; margin-top: 14px; margin-left: -1.5cm;">
+        <div style="text-align: center; margin-top: 12px; margin-left: -1.5cm;">
             ลงชื่อ............................................................<br>
             (' . $director_name . ')
         </div>
@@ -441,18 +446,22 @@ if ($type === 'department') {
 
     $html .= '<table class="memo-field-table">
         <tr>
-            <td class="memo-label" style="width: 1%;">ส่วนราชการ</td>
-            <td class="memo-dotted" colspan="3">งานพัฒนาหลักสูตรการเรียนการสอน ' . $college_name . '</td>
+            <td class="memo-label" style="width: 18%;">ส่วนราชการ</td>
+            <td class="memo-dotted" style="width: 82%;">งานพัฒนาหลักสูตรการเรียนการสอน ' . $college_name . '</td>
         </tr>
+    </table>';
+    $html .= '<table class="memo-field-table">
         <tr>
-            <td class="memo-label" style="width: 1%;">ที่</td>
-            <td class="memo-dotted" style="width: 47%;">&nbsp;</td>
-            <td class="memo-label" style="width: 1%; padding-left: 10px;">วันที่</td>
-            <td class="memo-dotted" style="width: 51%;">' . $thai_today . '</td>
+            <td class="memo-label" style="width: 6%;">ที่</td>
+            <td class="memo-dotted" style="width: 44%;">&nbsp;</td>
+            <td class="memo-label" style="width: 10%; padding-left: 8px;">วันที่</td>
+            <td class="memo-dotted" style="width: 40%;">' . $thai_today . '</td>
         </tr>
+    </table>';
+    $html .= '<table class="memo-field-table">
         <tr>
-            <td class="memo-label" style="width: 1%; vertical-align: top;">เรื่อง</td>
-            <td colspan="3" style="font-size: 11pt; line-height: 1.42; padding-top: 3px;">
+            <td class="memo-label" style="width: 10%; vertical-align: top;">เรื่อง</td>
+            <td style="width: 90%; font-size: 11pt; line-height: 1.42; padding-top: 3px;">
                 รายงานผลการจัดทำแผนการจัดการเรียนรู้ที่เน้นผู้เรียนเป็นสำคัญที่มีคุณภาพของครูผู้สอน ในภาพรวมของสถานศึกษา ภาคเรียนที่ ' . $term . ' ปีการศึกษา ' . $year . '
             </td>
         </tr>
@@ -489,12 +498,12 @@ if ($type === 'department') {
         </tr>
     </table>';
 
-    $html .= '<div style="margin-top: 18px; margin-left: 1.5cm;">
+    $html .= '<div style="margin-top: 14px; margin-left: 1.5cm; page-break-inside: avoid;">
         <strong>ความเห็นผู้อำนวยการฯ</strong><br>
         ' . $box_empty . ' ทราบ<br>
         ' . $box_empty . ' มอบ รองฯวิชาการ/หน.งานพัฒนาหลักสูตรฯ/หน.แผนกวิชา ใช้เป็นข้อมูล<br>
         ในการพัฒนาการจัดการเรียนการสอนเพื่อเพิ่มผลสัมฤทธิ์ทางการเรียนของผู้เรียน
-        <div style="text-align: center; margin-top: 14px; margin-left: -1.5cm;">
+        <div style="text-align: center; margin-top: 12px; margin-left: -1.5cm;">
             ลงชื่อ............................................................<br>
             (' . $director_name . ')
         </div>
