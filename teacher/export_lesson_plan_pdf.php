@@ -82,33 +82,35 @@ $html = '
         font-family: "sarabun", sans-serif;
         font-size: 16pt;
         color: #000;
-        line-height: 1.35;
+        line-height: 1.55;
     }
     table, th, td {
         font-family: "sarabun", sans-serif;
         font-size: 16pt;
-        line-height: 1.35;
+        line-height: 1.5;
     }
     .header {
         text-align: center;
         font-size: 16pt;
         font-weight: bold;
-        margin-bottom: 5px;
+        line-height: 1.6;
+        margin-bottom: 8px;
     }
     .paragraph-intro {
         text-align: center;
         font-size: 16pt;
         font-weight: bold;
-        margin-bottom: 8px;
+        line-height: 1.6;
+        margin-bottom: 12px;
     }
     table {
         width: 100%;
         border-collapse: collapse;
-        margin-bottom: 5px;
+        margin-bottom: 8px;
     }
     th, td {
         border: none;
-        padding: 2px 3px;
+        padding: 3px 4px;
         vertical-align: top;
     }
     th {
@@ -123,7 +125,7 @@ $html = '
     }
     .cat-title {
         font-weight: bold;
-        padding-top: 5px;
+        padding-top: 6px;
         padding-bottom: 2px;
     }
     .signature-area {
@@ -134,7 +136,7 @@ $html = '
         text-align: center;
         font-size: 16pt;
         font-weight: bold;
-        line-height: 1.35;
+        line-height: 1.5;
     }
 </style>
 ';
@@ -147,10 +149,10 @@ $html .= '</div>';
 
 $html .= '<table>';
 $html .= '<thead><tr>';
-$html .= '<th style="width: 56%;">รายการประเมิน</th>';
-$html .= '<th class="text-center" style="width: 12%;">คะแนนสูงสุด</th>';
-$html .= '<th class="text-center" style="width: 12%;">คะแนนที่ได้</th>';
-$html .= '<th style="width: 20%;">ข้อเสนอแนะ</th>';
+$html .= '<th style="width: 50%;">รายการประเมิน</th>';
+$html .= '<th class="text-center" style="width: 14%;">คะแนนสูงสุด</th>';
+$html .= '<th class="text-center" style="width: 14%;">คะแนนที่ได้</th>';
+$html .= '<th style="width: 22%;">ข้อเสนอแนะ</th>';
 $html .= '</tr></thead>';
 $html .= '<tbody>';
 
@@ -312,6 +314,7 @@ try {
         // Set tempDir to our uploads folder which is guaranteed to be 777 writable
         'tempDir' => __DIR__ . '/../uploads'
     ]);
+    $mpdf->shrink_tables_to_fit = 0;
 
     $mpdf->SetTitle('Lesson Plan Report - ' . $subject_name);
     $mpdf->WriteHTML($html);

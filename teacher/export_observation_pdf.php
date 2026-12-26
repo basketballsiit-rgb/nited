@@ -106,13 +106,15 @@ $html = '
         text-align: center;
         font-size: 16pt;
         font-weight: bold;
-        margin-bottom: 5px;
+        line-height: 1.6;
+        margin-bottom: 8px;
     }
     .paragraph-intro {
         text-align: center;
         font-size: 16pt;
         font-weight: bold;
-        margin-bottom: 5px;
+        line-height: 1.6;
+        margin-bottom: 12px;
     }
     table {
         width: 100%;
@@ -342,6 +344,7 @@ try {
         // Set tempDir to our uploads folder which is guaranteed to be 777 writable
         'tempDir' => __DIR__ . '/../uploads'
     ]);
+    $mpdf->shrink_tables_to_fit = 0;
 
     $mpdf->SetTitle('Observation Report - ' . $subject_name);
     $mpdf->WriteHTML($html);
