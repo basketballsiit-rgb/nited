@@ -127,9 +127,9 @@ foreach ($res as $r) {
                                 continue;
                             }
 
-                            if (!$in_skipped_section) {
-                                $r = $results[$item['id']] ?? null; 
-                                $score = $r ? floatval($r['score']) : 0;
+                            $r = $results[$item['id']] ?? null;
+                            if (!$in_skipped_section && $r && $r['score'] !== null) {
+                                $score = floatval($r['score']);
                                 $total_score += $score;
                                 $max_possible += $item['max_score'];
                                 
@@ -139,7 +139,6 @@ foreach ($res as $r) {
                                 }
                             } else {
                                 $score_text = '-';
-                                $r = null;
                             }
                         ?>
                             <tr style="border-bottom: 1px solid #eee; <?php echo $in_skipped_section ? 'opacity: 0.5;' : ''; ?>">

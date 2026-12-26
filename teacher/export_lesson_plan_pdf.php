@@ -54,7 +54,6 @@ $total_score = 0;
 $total_max = 0;
 foreach ($res as $r) {
     $results_map[$r['criteria_item_id']] = $r;
-    $total_score += $r['score'];
 }
 
 // Variables for Header
@@ -81,26 +80,26 @@ $html = '
 <style>
     body, div, span, p {
         font-family: "sarabun", sans-serif;
-        font-size: 14pt;
+        font-size: 16pt;
         color: #000;
-        line-height: 1.3;
+        line-height: 1.35;
     }
     table, th, td {
         font-family: "sarabun", sans-serif;
-        font-size: 14pt;
-        line-height: 1.3;
+        font-size: 16pt;
+        line-height: 1.35;
     }
     .header {
         text-align: center;
-        font-size: 14pt;
+        font-size: 16pt;
         font-weight: bold;
         margin-bottom: 5px;
     }
     .paragraph-intro {
         text-align: center;
-        font-size: 13pt;
+        font-size: 16pt;
         font-weight: bold;
-        margin-bottom: 5px;
+        margin-bottom: 8px;
     }
     table {
         width: 100%;
@@ -109,7 +108,7 @@ $html = '
     }
     th, td {
         border: none;
-        padding: 2px 2px;
+        padding: 2px 3px;
         vertical-align: top;
     }
     th {
@@ -124,18 +123,18 @@ $html = '
     }
     .cat-title {
         font-weight: bold;
-        padding-top: 3px;
-        padding-bottom: 0px;
+        padding-top: 5px;
+        padding-bottom: 2px;
     }
     .signature-area {
-        margin-top: 10px;
+        margin-top: 15px;
         width: 100%;
     }
     .sig-box {
         text-align: center;
-        font-size: 12pt;
+        font-size: 16pt;
         font-weight: bold;
-        line-height: 1.3;
+        line-height: 1.35;
     }
 </style>
 ';
@@ -148,24 +147,43 @@ $html .= '</div>';
 
 $html .= '<table>';
 $html .= '<thead><tr>';
-$html .= '<th style="width: 70%;">รายการประเมิน</th>';
-$html .= '<th class="text-center" style="width: 15%;">คะแนนสูงสุด</th>';
-$html .= '<th class="text-center" style="width: 15%;">คะแนนที่ได้</th>';
+$html .= '<th style="width: 56%;">รายการประเมิน</th>';
+$html .= '<th class="text-center" style="width: 12%;">คะแนนสูงสุด</th>';
+$html .= '<th class="text-center" style="width: 12%;">คะแนนที่ได้</th>';
+$html .= '<th style="width: 20%;">ข้อเสนอแนะ</th>';
 $html .= '</tr></thead>';
 $html .= '<tbody>';
 
 foreach ($categories as $cat) {
     if (isset($items_by_cat[$cat['id']])) {
-        $html .= '<tr><td colspan="3" class="cat-title">' . htmlspecialchars($cat['title']) . '</td></tr>';
+        $html .= '<tr><td colspan="4" class="cat-title">' . htmlspecialchars($cat['title']) . '</td></tr>';
+        $in_skipped_section = false;
         foreach ($items_by_cat[$cat['id']] as $item) {
-            $max = $item['max_score'];
-            $total_max += $max;
-            $score = isset($results_map[$item['id']]) ? floatval($results_map[$item['id']]['score']) : 0;
-            
-            $raw_desc = $item['description'];
-            $raw_desc = preg_replace("/\r|\n/", " ", $raw_desc);
+            if (isset($item['is_header']) && $item['is_header']) {
+                $in_skipped_section = (isset($plan['optional_sections']) && strpos($plan['optional_sections'], '[' . $item['id'] . ']') !== false);
+                $header_desc = htmlspecialchars(trim(preg_replace("/\r|\n/", " ", $item['description'])));
+                $skip_note = $in_skipped_section ? ' <span style="font-weight: normal;">(ไม่มี/ไม่นำมาคิดคะแนน)</span>' : '';
+                $html .= '<tr><td colspan="4" style="font-weight: bold; padding-top: 3px;">' . $header_desc . $skip_note . '</td></tr>';
+                continue;
+            }
+
+            $raw_desc = preg_replace("/\r|\n/", " ", $item['description']);
             $desc = htmlspecialchars(trim($raw_desc));
-            
+            $res_row = $results_map[$item['id']] ?? null;
+            $item_comment = ($res_row && !empty(trim($res_row['comment'] ?? ''))) ? htmlspecialchars(trim($res_row['comment'])) : '-';
+
+            if ($in_skipped_section || !$res_row || $res_row['score'] === null) {
+                $max_display = '-';
+                $score_display = '-';
+            } else {
+                $max = floatval($item['max_score']);
+                $score = floatval($res_row['score']);
+                $total_max += $max;
+                $total_score += $score;
+                $max_display = $max;
+                $score_display = $score;
+            }
+
             $html .= '<tr>';
             $html .= '<td style="padding-left: 10px;">';
             $html .= '<table style="width: 100%; border-collapse: collapse; margin: 0; padding: 0;">';
@@ -175,8 +193,9 @@ foreach ($categories as $cat) {
             $html .= '</tr>';
             $html .= '</table>';
             $html .= '</td>';
-            $html .= '<td class="text-center">' . $max . '</td>';
-            $html .= '<td class="text-center">' . $score . '</td>';
+            $html .= '<td class="text-center">' . $max_display . '</td>';
+            $html .= '<td class="text-center">' . $score_display . '</td>';
+            $html .= '<td>' . $item_comment . '</td>';
             $html .= '</tr>';
         }
     }
@@ -186,25 +205,25 @@ $html .= '<tr>';
 $html .= '<td class="text-right" style="font-weight:bold; padding-top:5px;">รวมคะแนนทั้งสิ้น:</td>';
 $html .= '<td class="text-center" style="font-weight:bold; padding-top:5px;">' . $total_max . '</td>';
 $html .= '<td class="text-center" style="font-weight:bold; padding-top:5px;">' . $total_score . '</td>';
+$html .= '<td></td>';
 $html .= '</tr>';
 
 $percent = ($total_max > 0) ? round(($total_score / $total_max) * 100, 2) : 0;
 $html .= '<tr>';
 $html .= '<td class="text-right" style="font-weight:bold;">คิดเป็นร้อยละ:</td>';
 $html .= '<td colspan="2" class="text-center" style="font-weight:bold;">' . $percent . '%</td>';
+$html .= '<td></td>';
 $html .= '</tr>';
 
 $html .= '</tbody></table>';
 
-if (!empty($review_comment)) {
-    $html .= '<div style="margin-top:10px;"><strong>ข้อเสนอแนะเพิ่มเติมจากกรรมการ:</strong><br>' . nl2br($review_comment) . '</div>';
-}
+$html .= '<div style="margin-top:10px;"><strong>ข้อเสนอแนะ / ความคิดเห็นเพิ่มเติมจากกรรมการ:</strong> ' . (!empty(trim($review_comment)) ? '<br>' . nl2br($review_comment) : '-') . '</div>';
 
-$status_text = "ผ่านการอนุมัติ";
+$status_text = "อนุมัติให้ใช้แผนการจัดการเรียนรู้ (ผ่านการประเมิน)";
 if ($plan['status'] === 'revision') $status_text = "ส่งกลับไปปรับปรุงแก้ไข";
-if ($plan['status'] === 'rejected') $status_text = "ไม่ผ่านการอนุมัติ";
+if ($plan['status'] === 'rejected') $status_text = "ไม่อนุมัติให้ใช้แผนการจัดการเรียนรู้";
 
-$html .= '<div style="margin-top:10px; font-weight:bold; text-align: center;">สรุปผลการวิเคราะห์: ' . $status_text . '</div>';
+$html .= '<div style="margin-top:10px; font-weight:bold; text-align: center;">สรุปผลการพิจารณาของคณะกรรมการ: ' . $status_text . '</div>';
 
 // Signature
 $html .= '<table class="signature-area"><tr>';
@@ -213,8 +232,8 @@ $html .= '<table class="signature-area"><tr>';
 $html .= '<td style="width: 50%;" class="sig-box">';
 $html .= '<table style="width: 100%; border: none; margin-top: 20px;">';
 $html .= '<tr>';
-$html .= '<td style="width: 25%; text-align: right; vertical-align: middle; border: none; padding: 0; font-size: 11pt; font-weight: normal;">(ลงชื่อ)</td>';
-$html .= '<td style="width: 75%; text-align: center; vertical-align: middle; border: none; padding: 0; font-size: 11pt; font-weight: normal;">';
+$html .= '<td style="width: 25%; text-align: right; vertical-align: middle; border: none; padding: 0; font-size: 16pt; font-weight: normal;">(ลงชื่อ)</td>';
+$html .= '<td style="width: 75%; text-align: center; vertical-align: middle; border: none; padding: 0; font-size: 16pt; font-weight: normal;">';
 
 $teacher_sig = $plan['teacher_signature_path'] ?? '';
 $t_sig_local = !empty($teacher_sig) ? __DIR__ . '/..' . str_replace('/nited', '', $teacher_sig) : '';
@@ -229,11 +248,11 @@ $html .= '</td>';
 $html .= '</tr>';
 $html .= '<tr>';
 $html .= '<td style="border: none; padding: 0;"></td>';
-$html .= '<td style="text-align: center; border: none; padding: 0; font-size: 11pt; font-weight: normal;">';
+$html .= '<td style="text-align: center; border: none; padding: 0; font-size: 16pt; font-weight: normal;">';
 $html .= '(' . $teacher_name . ')<br>';
 $html .= 'ผู้จัดทำแผนการจัดการเรียนรู้<br>';
 if (!empty($plan['teacher_signed_at'])) {
-    $html .= '<span style="font-size: 9pt; color: #555;">วันที่รับทราบ: ' . date('d/m/Y', strtotime($plan['teacher_signed_at'])) . '</span>';
+    $html .= '<span style="font-size: 14pt; color: #555;">วันที่รับทราบ: ' . date('d/m/Y', strtotime($plan['teacher_signed_at'])) . '</span>';
 }
 $html .= '</td>';
 $html .= '</tr>';
@@ -244,8 +263,8 @@ $html .= '</td>';
 $html .= '<td style="width: 50%;" class="sig-box">';
 $html .= '<table style="width: 100%; border: none; margin-top: 20px;">';
 $html .= '<tr>';
-$html .= '<td style="width: 25%; text-align: right; vertical-align: middle; border: none; padding: 0; font-size: 11pt; font-weight: normal;">(ลงชื่อ)</td>';
-$html .= '<td style="width: 75%; text-align: center; vertical-align: middle; border: none; padding: 0; font-size: 11pt; font-weight: normal;">';
+$html .= '<td style="width: 25%; text-align: right; vertical-align: middle; border: none; padding: 0; font-size: 16pt; font-weight: normal;">(ลงชื่อ)</td>';
+$html .= '<td style="width: 75%; text-align: center; vertical-align: middle; border: none; padding: 0; font-size: 16pt; font-weight: normal;">';
 if (!empty($sig_local) && file_exists($sig_local)) {
     $html .= '<img src="' . $sig_local . '" style="max-height: 50px; max-width: 150px;">';
 } else {
@@ -255,9 +274,9 @@ $html .= '</td>';
 $html .= '</tr>';
 $html .= '<tr>';
 $html .= '<td style="border: none; padding: 0;"></td>';
-$html .= '<td style="text-align: center; border: none; padding: 0; font-size: 11pt; font-weight: normal;">';
+$html .= '<td style="text-align: center; border: none; padding: 0; font-size: 16pt; font-weight: normal;">';
 $html .= '(' . $reviewer_name . ')<br>';
-$html .= 'ผู้ตรวจ/ประเมินแผนฯ';
+$html .= 'กรรมการผู้ตรวจ/ประเมินแผนฯ';
 $html .= '</td>';
 $html .= '</tr>';
 $html .= '</table>';

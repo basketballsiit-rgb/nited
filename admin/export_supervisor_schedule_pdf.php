@@ -84,19 +84,19 @@ $html = '
 <style>
     body {
         font-family: "sarabun", sans-serif;
-        font-size: 11pt;
+        font-size: 16pt;
         color: #000;
         line-height: 1.4;
     }
     .header {
         text-align: center;
-        font-size: 12pt;
+        font-size: 16pt;
         font-weight: bold;
         margin-bottom: 10px;
     }
     .sub-header {
         text-align: center;
-        font-size: 12pt;
+        font-size: 16pt;
         margin-bottom: 20px;
     }
     table {
@@ -106,9 +106,9 @@ $html = '
     }
     th, td {
         border: 1px solid #000;
-        padding: 12px 5px;
+        padding: 6px 5px;
         vertical-align: middle;
-        white-space: nowrap;
+        font-size: 16pt;
     }
     th {
         font-weight: bold;
@@ -127,10 +127,11 @@ $html = '
         padding: 5px;
         white-space: normal;
         line-height: 1.5;
+        font-size: 16pt;
     }
     .sig-box {
         text-align: center;
-        font-size: 11pt;
+        font-size: 16pt;
         line-height: 1.5;
     }
 </style>
@@ -152,7 +153,7 @@ function renderScheduleTable($title, $schedules) {
         5 => 'พ.ค.', 6 => 'มิ.ย.', 7 => 'ก.ค.', 8 => 'ส.ค.',
         9 => 'ก.ย.', 10 => 'ต.ค.', 11 => 'พ.ย.', 12 => 'ธ.ค.'
     ];
-    $html = '<div style="font-weight: bold; margin-bottom: 5px; font-size: 11pt;">' . $title . '</div>';
+    $html = '<div style="font-weight: bold; margin-bottom: 5px; font-size: 16pt;">' . $title . '</div>';
     $html .= '<table>';
     $html .= '<thead><tr>';
     $html .= '<th style="width: 10%;">ลำดับ</th>';
