@@ -224,11 +224,11 @@ $html .= '<div style="margin-top:10px; font-weight:bold; text-align: center;">�
 $html .= '<table class="signature-area"><tr>';
 
 // Left: Teacher
-$html .= '<td style="width: 50%;" class="sig-box">';
+$html .= '<td style="width: 50%; vertical-align: top;" class="sig-box">';
 $html .= '<table style="width: 100%; border: none; margin-top: 20px;">';
 $html .= '<tr>';
-$html .= '<td style="width: 25%; text-align: right; vertical-align: middle; border: none; padding: 0; font-size: 11pt; font-weight: normal;">(ลงชื่อ)</td>';
-$html .= '<td style="width: 75%; text-align: center; vertical-align: middle; border: none; padding: 0; font-size: 11pt; font-weight: normal;">';
+$html .= '<td style="width: 25%; height: 55px; text-align: right; vertical-align: bottom; border: none; padding: 0 5px 4px 0; font-size: 11pt; font-weight: normal;">(ลงชื่อ)</td>';
+$html .= '<td style="width: 75%; height: 55px; text-align: center; vertical-align: bottom; border: none; padding: 0 0 4px 0; font-size: 11pt; font-weight: normal;">';
 
 $teacher_sig = $plan['teacher_signature_path'] ?? '';
 $t_sig_local = !empty($teacher_sig) ? __DIR__ . '/..' . str_replace('/nited', '', $teacher_sig) : '';
@@ -243,7 +243,7 @@ $html .= '</td>';
 $html .= '</tr>';
 $html .= '<tr>';
 $html .= '<td style="border: none; padding: 0;"></td>';
-$html .= '<td style="text-align: center; border: none; padding: 0; font-size: 11pt; font-weight: normal;">';
+$html .= '<td style="text-align: center; vertical-align: top; border: none; padding: 2px 0 0 0; font-size: 11pt; font-weight: normal;">';
 $html .= '(' . $teacher_name . ')<br>';
 $html .= 'ผู้จัดทำแผนการจัดการเรียนรู้<br>';
 if (!empty($plan['teacher_signed_at'])) {
@@ -255,11 +255,11 @@ $html .= '</table>';
 $html .= '</td>';
 
 // Right: Reviewer
-$html .= '<td style="width: 50%;" class="sig-box">';
+$html .= '<td style="width: 50%; vertical-align: top;" class="sig-box">';
 $html .= '<table style="width: 100%; border: none; margin-top: 20px;">';
 $html .= '<tr>';
-$html .= '<td style="width: 25%; text-align: right; vertical-align: middle; border: none; padding: 0; font-size: 11pt; font-weight: normal;">(ลงชื่อ)</td>';
-$html .= '<td style="width: 75%; text-align: center; vertical-align: middle; border: none; padding: 0; font-size: 11pt; font-weight: normal;">';
+$html .= '<td style="width: 25%; height: 55px; text-align: right; vertical-align: bottom; border: none; padding: 0 5px 4px 0; font-size: 11pt; font-weight: normal;">(ลงชื่อ)</td>';
+$html .= '<td style="width: 75%; height: 55px; text-align: center; vertical-align: bottom; border: none; padding: 0 0 4px 0; font-size: 11pt; font-weight: normal;">';
 if (!empty($sig_local) && file_exists($sig_local)) {
     $html .= '<img src="' . $sig_local . '" style="max-height: 50px; max-width: 150px;">';
 } else {
@@ -269,7 +269,7 @@ $html .= '</td>';
 $html .= '</tr>';
 $html .= '<tr>';
 $html .= '<td style="border: none; padding: 0;"></td>';
-$html .= '<td style="text-align: center; border: none; padding: 0; font-size: 11pt; font-weight: normal;">';
+$html .= '<td style="text-align: center; vertical-align: top; border: none; padding: 2px 0 0 0; font-size: 11pt; font-weight: normal;">';
 $html .= '(' . $reviewer_name . ')<br>';
 $html .= 'กรรมการผู้ตรวจ/ประเมินแผนฯ';
 $html .= '</td>';
