@@ -6,6 +6,8 @@ if ($_SESSION['role'] !== 'teacher' && $_SESSION['role'] !== 'supervisor') {
     exit;
 }
 require_once __DIR__ . '/../config/db.php';
+require_once __DIR__ . '/../includes/qa_report_helper.php';
+ensureQa221Tables($pdo);
 require_once __DIR__ . '/../includes/header.php';
 
 $teacher_id = $_SESSION['user_id'];
@@ -15,6 +17,17 @@ $stmt = $pdo->query("SELECT * FROM academic_years WHERE is_active = 1 LIMIT 1");
 $active_year = $stmt->fetch();
 $year_id = $active_year ? $active_year['id'] : 0;
 $year_txt = $active_year ? ($active_year['term'] . '/' . $active_year['year']) : 'ยังไม่ได้กำหนดปีการศึกษา';
+
+// Get teacher's configured total subjects for active term
+$total_subjects_taught = 0;
+if ($year_id > 0) {
+    $stmt_load = $pdo->prepare("SELECT total_subjects FROM teacher_teaching_loads WHERE teacher_id = ? AND academic_year_id = ?");
+    $stmt_load->execute([$teacher_id, $year_id]);
+    $load_val = $stmt_load->fetchColumn();
+    if ($load_val !== false) {
+        $total_subjects_taught = (int)$load_val;
+    }
+}
 
 // Fetch submitted lesson plans
 $stmt = $pdo->prepare("
@@ -27,11 +40,54 @@ $stmt = $pdo->prepare("
 ");
 $stmt->execute([$teacher_id]);
 $lesson_plans = $stmt->fetchAll();
+
+$term_submitted_count = 0;
+$term_approved_count = 0;
+foreach ($lesson_plans as $lp_item) {
+    if ((int)$lp_item['academic_year_id'] === (int)$year_id) {
+        $term_submitted_count++;
+        if ($lp_item['status'] === 'approved') {
+            $term_approved_count++;
+        }
+    }
+}
 ?>
 
 <div class="content-header" style="margin-bottom: 20px;">
     <h2><i class="fas fa-file-upload"></i> ส่งแผนการจัดการเรียนรู้ (แบบสมรรถนะวิชาชีพเต็มเล่ม)</h2>
     <p class="text-muted">ปีการศึกษาปัจจุบัน: <strong><?php echo htmlspecialchars($year_txt); ?></strong></p>
+</div>
+
+<!-- Teaching Load (Total Subjects Taught) Card for QA 2.2.1 -->
+<div class="content-card" style="margin-bottom: 20px; border-left: 4px solid #0d6efd; background: #f8fbff;">
+    <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 15px;">
+        <div>
+            <h4 style="margin: 0 0 6px 0; color: #0d6efd;"><i class="fas fa-book-reader"></i> จำนวนรายวิชาที่ทำการสอนในภาคเรียนที่ <?php echo htmlspecialchars($year_txt); ?></h4>
+            <div style="font-size: 13px; color: #555;">
+                ระบุจำนวนรายวิชาทั้งหมดที่ท่านทำการสอนในภาคเรียนนี้ เพื่อใช้คำนวณร้อยละในรายงานการตรวจแผนฯ (ตัวชี้วัด 2.2.1) และสามารถทยอยส่งไฟล์แผนฯ ของทุกรายวิชาด้านล่างได้
+            </div>
+            <div style="margin-top: 8px; display: flex; gap: 10px; flex-wrap: wrap; font-size: 13px;">
+                <span style="background: #e0e7ff; color: #3730a3; padding: 3px 10px; border-radius: 12px; font-weight: bold;">
+                    ส่งแผนแล้ว: <?php echo $term_submitted_count; ?><?php echo $total_subjects_taught > 0 ? ' / ' . $total_subjects_taught : ''; ?> วิชา
+                </span>
+                <span style="background: <?php echo ($total_subjects_taught > 0 && $term_approved_count >= $total_subjects_taught) ? '#dcfce7' : '#fef3c7'; ?>; color: <?php echo ($total_subjects_taught > 0 && $term_approved_count >= $total_subjects_taught) ? '#15803d' : '#92400e'; ?>; padding: 3px 10px; border-radius: 12px; font-weight: bold;">
+                    ผ่านการประเมิน (อนุมัติ): <?php echo $term_approved_count; ?><?php echo $total_subjects_taught > 0 ? ' / ' . $total_subjects_taught : ''; ?> วิชา
+                    <?php if ($total_subjects_taught > 0 && $term_approved_count >= $total_subjects_taught): ?>
+                        <i class="fas fa-check-circle"></i> ครบทุกรายวิชา
+                    <?php elseif ($total_subjects_taught > 0): ?>
+                        (ยังขาดอีก <?php echo max(0, $total_subjects_taught - $term_approved_count); ?> วิชา)
+                    <?php endif; ?>
+                </span>
+            </div>
+        </div>
+        <form id="teachingLoadForm" style="display: flex; align-items: center; gap: 10px;">
+            <input type="hidden" name="action" value="save_teaching_load">
+            <input type="hidden" name="academic_year_id" value="<?php echo $year_id; ?>">
+            <label for="totalSubjectsInput" style="font-weight: bold; font-size: 14px; white-space: nowrap;">จำนวนวิชาที่สอน:</label>
+            <input type="number" id="totalSubjectsInput" name="total_subjects" class="form-control" min="1" max="30" style="width: 90px; text-align: center;" value="<?php echo $total_subjects_taught > 0 ? $total_subjects_taught : ''; ?>" placeholder="เช่น 4" required>
+            <button type="submit" class="btn-gradient" style="padding: 8px 16px; white-space: nowrap;"><i class="fas fa-save"></i> บันทึก</button>
+        </form>
+    </div>
 </div>
 
 <!-- Upload New Plan Form -->
@@ -148,6 +204,34 @@ $lesson_plans = $stmt->fetchAll();
 </div>
 
 <script>
+document.getElementById('teachingLoadForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+    const yearId = <?php echo $year_id; ?>;
+    if (yearId === 0) {
+        Swal.fire('ข้อผิดพลาด', 'ยังไม่ได้กำหนดปีการศึกษาปัจจุบัน กรุณาติดต่อผู้ดูแลระบบ', 'error');
+        return;
+    }
+    const formData = new FormData(this);
+    fetch('lesson_plan_action.php', {
+        method: 'POST',
+        body: formData
+    })
+    .then(r => r.json())
+    .then(data => {
+        if (data.status === 'success') {
+            Swal.fire({
+                icon: 'success',
+                title: 'บันทึกจำนวนรายวิชาเรียบร้อย',
+                timer: 1200,
+                showConfirmButton: false
+            }).then(() => location.reload());
+        } else {
+            Swal.fire('ข้อผิดพลาด', data.message || 'ไม่สามารถบันทึกข้อมูลได้', 'error');
+        }
+    })
+    .catch(() => Swal.fire('ข้อผิดพลาด', 'ติดต่อเซิร์ฟเวอร์ไม่ได้', 'error'));
+});
+
 document.getElementById('submitPlanForm').addEventListener('submit', function(e) {
     e.preventDefault();
     

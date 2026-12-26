@@ -8,6 +8,8 @@ if ($_SESSION['role'] !== 'teacher' && $_SESSION['role'] !== 'supervisor') {
 require_once __DIR__ . '/../config/db.php';
 require_once __DIR__ . '/../includes/executive_helper.php';
 ensureExecutiveTables($pdo);
+require_once __DIR__ . '/../includes/qa_report_helper.php';
+ensureQa221Tables($pdo);
 require_once __DIR__ . '/../includes/notification_helper.php';
 
 header('Content-Type: application/json');
@@ -202,6 +204,27 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 'assigned_reviewer' => $selected_name
             ]);
 
+        } catch (PDOException $e) {
+            echo json_encode(['status' => 'error', 'message' => 'Database Error: ' . $e->getMessage()]);
+        }
+    } elseif ($action === 'save_teaching_load') {
+        $teacher_id = $_SESSION['user_id'];
+        $year_id = intval($_POST['academic_year_id'] ?? 0);
+        $total_subjects = intval($_POST['total_subjects'] ?? 0);
+
+        if ($year_id <= 0 || $total_subjects <= 0) {
+            echo json_encode(['status' => 'error', 'message' => 'กรุณาระบุจำนวนรายวิชาที่ทำการสอนให้ถูกต้อง (มากกว่า 0)']);
+            exit;
+        }
+
+        try {
+            $stmt = $pdo->prepare("
+                INSERT INTO teacher_teaching_loads (teacher_id, academic_year_id, total_subjects)
+                VALUES (?, ?, ?)
+                ON DUPLICATE KEY UPDATE total_subjects = VALUES(total_subjects)
+            ");
+            $stmt->execute([$teacher_id, $year_id, $total_subjects]);
+            echo json_encode(['status' => 'success']);
         } catch (PDOException $e) {
             echo json_encode(['status' => 'error', 'message' => 'Database Error: ' . $e->getMessage()]);
         }

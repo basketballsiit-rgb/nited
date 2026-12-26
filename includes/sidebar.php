@@ -30,6 +30,9 @@ $current_dir = basename(dirname($_SERVER['PHP_SELF']));
             <li><a href="/nited/admin/lp_criteria_manage.php"
                     class="<?php echo ($current_dir == 'admin' && $current_page == 'lp_criteria_manage.php') ? 'active' : ''; ?>"><i
                         class="fas fa-clipboard-check"></i> จัดการฟอร์มตรวจแผนฯ</a></li>
+            <li><a href="/nited/admin/qa_report_221.php"
+                    class="<?php echo ($current_dir == 'admin' && $current_page == 'qa_report_221.php') ? 'active' : ''; ?>"><i
+                        class="fas fa-file-contract"></i> รายงานตรวจแผนฯ (2.2.1)</a></li>
             <li><a href="/nited/admin/academic_years.php"
                     class="<?php echo ($current_dir == 'admin' && $current_page == 'academic_years.php') ? 'active' : ''; ?>"><i
                         class="fas fa-calendar-alt"></i> ปีการศึกษา</a></li>
@@ -125,6 +128,9 @@ $current_dir = basename(dirname($_SERVER['PHP_SELF']));
             <li><a href="/nited/executive/reports.php"
                     class="<?php echo ($current_dir == 'executive' && $current_page == 'reports.php') ? 'active' : ''; ?>"><i
                         class="fas fa-file-alt"></i> รายงานผลการนิเทศ</a></li>
+            <li><a href="/nited/admin/qa_report_221.php"
+                    class="<?php echo ($current_dir == 'admin' && $current_page == 'qa_report_221.php') ? 'active' : ''; ?>"><i
+                        class="fas fa-file-contract"></i> รายงานตรวจแผนฯ (2.2.1)</a></li>
             <?php endif; ?>
             
             <?php if (!empty($exec_perms['can_adhoc_supervision'])): ?>

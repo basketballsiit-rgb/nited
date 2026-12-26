@@ -3,7 +3,19 @@ require_once __DIR__ . '/../includes/auth.php';
 requireLogin();
 requireRole('admin');
 require_once __DIR__ . '/../config/db.php';
+require_once __DIR__ . '/../includes/qa_report_helper.php';
+ensureQa221Tables($pdo);
 require_once __DIR__ . '/../includes/header.php';
+
+$qa_processes = getQa221Processes();
+$process_counts = [1 => 0, 2 => 0, 3 => 0, 4 => 0, 5 => 0];
+$process_badge_colors = [
+    1 => ['bg' => '#e0f2fe', 'fg' => '#0369a1'],
+    2 => ['bg' => '#fce7f3', 'fg' => '#be185d'],
+    3 => ['bg' => '#dcfce7', 'fg' => '#15803d'],
+    4 => ['bg' => '#fef3c7', 'fg' => '#b45309'],
+    5 => ['bg' => '#ede9fe', 'fg' => '#6d28d9'],
+];
 
 // Ensure กรมพัฒนาฝีมือแรงงาน header has optional (มี/ไม่มี) toggle enabled
 $pdo->exec("UPDATE lp_criteria_items SET is_optional = 1 WHERE description LIKE '%กรมพัฒนาฝีมือแรงงาน%' AND is_header = 1 AND is_optional = 0");
@@ -21,15 +33,52 @@ while ($row = $stmt->fetch()) {
     if (isset($categories[$row['category_id']])) {
         $categories[$row['category_id']]['items'][] = $row;
     }
+    if (empty($row['is_header']) && !empty($row['qa_process_no']) && isset($process_counts[(int)$row['qa_process_no']])) {
+        $process_counts[(int)$row['qa_process_no']]++;
+    }
 }
 ?>
 
 <div class="content-header" style="margin-bottom: 20px; display: flex; justify-content: space-between; align-items: center;">
     <div>
         <h2><i class="fas fa-clipboard-check"></i> จัดการฟอร์มตรวจแผนการจัดการเรียนรู้เต็มเล่ม</h2>
-        <p class="text-muted">กำหนดหัวข้อและเกณฑ์การให้คะแนนสำหรับ "การตรวจแผนการสอน" โดยเฉพาะ (แยกจากการไปนิเทศ)</p>
+        <p class="text-muted">กำหนดหัวข้อและเกณฑ์การให้คะแนนสำหรับ "การตรวจแผนการสอน" และผูกเข้ากับ 5 กระบวนการ ตามตัวชี้วัด 2.2.1</p>
     </div>
-    <button onclick="openAddCatModal()" class="btn-gradient"><i class="fas fa-plus"></i> เพิ่มหมวดหมู่ใหม่</button>
+    <div style="display: flex; gap: 10px;">
+        <a href="/nited/admin/qa_report_221.php" style="padding: 10px 16px; border: 1px solid #4f46e5; color: #4f46e5; border-radius: 6px; text-decoration: none; font-size: 14px; font-weight: bold;">
+            <i class="fas fa-file-alt"></i> ดูรายงาน 2.2.1
+        </a>
+        <button onclick="openAddCatModal()" class="btn-gradient"><i class="fas fa-plus"></i> เพิ่มหมวดหมู่ใหม่</button>
+    </div>
+</div>
+
+<!-- QA 2.2.1 5-Process Reference & Mapping Status -->
+<div class="content-card" style="margin-bottom: 20px; background: #f8fafc; border-left: 4px solid #4f46e5;">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+        <h4 style="margin: 0; color: #1e293b;"><i class="fas fa-project-diagram" style="color: #4f46e5;"></i> การเชื่อมโยงเกณฑ์ตรวจแผนเข้ากับ 5 กระบวนการ (ตัวชี้วัด 2.2.1 คู่มือฯ พ.ศ. 2569 หน้า 181)</h4>
+        <span style="font-size: 12px; color: #64748b;">กดแก้ไขข้อย่อยด้านล่างเพื่อกำหนดว่าแต่ละข้ออยู่ในกระบวนการใด</span>
+    </div>
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 10px;">
+        <?php foreach ($qa_processes as $pno => $pinfo): ?>
+            <?php
+            $cnt = $process_counts[$pno];
+            $clr = $process_badge_colors[$pno];
+            ?>
+            <div style="background: #fff; border: 1px solid #e2e8f0; border-radius: 8px; padding: 10px 12px;">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px;">
+                    <span style="background: <?php echo $clr['bg']; ?>; color: <?php echo $clr['fg']; ?>; padding: 2px 8px; border-radius: 12px; font-size: 12px; font-weight: bold;">
+                        <?php echo htmlspecialchars($pinfo['label']); ?>
+                    </span>
+                    <span style="font-size: 12px; font-weight: bold; color: <?php echo $cnt > 0 ? '#15803d' : '#dc2626'; ?>;">
+                        <?php echo $cnt > 0 ? "ผูกแล้ว {$cnt} ข้อ" : 'ยังไม่ผูกเกณฑ์'; ?>
+                    </span>
+                </div>
+                <div style="font-size: 12px; color: #475569; line-height: 1.45;">
+                    <?php echo htmlspecialchars($pinfo['full']); ?>
+                </div>
+            </div>
+        <?php endforeach; ?>
+    </div>
 </div>
 
 <?php foreach ($categories as $cat): ?>
@@ -57,11 +106,12 @@ while ($row = $stmt->fetch()) {
         <table style="width: 100%; border-collapse: collapse; text-align: left;">
             <thead>
                 <tr style="background-color: #f8f9fa;">
-                    <th style="padding: 10px; border-bottom: 1px solid #ddd; width: 10%;">ลำดับ</th>
-                    <th style="padding: 10px; border-bottom: 1px solid #ddd; width: 30%;">หัวข้อ</th>
-                    <th style="padding: 10px; border-bottom: 1px solid #ddd; width: 30%;">ตัวชี้วัด/รายการที่ต้องมี</th>
-                    <th style="padding: 10px; border-bottom: 1px solid #ddd; text-align: center; width: 15%;">คะแนนเต็ม</th>
-                    <th style="padding: 10px; border-bottom: 1px solid #ddd; text-align: center; width: 15%;">จัดการ</th>
+                    <th style="padding: 10px; border-bottom: 1px solid #ddd; width: 7%;">ลำดับ</th>
+                    <th style="padding: 10px; border-bottom: 1px solid #ddd; width: 26%;">หัวข้อ</th>
+                    <th style="padding: 10px; border-bottom: 1px solid #ddd; width: 25%;">ตัวชี้วัด/รายการที่ต้องมี</th>
+                    <th style="padding: 10px; border-bottom: 1px solid #ddd; text-align: center; width: 18%;">กระบวนการ 2.2.1</th>
+                    <th style="padding: 10px; border-bottom: 1px solid #ddd; text-align: center; width: 11%;">คะแนนเต็ม</th>
+                    <th style="padding: 10px; border-bottom: 1px solid #ddd; text-align: center; width: 13%;">จัดการ</th>
                 </tr>
             </thead>
             <tbody>
@@ -73,14 +123,25 @@ while ($row = $stmt->fetch()) {
                     if ($item['is_optional']) {
                         $desc_text .= ' <span style="font-size: 12px; color: #dc3545; font-weight: normal;">(มีตัวเลือก มี/ไม่มี)</span>';
                     }
+                    $pno = isset($item['qa_process_no']) ? (int)$item['qa_process_no'] : 0;
                     ?>
                     <tr style="border-bottom: 1px solid #eee; background-color: <?php echo $bg_color; ?>;">
                         <td style="padding: 10px; font-weight: <?php echo $font_weight; ?>;"><?php echo $item['order_idx']; ?></td>
                         <td style="padding: 10px; font-weight: <?php echo $font_weight; ?>;"><?php echo $desc_text; ?></td>
                         <td style="padding: 10px; color: #555;"><?php echo $item['is_header'] ? '' : htmlspecialchars($item['indicator'] ?? '-'); ?></td>
+                        <td style="padding: 10px; text-align: center;">
+                            <?php if (!$item['is_header'] && $pno >= 1 && $pno <= 5): ?>
+                                <?php $pclr = $process_badge_colors[$pno]; ?>
+                                <span title="<?php echo htmlspecialchars($qa_processes[$pno]['full']); ?>" style="display: inline-block; background: <?php echo $pclr['bg']; ?>; color: <?php echo $pclr['fg']; ?>; padding: 3px 9px; border-radius: 12px; font-size: 12px; font-weight: bold;">
+                                    กระบวนการที่ <?php echo $pno; ?>
+                                </span>
+                            <?php else: ?>
+                                <span style="color: #aaa;">-</span>
+                            <?php endif; ?>
+                        </td>
                         <td style="padding: 10px; text-align: center; font-weight: bold; color: #4f46e5;"><?php echo $item['is_header'] ? '-' : $item['max_score']; ?></td>
                         <td style="padding: 10px; text-align: center;">
-                            <button onclick="openEditItemModal(<?php echo $item['id']; ?>, '<?php echo htmlspecialchars(addslashes($item['description'])); ?>', '<?php echo htmlspecialchars(addslashes($item['indicator'] ?? '')); ?>', <?php echo $item['max_score']; ?>, <?php echo $item['order_idx']; ?>, <?php echo $item['is_header'] ? 'true' : 'false'; ?>, <?php echo $item['is_optional'] ? 'true' : 'false'; ?>)" 
+                            <button onclick="openEditItemModal(<?php echo $item['id']; ?>, '<?php echo htmlspecialchars(addslashes($item['description'])); ?>', '<?php echo htmlspecialchars(addslashes($item['indicator'] ?? '')); ?>', <?php echo $item['max_score']; ?>, <?php echo $item['order_idx']; ?>, <?php echo $item['is_header'] ? 'true' : 'false'; ?>, <?php echo $item['is_optional'] ? 'true' : 'false'; ?>, <?php echo $pno; ?>)" 
                                     style="background: none; border: none; color: #17a2b8; cursor: pointer; margin-right: 10px;"><i class="fas fa-edit"></i></button>
                             <button onclick="deleteItem(<?php echo $item['id']; ?>)" 
                                     style="background: none; border: none; color: #dc3545; cursor: pointer;"><i class="fas fa-trash"></i></button>
@@ -88,7 +149,7 @@ while ($row = $stmt->fetch()) {
                     </tr>
                 <?php endforeach; ?>
                 <?php if (empty($cat['items'])): ?>
-                    <tr><td colspan="5" style="padding: 15px; text-align: center; color: #aaa;">ยังไม่มีข้อย่อยประเมินในหมวดหมู่นี้</td></tr>
+                    <tr><td colspan="6" style="padding: 15px; text-align: center; color: #aaa;">ยังไม่มีข้อย่อยประเมินในหมวดหมู่นี้</td></tr>
                 <?php endif; ?>
             </tbody>
         </table>
@@ -154,6 +215,15 @@ while ($row = $stmt->fetch()) {
                 <div style="margin-bottom: 15px;">
                     <label style="display: block; margin-bottom: 5px;">ตัวชี้วัด/รายการที่ต้องมี (ถ้ามี)</label>
                     <textarea name="indicator" id="itemIndicator" class="form-control" rows="2"></textarea>
+                </div>
+                <div style="margin-bottom: 15px;">
+                    <label style="display: block; margin-bottom: 5px;">เชื่อมโยงกับ 5 กระบวนการ (รายงาน 2.2.1)</label>
+                    <select name="qa_process_no" id="itemQaProcess" class="form-control">
+                        <option value="">-- ไม่ระบุ (ข้อมูลทั่วไป) --</option>
+                        <?php foreach ($qa_processes as $pno => $pinfo): ?>
+                            <option value="<?php echo $pno; ?>"><?php echo htmlspecialchars($pinfo['label'] . ': ' . $pinfo['short']); ?></option>
+                        <?php endforeach; ?>
+                    </select>
                 </div>
                 <div style="display: flex; gap: 10px; margin-bottom: 15px;">
                     <div style="flex: 1;">
@@ -237,11 +307,12 @@ function openAddItemModal(catId) {
     document.getElementById('itemForm').reset();
     document.getElementById('itemIsHeader').checked = false;
     document.getElementById('itemIsOptional').checked = false;
+    document.getElementById('itemQaProcess').value = '';
     document.getElementById('itemCatId').value = catId;
     toggleItemFields();
     document.getElementById('itemModal').style.display = 'flex';
 }
-function openEditItemModal(id, desc, indicator, maxScore, order, isHeader, isOptional) {
+function openEditItemModal(id, desc, indicator, maxScore, order, isHeader, isOptional, qaProcessNo) {
     document.getElementById('itemModalTitle').innerText = 'แก้ไขข้อประเมินย่อย';
     document.getElementById('itemAction').value = 'edit_item';
     document.getElementById('itemId').value = id;
@@ -249,6 +320,7 @@ function openEditItemModal(id, desc, indicator, maxScore, order, isHeader, isOpt
     document.getElementById('itemIsOptional').checked = isOptional;
     document.getElementById('itemDesc').value = desc;
     document.getElementById('itemIndicator').value = indicator;
+    document.getElementById('itemQaProcess').value = (qaProcessNo && qaProcessNo >= 1 && qaProcessNo <= 5) ? String(qaProcessNo) : '';
     document.getElementById('itemMaxScore').value = maxScore;
     document.getElementById('itemOrder').value = order;
     document.getElementById('itemOrderHeader').value = order;
