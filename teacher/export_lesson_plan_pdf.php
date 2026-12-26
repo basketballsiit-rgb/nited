@@ -83,35 +83,35 @@ $html = '
         font-family: "sarabun", sans-serif;
         font-size: 11pt;
         color: #000;
-        line-height: 1.38;
+        line-height: 1.48;
     }
     table, th, td {
         font-family: "sarabun", sans-serif;
         font-size: 11pt;
-        line-height: 1.38;
+        line-height: 1.48;
     }
     .header {
         text-align: center;
         font-size: 11pt;
         font-weight: bold;
-        line-height: 1.4;
-        margin-bottom: 4px;
+        line-height: 1.55;
+        margin-bottom: 5px;
     }
     .paragraph-intro {
         text-align: center;
         font-size: 11pt;
         font-weight: normal;
-        line-height: 1.4;
-        margin-bottom: 6px;
+        line-height: 1.55;
+        margin-bottom: 8px;
     }
     table {
         width: 100%;
         border-collapse: collapse;
-        margin-bottom: 4px;
+        margin-bottom: 5px;
     }
     th, td {
         border: none;
-        padding: 1.5px 3px;
+        padding: 2px 3px;
         vertical-align: top;
     }
     th {
@@ -304,8 +304,8 @@ try {
         'default_font' => 'sarabun',
         'default_font_size' => 11,
         'format' => 'A4',
-        'margin_left' => 18,
-        'margin_right' => 10,
+        'margin_left' => 15,
+        'margin_right' => 12,
         'margin_top' => 8,
         'margin_bottom' => 8,
         // Set tempDir to our uploads folder which is guaranteed to be 777 writable
