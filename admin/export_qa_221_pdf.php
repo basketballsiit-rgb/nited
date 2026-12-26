@@ -51,26 +51,159 @@ $director_pos = !empty($exec_director['display_position']) ? htmlspecialchars($e
 $vp_name = !empty($exec_vp['executive_name']) ? htmlspecialchars($exec_vp['executive_name']) : '.............................................';
 $vp_pos = !empty($exec_vp['display_position']) ? htmlspecialchars($exec_vp['display_position']) : 'รองผู้อำนวยการฝ่ายวิชาการ';
 
-$check_mark = '<span style="font-family: dejavusans; font-size: 11pt;">&#10004;</span>';
-$box_empty = '<span style="font-family: dejavusans; font-size: 11pt;">&#9744;</span>';
+$krut_path = __DIR__ . '/../assets/images/krut.png';
+$logo_path = __DIR__ . '/../assets/images/logo.png';
+$krut_img = file_exists($krut_path) ? '<img src="' . $krut_path . '" style="height: 15mm; width: auto;">' : '';
+$logo_img = file_exists($logo_path) ? '<img src="' . $logo_path . '" style="height: 20mm; width: auto; margin-bottom: 4px;">' : '';
+
+$check_mark = '<span style="font-family: dejavusans; font-size: 12pt;">&#10004;</span>';
+$box_empty = '<span style="font-family: dejavusans; font-size: 13pt;">&#9744;</span>';
+$dotted_sep = '....................................................................................................';
 
 $css = '
 <style>
-    body { font-family: "sarabun"; font-size: 16pt; line-height: 1.35; color: #000; }
-    .memo-title { font-size: 22pt; font-weight: bold; text-align: center; margin-bottom: 10px; }
-    .report-title { font-size: 16pt; font-weight: bold; text-align: center; line-height: 1.35; margin-bottom: 10px; }
-    .indent { text-indent: 2.2cm; text-align: justify; margin: 6px 0; }
-    table.memo-head { width: 100%; border-collapse: collapse; margin-bottom: 8px; }
-    table.memo-head td { padding: 2px 0; vertical-align: top; font-size: 16pt; }
-    table.data-table { width: 100%; border-collapse: collapse; margin-top: 8px; margin-bottom: 10px; }
-    table.data-table th, table.data-table td { border: 1px solid #000; padding: 5px 6px; font-size: 15pt; vertical-align: middle; }
-    table.data-table th { background-color: #f2f2f2; font-weight: bold; text-align: center; }
+    body {
+        font-family: "sarabun";
+        font-size: 16pt;
+        line-height: 1.35;
+        color: #000000;
+    }
+    /* Official Thai Government Memo Styling (ระเบียบงานสารบรรณ & ต้นฉบับหน้า 180, 184) */
+    .memo-top-table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-bottom: 2px;
+    }
+    .memo-top-table td {
+        border: none;
+        padding: 0;
+        vertical-align: bottom;
+    }
+    .memo-heading {
+        font-size: 29pt;
+        font-weight: bold;
+        text-align: center;
+        line-height: 1.0;
+    }
+    .memo-field-table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 2px;
+    }
+    .memo-field-table td {
+        border: none;
+        padding: 1px 0;
+        vertical-align: bottom;
+        font-size: 16pt;
+        line-height: 1.3;
+    }
+    .memo-label {
+        font-size: 20pt;
+        font-weight: bold;
+        white-space: nowrap;
+        padding-right: 6px;
+    }
+    .memo-dotted {
+        border-bottom: 1px dotted #000000;
+        font-size: 16pt;
+        padding-bottom: 1px;
+    }
+    .memo-rule {
+        border: 0;
+        border-top: 2.2px solid #000000;
+        margin: 5px 0 8px 0;
+    }
+    .memo-indent {
+        text-indent: 2.0cm;
+        text-align: justify;
+        margin: 4px 0;
+        font-size: 16pt;
+        line-height: 1.38;
+    }
+    .memo-list-item {
+        margin: 2px 0;
+        text-indent: 1.5cm;
+        font-size: 16pt;
+        line-height: 1.35;
+    }
+    .sig-table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+    .sig-table td {
+        border: none;
+        vertical-align: top;
+        font-size: 16pt;
+        line-height: 1.35;
+    }
+    /* Official Report Table Styling (ต้นฉบับหน้า 181, 182, 185, 186) */
+    .report-header {
+        text-align: center;
+        margin-bottom: 6px;
+    }
+    .report-title {
+        font-size: 16pt;
+        font-weight: bold;
+        text-align: center;
+        line-height: 1.35;
+        margin: 2px 0;
+    }
+    .report-dots {
+        text-align: center;
+        font-size: 14pt;
+        letter-spacing: 0.5px;
+        margin: 2px 0 8px 0;
+    }
+    table.qa-table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 4px;
+        margin-bottom: 10px;
+    }
+    table.qa-table th, table.qa-table td {
+        border: 1px solid #000000;
+        padding: 4px 6px;
+        font-size: 16pt;
+        line-height: 1.3;
+        vertical-align: middle;
+    }
+    table.qa-table th {
+        background-color: #d9d9d9;
+        font-weight: bold;
+        text-align: center;
+    }
     .text-center { text-align: center; }
     .text-left { text-align: left; }
     .text-right { text-align: right; }
-    .sig-block { width: 100%; border-collapse: collapse; margin-top: 16px; }
-    .sig-block td { vertical-align: top; padding: 4px; font-size: 15pt; }
-    .note-box { font-size: 14.5pt; line-height: 1.35; margin-top: 8px; }
+    .note-section {
+        font-size: 16pt;
+        line-height: 1.38;
+        margin-top: 8px;
+    }
+    .summary-heading {
+        font-size: 16pt;
+        font-weight: bold;
+        margin-bottom: 6px;
+    }
+    .summary-line {
+        font-size: 16pt;
+        line-height: 1.45;
+        text-indent: 1.5cm;
+        margin: 3px 0;
+    }
+    table.formula-table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 24px;
+    }
+    table.formula-table td {
+        border: none;
+        font-size: 14pt;
+        line-height: 1.3;
+        vertical-align: middle;
+        text-align: center;
+        padding: 2px 4px;
+    }
 </style>
 ';
 
@@ -92,85 +225,101 @@ if ($type === 'department') {
     $dept_head_disp = $dept_head_raw !== '' ? htmlspecialchars($dept_head_raw) : '.............................................';
     $pdf_filename = 'QA_221_Branch_' . date('Ymd_His') . '.pdf';
 
-    // ==================== PAGE 1: บันทึกข้อความระดับสาขา (หน้า 180) ====================
-    $html .= '<div class="memo-title">บันทึกข้อความ</div>';
-    $html .= '<table class="memo-head">
-        <tr><td style="width: 18%; font-weight: bold;">ส่วนราชการ</td><td>แผนกวิชา' . $dept_esc . ' ' . $college_name . '</td></tr>
-        <tr><td style="font-weight: bold;">ที่</td><td>....................................................... &nbsp;&nbsp;&nbsp; <strong>วันที่</strong> ' . $thai_today . '</td></tr>
-        <tr><td style="font-weight: bold;">เรื่อง</td><td>รายงานผลการจัดทำแผนการจัดการเรียนรู้ที่เน้นผู้เรียนเป็นสำคัญที่มีคุณภาพของครูผู้สอน สาขาวิชา' . $dept_esc . ' ภาคเรียนที่ ' . $term . ' ปีการศึกษา ' . $year . '</td></tr>
-    </table>';
-    $html .= '<hr style="border: 0; border-top: 1px solid #000; margin: 4px 0 10px 0;">';
-    $html .= '<p style="margin: 4px 0;"><strong>เรียน</strong> ผู้อำนวยการ' . $college_name . '</p>';
-    $html .= '<p style="margin: 4px 0;"><strong>สิ่งที่ส่งมาด้วย</strong></p>';
-    $html .= '<p style="margin: 2px 0 2px 1.2cm;">1. รายงานผลการจัดทำแผนการจัดการเรียนรู้ที่เน้นผู้เรียนเป็นสำคัญที่มีคุณภาพของครูผู้สอน สาขาวิชา' . $dept_esc . ' ภาคเรียนที่ ' . $term . ' ปีการศึกษา ' . $year . ' จำนวน 1 ชุด</p>';
-    $html .= '<p style="margin: 2px 0 8px 1.2cm;">2. รายงานผลการจัดทำแผนการจัดการเรียนรู้ที่เน้นผู้เรียนเป็นสำคัญที่มีคุณภาพตามกระบวนการจัดทำแผนการจัดการเรียนรู้ของครูผู้สอน สาขาวิชา' . $dept_esc . ' ภาคเรียนที่ ' . $term . ' ปีการศึกษา ' . $year . ' จำนวน 1 ชุด</p>';
-
-    $html .= '<div class="indent">ตามที่ ' . $college_name . ' ได้กำหนดให้ครูผู้สอนจัดทำแผนการจัดการเรียนรู้ที่เน้นผู้เรียนเป็นสำคัญที่มีคุณภาพตามกระบวนการจัดทำแผนการจัดการเรียนรู้ ประจำภาคเรียนที่ ' . $term . ' ปีการศึกษา ' . $year . ' นั้น แผนกวิชา' . $dept_esc . ' ได้ดำเนินการตรวจสอบและสรุปผลการจัดทำแผนการจัดการเรียนรู้ของครูผู้สอนในสาขาวิชาเรียบร้อยแล้ว โดยมีครูผู้สอนทั้งหมดจำนวน ' . $dinfo['total_teachers'] . ' คน จัดทำแผนการจัดการเรียนรู้ที่มีคุณภาพครบทุกรายวิชาที่ทำการสอนจำนวน ' . $dinfo['qualified_teachers'] . ' คน คิดเป็นร้อยละ ' . number_format($dinfo['percent_teachers'], 2) . ' รายละเอียดดังสิ่งที่ส่งมาด้วย</div>';
-    $html .= '<div class="indent">จึงเรียนมาเพื่อโปรดทราบและพิจารณา</div>';
-
-    $html .= '<table class="sig-block">
+    // ==================== PAGE 1: บันทึกข้อความระดับสาขา (ต้นฉบับหน้า 180) ====================
+    $html .= '<table class="memo-top-table">
         <tr>
-            <td style="width: 50%;"></td>
-            <td style="width: 50%; text-align: center;">
-                <br>ลงชื่อ........................................................<br>
+            <td style="width: 18%; text-align: left;">' . $krut_img . '</td>
+            <td style="width: 64%;" class="memo-heading">บันทึกข้อความ</td>
+            <td style="width: 18%;"></td>
+        </tr>
+    </table>';
+
+    $html .= '<table class="memo-field-table">
+        <tr>
+            <td class="memo-label" style="width: 1%;">ส่วนราชการ</td>
+            <td class="memo-dotted" colspan="3">แผนกวิชา' . $dept_esc . ' ' . $college_name . '</td>
+        </tr>
+        <tr>
+            <td class="memo-label" style="width: 1%;">ที่</td>
+            <td class="memo-dotted" style="width: 47%;">&nbsp;</td>
+            <td class="memo-label" style="width: 1%; padding-left: 10px;">วันที่</td>
+            <td class="memo-dotted" style="width: 51%;">' . $thai_today . '</td>
+        </tr>
+        <tr>
+            <td class="memo-label" style="width: 1%; vertical-align: top;">เรื่อง</td>
+            <td colspan="3" style="font-size: 16pt; line-height: 1.3; padding-top: 3px;">
+                รายงานผลการจัดทำแผนการจัดการเรียนรู้ที่เน้นผู้เรียนเป็นสำคัญที่มีคุณภาพของครูผู้สอน ของสาขาวิชา' . $dept_esc . ' ภาคเรียนที่ ' . $term . ' ปีการศึกษา ' . $year . '
+            </td>
+        </tr>
+    </table>';
+    $html .= '<hr class="memo-rule">';
+
+    $html .= '<div style="margin: 2px 0;"><strong>เรียน</strong>&nbsp;&nbsp;ผู้อำนวยการ' . $college_name . '</div>';
+    $html .= '<div style="margin: 4px 0 2px 0;"><strong>สิ่งที่ส่งมาด้วย</strong></div>';
+    $html .= '<div class="memo-list-item">1. รายงานผลการจัดทำแผนการจัดการเรียนรู้ที่เน้นผู้เรียนเป็นสำคัญที่มีคุณภาพของครูผู้สอน สาขาวิชา' . $dept_esc . ' ภาคเรียนที่ ' . $term . ' ปีการศึกษา ' . $year . ' จำนวน 1 ชุด</div>';
+    $html .= '<div class="memo-list-item">2. รายงานผลการจัดทำแผนการจัดการเรียนรู้ที่เน้นผู้เรียนเป็นสำคัญที่มีคุณภาพตามกระบวนการจัดทำแผนการจัดการเรียนรู้ของครูผู้สอน สาขาวิชา' . $dept_esc . ' ภาคเรียนที่ ' . $term . ' ปีการศึกษา ' . $year . ' จำนวน 1 ชุด</div>';
+
+    $html .= '<div class="memo-indent" style="margin-top: 8px;">ตามที่ ' . $college_name . ' ได้กำหนดให้ครูผู้สอนจัดทำแผนการจัดการเรียนรู้ที่เน้นผู้เรียนเป็นสำคัญที่มีคุณภาพตามกระบวนการจัดทำแผนการจัดการเรียนรู้ ประจำภาคเรียนที่ ' . $term . ' ปีการศึกษา ' . $year . ' นั้น แผนกวิชา' . $dept_esc . ' ได้ดำเนินการตรวจสอบและสรุปผลการจัดทำแผนการจัดการเรียนรู้ของครูผู้สอนในสาขาวิชาเรียบร้อยแล้ว โดยมีครูผู้สอนทั้งหมดจำนวน ' . $dinfo['total_teachers'] . ' คน จัดทำแผนการจัดการเรียนรู้ที่มีคุณภาพครบทุกรายวิชาที่ทำการสอนจำนวน ' . $dinfo['qualified_teachers'] . ' คน คิดเป็นร้อยละ ' . number_format($dinfo['percent_teachers'], 2) . ' รายละเอียดดังสิ่งที่ส่งมาด้วย</div>';
+    $html .= '<div class="memo-indent">จึงเรียนมาเพื่อโปรดทราบและพิจารณา</div>';
+
+    $html .= '<table class="sig-table" style="margin-top: 10px;">
+        <tr>
+            <td style="width: 48%;"></td>
+            <td style="width: 52%; text-align: center;">
+                ลงชื่อ......................................................<br>
                 (' . $dept_head_disp . ')<br>
                 หัวหน้าแผนกวิชา' . $dept_esc . '
             </td>
         </tr>
     </table>';
 
-    $html .= '<table class="sig-block" style="margin-top: 14px;">
+    $html .= '<table class="sig-table" style="margin-top: 14px;">
         <tr>
-            <td style="width: 50%; padding-right: 12px;">
-                <strong>ความเห็นหัวหน้างานพัฒนาหลักสูตรการเรียนการสอน</strong><br>
+            <td style="width: 50%; padding-right: 14px;">
+                ความเห็นหัวหน้างานพัฒนาหลักสูตรการเรียนการสอน<br>
                 ...........................................................................<br>
-                ...........................................................................<br>
-                <div style="text-align: center; margin-top: 10px;">
-                    ลงชื่อ........................................................<br>
-                    (' . $curriculum_head_disp . ')<br>
-                    หัวหน้างานพัฒนาหลักสูตรการเรียนการสอน
-                </div>
+                ลงชื่อ...................................................................<br>
+                <div style="text-align: center;">(' . $curriculum_head_disp . ')</div>
             </td>
-            <td style="width: 50%; padding-left: 12px;">
-                <strong>ความเห็นรองผู้อำนวยการฝ่ายวิชาการ</strong><br>
+            <td style="width: 50%; padding-left: 14px;">
+                ความเห็นรองผู้อำนวยการฝ่ายวิชาการ<br>
                 ...........................................................................<br>
-                ...........................................................................<br>
-                <div style="text-align: center; margin-top: 10px;">
-                    ลงชื่อ........................................................<br>
-                    (' . $vp_name . ')<br>
-                    ' . $vp_pos . '
-                </div>
+                ลงชื่อ...................................................................<br>
+                <div style="text-align: center;">(' . $vp_name . ')' . ($vp_pos !== 'รองผู้อำนวยการฝ่ายวิชาการ' ? '<br>' . $vp_pos : '') . '</div>
             </td>
         </tr>
     </table>';
 
-    $html .= '<div style="margin-top: 14px; border: 1px solid #000; padding: 10px 14px;">
+    $html .= '<div style="margin-top: 16px; margin-left: 1.5cm;">
         <strong>ความเห็นผู้อำนวยการฯ</strong><br>
         ' . $box_empty . ' ทราบ<br>
-        ' . $box_empty . ' มอบ รองฯ วิชาการ / หน.งานพัฒนาหลักสูตรฯ / หน.แผนกวิชา ใช้เป็นข้อมูลในการพัฒนาการจัดการเรียนการสอนเพื่อเพิ่มผลสัมฤทธิ์ทางการเรียนของผู้เรียน
-        <div style="text-align: center; margin-top: 12px;">
-            ลงชื่อ........................................................<br>
-            (' . $director_name . ')<br>
-            ' . $director_pos . '
+        ' . $box_empty . ' มอบ รองฯวิชาการ/หน.งานพัฒนาหลักสูตรฯ/หน.แผนกวิชา ใช้เป็นข้อมูล<br>
+        ในการพัฒนาการจัดการเรียนการสอนเพื่อเพิ่มผลสัมฤทธิ์ทางการเรียนของผู้เรียน
+        <div style="text-align: center; margin-top: 14px; margin-left: -1.5cm;">
+            ลงชื่อ............................................................<br>
+            (' . $director_name . ')
         </div>
     </div>';
 
-    // ==================== PAGE 2: ตาราง 5 กระบวนการ (หน้า 181) ====================
+    // ==================== PAGE 2: ตาราง 5 กระบวนการ (ต้นฉบับหน้า 181) ====================
     $html .= '<pagebreak />';
+    $html .= '<div class="report-header">' . $logo_img . '</div>';
     $html .= '<div class="report-title">รายงานผลการจัดทำแผนการจัดการเรียนรู้ที่เน้นผู้เรียนเป็นสำคัญที่มีคุณภาพของครูผู้สอน<br>สาขาวิชา' . $dept_esc . ' ภาคเรียนที่ ' . $term . ' ปีการศึกษา ' . $year . '</div>';
-    $html .= '<table class="data-table">
+    $html .= '<div class="report-dots">' . $dotted_sep . '</div>';
+
+    $html .= '<table class="qa-table">
         <thead>
             <tr>
                 <th rowspan="2" style="width: 7%;">ลำดับ</th>
-                <th rowspan="2" style="width: 48%;">ชื่อ – สกุล / รายวิชาที่ทำการสอน</th>
-                <th colspan="5" style="width: 45%;">แผนการจัดการเรียนรู้ที่เน้นผู้เรียนเป็นสำคัญที่มีคุณภาพ<br>ตามกระบวนการจัดทำแผนการเรียนรู้</th>
+                <th rowspan="2" style="width: 43%;">ชื่อ – สกุล/รายวิชาที่ทำการสอน</th>
+                <th colspan="5" style="width: 50%;">แผนการจัดการเรียนรู้ที่เน้นผู้เรียนเป็นสำคัญที่มีคุณภาพ<br>ตามกระบวนการจัดทำแผนการเรียนรู้</th>
             </tr>
             <tr>
-                <th style="width: 9%;">กระบวนการ<br>ที่ 1</th>
-                <th style="width: 9%;">กระบวนการ<br>ที่ 2</th>
-                <th style="width: 9%;">กระบวนการ<br>ที่ 3</th>
-                <th style="width: 9%;">กระบวนการ<br>ที่ 4</th>
-                <th style="width: 9%;">กระบวนการ<br>ที่ 5</th>
+                <th style="width: 10%;">กระบวนการ<br>ที่ 1</th>
+                <th style="width: 10%;">กระบวนการ<br>ที่ 2</th>
+                <th style="width: 10%;">กระบวนการ<br>ที่ 3</th>
+                <th style="width: 10%;">กระบวนการ<br>ที่ 4</th>
+                <th style="width: 10%;">กระบวนการ<br>ที่ 5</th>
             </tr>
         </thead>
         <tbody>';
@@ -178,22 +327,23 @@ if ($type === 'department') {
     $tno = 1;
     foreach ($dinfo['teachers'] as $t) {
         $html .= '<tr>
-            <td class="text-center" style="font-weight: bold;">' . $tno++ . '.</td>
-            <td style="font-weight: bold;">' . htmlspecialchars($t['name']) . '</td>
-            <td></td><td></td><td></td><td></td><td></td>
+            <td class="text-center" style="border-bottom: none;">' . $tno++ . '.</td>
+            <td colspan="6" style="font-weight: normal;">' . htmlspecialchars($t['name']) . '</td>
         </tr>';
         if (empty($t['plans'])) {
             $html .= '<tr>
-                <td></td>
-                <td style="padding-left: 18px; color: #555;">- ยังไม่มีข้อมูลแผนการจัดการเรียนรู้</td>
+                <td style="border-top: none;"></td>
+                <td style="padding-left: 14px; color: #555;">- ยังไม่มีข้อมูลแผนการจัดการเรียนรู้</td>
                 <td></td><td></td><td></td><td></td><td></td>
             </tr>';
         } else {
-            foreach ($t['plans'] as $pl) {
+            $p_total = count($t['plans']);
+            foreach ($t['plans'] as $p_idx => $pl) {
                 $subj_title = trim(($pl['subject_code'] ?? '') . ' ' . ($pl['subject_name'] ?? ''));
+                $td_no_border = ($p_idx < $p_total - 1) ? 'border-top: none; border-bottom: none;' : 'border-top: none;';
                 $html .= '<tr>
-                    <td></td>
-                    <td style="padding-left: 18px;">- วิชา ' . htmlspecialchars($subj_title) . '</td>';
+                    <td style="' . $td_no_border . '"></td>
+                    <td style="padding-left: 14px;">- วิชา ' . htmlspecialchars($subj_title) . '</td>';
                 for ($p = 1; $p <= 5; $p++) {
                     $html .= '<td class="text-center">' . (!empty($pl['processes'][$p]) ? $check_mark : '') . '</td>';
                 }
@@ -203,24 +353,34 @@ if ($type === 'department') {
     }
     $html .= '</tbody></table>';
 
-    $html .= '<div class="note-box">
-        <strong>หมายเหตุ :</strong> 1. 5 กระบวนการ ให้ใส่เครื่องหมาย ' . $check_mark . ' ในช่องที่มีการดำเนินการ<br>
-        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; 2. คุณภาพการจัดทำแผนการเรียนรู้ที่เน้นผู้เรียนเป็นสำคัญ ประกอบด้วย 5 กระบวนการ ดังนี้<br>';
+    $html .= '<div class="note-section">
+        <table style="width: 100%; border-collapse: collapse;">
+            <tr>
+                <td style="width: 14%; vertical-align: top; border: none; font-weight: bold; font-size: 16pt;">หมายเหตุ :</td>
+                <td style="width: 86%; vertical-align: top; border: none; font-size: 16pt; line-height: 1.38;">
+                    1. 5 กระบวนการ ให้ใส่เครื่องหมาย ' . $check_mark . ' ในช่องที่มีการดำเนินการ<br>
+                    2. คุณภาพการจัดทำแผนการเรียนรู้ที่เน้นผู้เรียนเป็นสำคัญ ประกอบด้วย 5 กระบวนการ ดังนี้<br>';
     foreach ($qa_processes as $pno => $pinfo) {
-        $html .= '&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; ' . $pno . ') ' . htmlspecialchars($pinfo['full']) . '<br>';
+        $html .= '&nbsp;&nbsp;&nbsp;&nbsp;' . $pno . ') ' . htmlspecialchars($pinfo['full']) . '<br>';
     }
-    $html .= '</div>';
+    $html .= '      </td>
+            </tr>
+        </table>
+    </div>';
 
-    // ==================== PAGE 3: ตารางสรุปร้อยละรายบุคคล + สรุป (หน้า 182-183) ====================
+    // ==================== PAGE 3: ตารางสรุปร้อยละรายบุคคล (ต้นฉบับหน้า 182) ====================
     $html .= '<pagebreak />';
+    $html .= '<div class="report-header">' . $logo_img . '</div>';
     $html .= '<div class="report-title">รายงานผลการจัดทำแผนการจัดการเรียนรู้ที่เน้นผู้เรียนเป็นสำคัญที่มีคุณภาพ<br>ตามกระบวนการจัดทำแผนการจัดการเรียนรู้ของครูผู้สอน<br>สาขาวิชา' . $dept_esc . ' ภาคเรียนที่ ' . $term . ' ปีการศึกษา ' . $year . '</div>';
-    $html .= '<table class="data-table">
+    $html .= '<div class="report-dots">' . $dotted_sep . '</div>';
+
+    $html .= '<table class="qa-table">
         <thead>
             <tr>
                 <th style="width: 7%;">ที่</th>
-                <th style="width: 38%;">ชื่อ - สกุล</th>
+                <th style="width: 34%;">ชื่อ - สกุล</th>
                 <th style="width: 15%;">จำนวนรายวิชา<br>ที่ทำการสอน</th>
-                <th style="width: 28%;">จำนวนรายวิชาที่จัดทำแผนการจัดการเรียนรู้ที่เน้นผู้เรียนเป็นสำคัญที่มีคุณภาพตามกระบวนการจัดทำแผนการเรียนรู้</th>
+                <th style="width: 32%;">จำนวนรายวิชาที่จัดทำแผนการจัดการเรียนรู้ที่เน้นผู้เรียนเป็นสำคัญที่มีคุณภาพ<br>ตามกระบวนการจัดทำแผนการเรียนรู้</th>
                 <th style="width: 12%;">ร้อยละ</th>
             </tr>
         </thead>
@@ -236,98 +396,122 @@ if ($type === 'department') {
             <td class="text-center">' . number_format($t['percent'], 2) . '</td>
         </tr>';
     }
-    $html .= '<tr style="font-weight: bold; background-color: #f2f2f2;">
-            <td colspan="2" class="text-center">รวม</td>
-            <td class="text-center">' . $dinfo['total_subjects_sum'] . '</td>
-            <td class="text-center">' . $dinfo['approved_subjects_sum'] . '</td>
-            <td class="text-center">' . number_format($dinfo['percent_subjects'], 2) . '</td>
+    $html .= '<tr>
+            <td colspan="2" class="text-center" style="font-weight: bold;">รวม</td>
+            <td class="text-center" style="font-weight: bold;">' . $dinfo['total_subjects_sum'] . '</td>
+            <td class="text-center" style="font-weight: bold;">' . $dinfo['approved_subjects_sum'] . '</td>
+            <td class="text-center" style="font-weight: bold;">' . number_format($dinfo['percent_subjects'], 2) . '</td>
         </tr>';
     $html .= '</tbody></table>';
 
-    $html .= '<div style="margin-top: 16px;">
-        <strong>สรุป</strong><br>
-        1. ในภาคเรียนที่ ' . $term . ' ปีการศึกษา ' . $year . ' สาขาวิชา' . $dept_esc . ' มีครูผู้สอนทั้งหมด จำนวน <strong>' . $dinfo['total_teachers'] . '</strong> คน<br>
-        2. มีครูผู้สอนที่จัดทำแผนการจัดการเรียนรู้ที่เน้นผู้เรียนเป็นสำคัญที่มีคุณภาพตามกระบวนการจัดทำแผนการจัดการเรียนรู้<strong>ทุกรายวิชาที่ทำการสอน</strong> จำนวน <strong>' . $dinfo['qualified_teachers'] . '</strong> คน คิดเป็นร้อยละ <strong>' . number_format($dinfo['percent_teachers'], 2) . '</strong> ของครูผู้สอนสาขาวิชา' . $dept_esc . 'ทั้งหมด
-    </div>';
+    // ==================== PAGE 4: หน้าสรุประดับสาขาวิชา (ต้นฉบับหน้า 183) ====================
+    $html .= '<pagebreak />';
+    $html .= '<div style="margin-top: 10mm;">';
+    $html .= '<div class="summary-heading">สรุป</div>';
+    $html .= '<div class="summary-line">1. ในภาคเรียนที่ ' . $term . ' ปีการศึกษา ' . $year . ' สาขาวิชา' . $dept_esc . ' มีครูผู้สอน ทั้งหมด จำนวน ' . $dinfo['total_teachers'] . ' คน</div>';
+    $html .= '<div class="summary-line">2. มีครูผู้สอนที่จัดทำแผนการจัดการเรียนรู้ที่เน้นผู้เรียนเป็นสำคัญที่มีคุณภาพตามกระบวนการจัดทำแผนการเรียนรู้ทุกรายวิชาที่ทำการสอน จำนวน ' . $dinfo['qualified_teachers'] . ' คน คิดเป็นร้อยละ ' . number_format($dinfo['percent_teachers'], 2) . ' ของครูผู้สอนสาขาวิชา' . $dept_esc . 'ทั้งหมด</div>';
 
-    $html .= '<table class="sig-block" style="margin-top: 24px;">
+    $html .= '<table class="sig-table" style="margin-top: 32px;">
         <tr>
-            <td style="width: 50%;"></td>
-            <td style="width: 50%; text-align: center;">
-                ลงชื่อ........................................................<br>
+            <td style="width: 48%;"></td>
+            <td style="width: 52%; text-align: center;">
+                ลงชื่อ......................................................<br>
                 (' . $dept_head_disp . ')<br>
                 หัวหน้าแผนกวิชา' . $dept_esc . '
             </td>
         </tr>
     </table>';
+    $html .= '</div>';
 
 } else {
-    // ==================== COLLEGE-WIDE REPORT (หน้า 184-187) ====================
+    // ==================== COLLEGE-WIDE REPORT (ต้นฉบับหน้า 184-187) ====================
     $data = computeQa221Data($pdo, $year_id, '');
     $college = $data['college'];
     $pdf_filename = 'QA_221_College_' . date('Ymd_His') . '.pdf';
 
-    // PAGE 1: บันทึกข้อความภาพรวมสถานศึกษา (หน้า 184)
-    $html .= '<div class="memo-title">บันทึกข้อความ</div>';
-    $html .= '<table class="memo-head">
-        <tr><td style="width: 18%; font-weight: bold;">ส่วนราชการ</td><td>งานพัฒนาหลักสูตรการเรียนการสอน ' . $college_name . '</td></tr>
-        <tr><td style="font-weight: bold;">ที่</td><td>....................................................... &nbsp;&nbsp;&nbsp; <strong>วันที่</strong> ' . $thai_today . '</td></tr>
-        <tr><td style="font-weight: bold;">เรื่อง</td><td>รายงานผลการจัดทำแผนการจัดการเรียนรู้ที่เน้นผู้เรียนเป็นสำคัญที่มีคุณภาพของครูผู้สอน ในภาพรวมของสถานศึกษา ภาคเรียนที่ ' . $term . ' ปีการศึกษา ' . $year . '</td></tr>
-    </table>';
-    $html .= '<hr style="border: 0; border-top: 1px solid #000; margin: 4px 0 10px 0;">';
-    $html .= '<p style="margin: 4px 0;"><strong>เรียน</strong> ผู้อำนวยการ' . $college_name . '</p>';
-    $html .= '<p style="margin: 4px 0;"><strong>สิ่งที่ส่งมาด้วย</strong></p>';
-    $html .= '<p style="margin: 2px 0 8px 1.2cm;">1. รายงานผลการจัดทำแผนการจัดการเรียนรู้ที่เน้นผู้เรียนเป็นสำคัญที่มีคุณภาพของครูผู้สอน ในภาพรวมของสถานศึกษา ภาคเรียนที่ ' . $term . ' ปีการศึกษา ' . $year . ' จำนวน 1 ชุด</p>';
-
-    $html .= '<div class="indent">ตามที่งานพัฒนาหลักสูตรการเรียนการสอน ' . $college_name . ' ได้ดำเนินการส่งเสริม สนับสนุน และตรวจสอบการจัดทำแผนการจัดการเรียนรู้ที่เน้นผู้เรียนเป็นสำคัญที่มีคุณภาพของครูผู้สอน ประจำภาคเรียนที่ ' . $term . ' ปีการศึกษา ' . $year . ' นั้น บัดนี้ได้ดำเนินการรวบรวมและสรุปผลในภาพรวมของสถานศึกษาเรียบร้อยแล้ว โดยมีครูผู้สอนทั้งหมดจำนวน ' . $college['total_teachers'] . ' คน มีครูผู้สอนที่จัดทำแผนการจัดการเรียนรู้ที่มีคุณภาพครบทุกรายวิชาที่ทำการสอนจำนวน ' . $college['qualified_teachers'] . ' คน คิดเป็นร้อยละ ' . number_format($college['percent'], 2) . ' รายละเอียดดังสิ่งที่ส่งมาด้วย</div>';
-    $html .= '<div class="indent">จึงเรียนมาเพื่อโปรดทราบและพิจารณา</div>';
-
-    $html .= '<table class="sig-block">
+    // ==================== PAGE 1: บันทึกข้อความภาพรวมสถานศึกษา (ต้นฉบับหน้า 184) ====================
+    $html .= '<table class="memo-top-table">
         <tr>
-            <td style="width: 50%;"></td>
-            <td style="width: 50%; text-align: center;">
-                <br>ลงชื่อ........................................................<br>
+            <td style="width: 18%; text-align: left;">' . $krut_img . '</td>
+            <td style="width: 64%;" class="memo-heading">บันทึกข้อความ</td>
+            <td style="width: 18%;"></td>
+        </tr>
+    </table>';
+
+    $html .= '<table class="memo-field-table">
+        <tr>
+            <td class="memo-label" style="width: 1%;">ส่วนราชการ</td>
+            <td class="memo-dotted" colspan="3">งานพัฒนาหลักสูตรการเรียนการสอน ' . $college_name . '</td>
+        </tr>
+        <tr>
+            <td class="memo-label" style="width: 1%;">ที่</td>
+            <td class="memo-dotted" style="width: 47%;">&nbsp;</td>
+            <td class="memo-label" style="width: 1%; padding-left: 10px;">วันที่</td>
+            <td class="memo-dotted" style="width: 51%;">' . $thai_today . '</td>
+        </tr>
+        <tr>
+            <td class="memo-label" style="width: 1%; vertical-align: top;">เรื่อง</td>
+            <td colspan="3" style="font-size: 16pt; line-height: 1.3; padding-top: 3px;">
+                รายงานผลการจัดทำแผนการจัดการเรียนรู้ที่เน้นผู้เรียนเป็นสำคัญที่มีคุณภาพของครูผู้สอน ในภาพรวมของสถานศึกษา ภาคเรียนที่ ' . $term . ' ปีการศึกษา ' . $year . '
+            </td>
+        </tr>
+    </table>';
+    $html .= '<hr class="memo-rule">';
+
+    $html .= '<div style="margin: 2px 0;"><strong>เรียน</strong>&nbsp;&nbsp;ผู้อำนวยการ' . $college_name . '</div>';
+    $html .= '<div style="margin: 4px 0 2px 0;"><strong>สิ่งที่ส่งมาด้วย</strong></div>';
+    $html .= '<div class="memo-list-item">1. รายงานผลการจัดทำแผนการจัดการเรียนรู้ที่เน้นผู้เรียนเป็นสำคัญที่มีคุณภาพของครูผู้สอน ในภาพรวมของสถานศึกษา ภาคเรียนที่ ' . $term . ' ปีการศึกษา ' . $year . ' จำนวน 1 ชุด</div>';
+
+    $html .= '<div class="memo-indent" style="margin-top: 8px;">ตามที่งานพัฒนาหลักสูตรการเรียนการสอน ' . $college_name . ' ได้ดำเนินการส่งเสริม สนับสนุน และตรวจสอบการจัดทำแผนการจัดการเรียนรู้ที่เน้นผู้เรียนเป็นสำคัญที่มีคุณภาพของครูผู้สอน ประจำภาคเรียนที่ ' . $term . ' ปีการศึกษา ' . $year . ' นั้น บัดนี้ได้ดำเนินการรวบรวมและสรุปผลในภาพรวมของสถานศึกษาเรียบร้อยแล้ว โดยมีครูผู้สอนทั้งหมดจำนวน ' . $college['total_teachers'] . ' คน มีครูผู้สอนที่จัดทำแผนการจัดการเรียนรู้ที่มีคุณภาพครบทุกรายวิชาที่ทำการสอนจำนวน ' . $college['qualified_teachers'] . ' คน คิดเป็นร้อยละ ' . number_format($college['percent'], 2) . ' รายละเอียดดังสิ่งที่ส่งมาด้วย</div>';
+    $html .= '<div class="memo-indent">จึงเรียนมาเพื่อโปรดทราบและพิจารณา</div>';
+
+    $html .= '<table class="sig-table" style="margin-top: 12px;">
+        <tr>
+            <td style="width: 48%;"></td>
+            <td style="width: 52%; text-align: center;">
+                ลงชื่อ......................................................<br>
                 (' . $curriculum_head_disp . ')<br>
                 หัวหน้างานพัฒนาหลักสูตรการเรียนการสอน
             </td>
         </tr>
     </table>';
 
-    $html .= '<table class="sig-block" style="margin-top: 16px;">
+    $html .= '<table class="sig-table" style="margin-top: 10px;">
         <tr>
-            <td style="width: 50%; padding-right: 12px;">
-                <strong>ความเห็นรองผู้อำนวยการฝ่ายวิชาการ</strong><br>
-                ...........................................................................<br>
-                ...........................................................................<br>
-                <div style="text-align: center; margin-top: 12px;">
-                    ลงชื่อ........................................................<br>
-                    (' . $vp_name . ')<br>
-                    ' . $vp_pos . '
-                </div>
+            <td style="width: 56%;">
+                ความเห็นรองผู้อำนวยการฝ่ายวิชาการ<br>
+                ..................................................................................<br>
+                ลงชื่อ.........................................................................<br>
+                <div style="text-align: center;">(' . $vp_name . ')' . ($vp_pos !== 'รองผู้อำนวยการฝ่ายวิชาการ' ? '<br>' . $vp_pos : '') . '</div>
             </td>
-            <td style="width: 50%; padding-left: 12px; border: 1px solid #000; padding: 10px;">
-                <strong>ความเห็นผู้อำนวยการฯ</strong><br>
-                ' . $box_empty . ' ทราบ<br>
-                ' . $box_empty . ' มอบ รองฯ วิชาการ / หน.งานพัฒนาหลักสูตรฯ / หน.แผนกวิชา ใช้เป็นข้อมูลในการพัฒนาการจัดการเรียนการสอนเพื่อเพิ่มผลสัมฤทธิ์ทางการเรียนของผู้เรียน
-                <div style="text-align: center; margin-top: 12px;">
-                    ลงชื่อ........................................................<br>
-                    (' . $director_name . ')<br>
-                    ' . $director_pos . '
-                </div>
-            </td>
+            <td style="width: 44%;"></td>
         </tr>
     </table>';
 
-    // PAGE 2: ตารางสรุปรายสาขาวิชา (หน้า 185)
+    $html .= '<div style="margin-top: 18px; margin-left: 1.5cm;">
+        <strong>ความเห็นผู้อำนวยการฯ</strong><br>
+        ' . $box_empty . ' ทราบ<br>
+        ' . $box_empty . ' มอบ รองฯวิชาการ/หน.งานพัฒนาหลักสูตรฯ/หน.แผนกวิชา ใช้เป็นข้อมูล<br>
+        ในการพัฒนาการจัดการเรียนการสอนเพื่อเพิ่มผลสัมฤทธิ์ทางการเรียนของผู้เรียน
+        <div style="text-align: center; margin-top: 14px; margin-left: -1.5cm;">
+            ลงชื่อ............................................................<br>
+            (' . $director_name . ')
+        </div>
+    </div>';
+
+    // ==================== PAGE 2: ตารางสรุปรายสาขาวิชา (ต้นฉบับหน้า 185) ====================
     $html .= '<pagebreak />';
-    $html .= '<div class="report-title">รายงานผลการจัดทำแผนการจัดการเรียนรู้ที่เน้นผู้เรียนเป็นสำคัญที่มีคุณภาพ<br>ของครูผู้สอน ในภาพรวมของสถานศึกษา ภาคเรียนที่ ' . $term . ' ปีการศึกษา ' . $year . '</div>';
-    $html .= '<table class="data-table">
+    $html .= '<div class="report-header">' . $logo_img . '</div>';
+    $html .= '<div class="report-title">รายงานผลการจัดทำแผนการจัดการเรียนรู้ที่เน้นผู้เรียนเป็นสำคัญที่มีคุณภาพ<br>ตามกระบวนการจัดทำแผนการจัดการเรียนรู้ของครูผู้สอน<br>ในภาพรวมของสถานศึกษา ภาคเรียนที่ ' . $term . ' ปีการศึกษา ' . $year . '</div>';
+    $html .= '<div class="report-dots">' . $dotted_sep . '</div>';
+
+    $html .= '<table class="qa-table">
         <thead>
             <tr>
-                <th style="width: 8%;">ที่</th>
-                <th style="width: 36%;">สาขาวิชา</th>
-                <th style="width: 14%;">จำนวน<br>ครูผู้สอน</th>
-                <th style="width: 30%;">จำนวนครูผู้สอนที่จัดทำแผนการจัดการเรียนรู้ที่เน้นผู้เรียนเป็นสำคัญที่มีคุณภาพตามกระบวนการจัดทำแผนการเรียนรู้ทุกรายวิชาที่ทำการสอน</th>
+                <th style="width: 7%;">ที่</th>
+                <th style="width: 34%;">สาขาวิชา</th>
+                <th style="width: 13%;">จำนวน<br>ครูผู้สอน</th>
+                <th style="width: 34%;">จำนวนครูผู้สอนที่จัดทำแผนการจัดการเรียนรู้ที่เน้นผู้เรียนเป็นสำคัญที่มีคุณภาพตามกระบวนการ<br>จัดทำแผนการเรียนรู้ทุกรายวิชาที่ทำการสอน</th>
                 <th style="width: 12%;">ร้อยละ</th>
             </tr>
         </thead>
@@ -343,60 +527,77 @@ if ($type === 'department') {
             <td class="text-center">' . number_format($dinfo['percent_teachers'], 2) . '</td>
         </tr>';
     }
-    $html .= '<tr style="font-weight: bold; background-color: #f2f2f2;">
-            <td colspan="2" class="text-center">รวม</td>
-            <td class="text-center">' . $college['total_teachers'] . '</td>
-            <td class="text-center">' . $college['qualified_teachers'] . '</td>
-            <td class="text-center">' . number_format($college['percent'], 2) . '</td>
+    $html .= '<tr>
+            <td colspan="2" class="text-center" style="font-weight: bold;">รวม</td>
+            <td class="text-center" style="font-weight: bold;">' . $college['total_teachers'] . '</td>
+            <td class="text-center" style="font-weight: bold;">' . $college['qualified_teachers'] . '</td>
+            <td class="text-center" style="font-weight: bold;">' . number_format($college['percent'], 2) . '</td>
         </tr>';
     $html .= '</tbody></table>';
 
-    // PAGE 3: ตารางเทียบค่าเป้าหมายกลาง 80% + หน้าสรุป (หน้า 186-187)
+    // ==================== PAGE 3: ตารางเทียบค่าเป้าหมายกลาง 80% + สูตรคำนวณ (ต้นฉบับหน้า 186) ====================
     $html .= '<pagebreak />';
-    $html .= '<div class="report-title">รายงานผลการจัดทำแผนการจัดการเรียนรู้ที่เน้นผู้เรียนเป็นสำคัญที่มีคุณภาพ<br>ของครูผู้สอน ในภาพรวมของสถานศึกษา ภาคเรียนที่ ' . $term . ' ปีการศึกษา ' . $year . '</div>';
-    $html .= '<table class="data-table">
+    $html .= '<div class="report-header">' . $logo_img . '</div>';
+    $html .= '<div class="report-title">รายงานผลการจัดทำแผนการจัดการเรียนรู้ที่เน้นผู้เรียนเป็นสำคัญที่มีคุณภาพ<br>ตามกระบวนการจัดทำแผนการจัดการเรียนรู้ของครูผู้สอน<br>ในภาพรวมของสถานศึกษา ภาคเรียนที่ ' . $term . ' ปีการศึกษา ' . $year . '</div>';
+    $html .= '<div class="report-dots">' . $dotted_sep . '</div>';
+
+    $html .= '<table class="qa-table">
         <thead>
             <tr>
-                <th style="width: 18%;">จำนวนครูผู้สอน<br>ทั้งหมด</th>
-                <th style="width: 24%;">จำนวนครูผู้สอนที่จัดทำแผน<br>การจัดการเรียนรู้ที่เน้นผู้เรียน<br>เป็นสำคัญที่มีคุณภาพ</th>
-                <th style="width: 24%;">ร้อยละของครูผู้สอนที่จัดทำแผน<br>การจัดการเรียนรู้ที่เน้นผู้เรียน<br>เป็นสำคัญที่มีคุณภาพ</th>
-                <th style="width: 17%;">ค่าเป้าหมายของ<br>สถานศึกษา<br>(ร้อยละ)</th>
-                <th style="width: 17%;">ค่าเป้าหมายกลาง<br>(ร้อยละ)</th>
+                <th style="width: 18%;">จำนวนครูผู้สอนทั้งหมด</th>
+                <th style="width: 22%;">จำนวนครูผู้สอนที่จัดทำ<br>แผนการจัดการเรียนรู้<br>ที่เน้นผู้เรียนเป็นสำคัญ</th>
+                <th style="width: 24%;">ร้อยละของครูผู้สอน<br>ที่จัดทำแผนการจัดการ<br>เรียนรู้ที่เน้นผู้เรียน<br>เป็นสำคัญ</th>
+                <th style="width: 18%;">ค่าเป้าหมายของ<br>สถานศึกษา<br>(ร้อยละ)</th>
+                <th style="width: 18%;">ค่าเป้าหมายกลาง<br>(ร้อยละ)</th>
             </tr>
         </thead>
         <tbody>
-            <tr style="font-weight: bold; font-size: 16pt;">
-                <td class="text-center" style="padding: 12px;">' . $college['total_teachers'] . '</td>
-                <td class="text-center" style="padding: 12px;">' . $college['qualified_teachers'] . '</td>
-                <td class="text-center" style="padding: 12px;">' . number_format($college['percent'], 2) . '</td>
-                <td class="text-center" style="padding: 12px;">' . $school_target . '</td>
-                <td class="text-center" style="padding: 12px;">80</td>
+            <tr>
+                <td class="text-center" style="padding: 10px;">' . $college['total_teachers'] . '</td>
+                <td class="text-center" style="padding: 10px;">' . $college['qualified_teachers'] . '</td>
+                <td class="text-center" style="padding: 10px;">' . number_format($college['percent'], 2) . '</td>
+                <td class="text-center" style="padding: 10px;">' . $school_target . '</td>
+                <td class="text-center" style="padding: 10px;">80</td>
             </tr>
         </tbody>
     </table>';
 
-    $html .= '<div class="note-box" style="margin-bottom: 18px;">
-        <strong>หมายเหตุ :</strong> การคำนวณร้อยละของครูผู้สอนที่จัดทำแผนการจัดการเรียนรู้ที่เน้นผู้เรียนเป็นสำคัญที่มีคุณภาพ = (จำนวนครูผู้สอนที่จัดทำแผนการจัดการเรียนรู้ที่มีคุณภาพครบทุกรายวิชา ÷ จำนวนครูผู้สอนทั้งหมด) × 100
+    $html .= '<div class="note-section">
+        <strong>หมายเหตุ :</strong> การคำนวณร้อยละของครูผู้สอนที่จัดทำแผนการจัดการเรียนรู้ที่เน้นผู้เรียนเป็นสำคัญ
     </div>';
 
-    $html .= '<div style="margin-top: 14px;">
-        <div style="font-weight: bold; margin-bottom: 6px;">สรุปผลการจัดทำแผนการจัดการเรียนรู้ที่เน้นผู้เรียนเป็นสำคัญที่มีคุณภาพของครูผู้สอน ในภาพรวมของสถานศึกษา ภาคเรียนที่ ' . $term . ' ปีการศึกษา ' . $year . '</div>
-        1. ในภาคเรียนที่ ' . $term . ' ปีการศึกษา ' . $year . ' ' . $college_name . ' มีครูผู้สอนทั้งหมด จำนวน <strong>' . $college['total_teachers'] . '</strong> คน<br>
-        2. มีครูผู้สอนที่จัดทำแผนการจัดการเรียนรู้ที่เน้นผู้เรียนเป็นสำคัญที่มีคุณภาพตามกระบวนการจัดทำแผนการจัดการเรียนรู้ทุกรายวิชาที่ทำการสอน จำนวน <strong>' . $college['qualified_teachers'] . '</strong> คน คิดเป็นร้อยละ <strong>' . number_format($college['percent'], 2) . '</strong> ของครูผู้สอนทั้งหมด<br>
-        3. ค่าเป้าหมายของสถานศึกษา ร้อยละ <strong>' . $school_target . '</strong><br>
-        4. ค่าเป้าหมายกลาง ร้อยละ <strong>80</strong> ของครูผู้สอนทั้งหมด
-    </div>';
-
-    $html .= '<table class="sig-block" style="margin-top: 26px;">
+    $html .= '<table class="formula-table">
         <tr>
-            <td style="width: 50%;"></td>
-            <td style="width: 50%; text-align: center;">
-                ลงชื่อ........................................................<br>
+            <td rowspan="2" style="width: 39%;">ร้อยละของครูผู้สอนที่จัดทำแผนการจัดการเรียนรู้<br>ที่เน้นผู้เรียนเป็นสำคัญ</td>
+            <td rowspan="2" style="width: 5%; font-size: 16pt;">=</td>
+            <td style="width: 44%; border-bottom: 1px solid #000000; padding-bottom: 4px;">จำนวนครูผู้สอนที่จัดทำแผนการจัดการเรียนรู้<br>ที่เน้นผู้เรียนเป็นสำคัญ</td>
+            <td rowspan="2" style="width: 12%; text-align: left; padding-left: 8px;">X 100</td>
+        </tr>
+        <tr>
+            <td style="padding-top: 4px;">จำนวนครูผู้สอนทั้งหมด</td>
+        </tr>
+    </table>';
+
+    // ==================== PAGE 4: หน้าสรุปภาพรวมสถานศึกษา (ต้นฉบับหน้า 187) ====================
+    $html .= '<pagebreak />';
+    $html .= '<div style="margin-top: 10mm;">';
+    $html .= '<div class="report-title" style="margin-bottom: 12px;">สรุปผลการจัดทำแผนการจัดการเรียนรู้ที่เน้นผู้เรียนเป็นสำคัญที่มีคุณภาพ<br>ตามกระบวนการจัดทำแผนการจัดการเรียนรู้ของครูผู้สอน ในภาพรวมของสถานศึกษา ภาคเรียนที่ ' . $term . ' ปีการศึกษา ' . $year . '</div>';
+    $html .= '<div class="summary-line">1. ในภาคเรียนที่ ' . $term . ' ปีการศึกษา ' . $year . ' ' . $college_name . ' มีครูผู้สอน ทั้งหมด จำนวน ' . $college['total_teachers'] . ' คน</div>';
+    $html .= '<div class="summary-line">2. มีครูผู้สอนที่จัดทำแผนการจัดการเรียนรู้ที่เน้นผู้เรียนเป็นสำคัญตามกระบวนการจัดทำแผนการเรียนรู้ทุกรายวิชาที่ทำการสอน จำนวน ' . $college['qualified_teachers'] . ' คน คิดเป็นร้อยละ ' . number_format($college['percent'], 2) . ' ของครูผู้สอนทั้งหมด</div>';
+    $html .= '<div class="summary-line">3. ค่าเป้าหมายของสถานศึกษา ร้อยละ ' . $school_target . '</div>';
+    $html .= '<div class="summary-line">4. ค่าเป้าหมายกลาง ร้อยละ 80 ของครูผู้สอนทั้งหมด</div>';
+
+    $html .= '<table class="sig-table" style="margin-top: 34px;">
+        <tr>
+            <td style="width: 48%;"></td>
+            <td style="width: 52%; text-align: center;">
+                ลงชื่อ......................................................<br>
                 (' . $curriculum_head_disp . ')<br>
                 หัวหน้างานพัฒนาหลักสูตรการเรียนการสอน
             </td>
         </tr>
     </table>';
+    $html .= '</div>';
 }
 
 try {
@@ -420,10 +621,10 @@ try {
         'default_font' => 'sarabun',
         'default_font_size' => 16,
         'format' => 'A4',
-        'margin_left' => 20,
-        'margin_right' => 18,
+        'margin_left' => 25,
+        'margin_right' => 20,
         'margin_top' => 15,
-        'margin_bottom' => 15,
+        'margin_bottom' => 18,
         'tempDir' => __DIR__ . '/../uploads'
     ]);
     $mpdf->shrink_tables_to_fit = 1;
