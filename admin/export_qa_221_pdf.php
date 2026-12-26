@@ -56,19 +56,19 @@ $logo_path = __DIR__ . '/../assets/images/logo.png';
 $krut_img = file_exists($krut_path) ? '<img src="' . $krut_path . '" style="height: 15mm; width: auto;">' : '';
 $logo_img = file_exists($logo_path) ? '<img src="' . $logo_path . '" style="height: 20mm; width: auto; margin-bottom: 4px;">' : '';
 
-$check_mark = '<span style="font-family: dejavusans; font-size: 12pt;">&#10004;</span>';
-$box_empty = '<span style="font-family: dejavusans; font-size: 13pt;">&#9744;</span>';
-$dotted_sep = '....................................................................................................';
+$check_mark = '<span style="font-family: dejavusans; font-size: 10pt;">&#10004;</span>';
+$box_empty = '<span style="font-family: dejavusans; font-size: 10pt;">&#9744;</span>';
+$dotted_sep = '........................................................................................................................';
 
 $css = '
 <style>
-    body {
-        font-family: "sarabun";
-        font-size: 16pt;
-        line-height: 1.35;
+    body, div, span, p {
+        font-family: "sarabun", sans-serif;
+        font-size: 11pt;
+        line-height: 1.45;
         color: #000000;
     }
-    /* Official Thai Government Memo Styling (ระเบียบงานสารบรรณ & ต้นฉบับหน้า 180, 184) */
+    /* Calibrated mPDF sizes for THSarabunNew matching Thai Official Memo (Word 29pt / 20pt / 16pt) */
     .memo-top-table {
         width: 100%;
         border-collapse: collapse;
@@ -80,10 +80,10 @@ $css = '
         vertical-align: bottom;
     }
     .memo-heading {
-        font-size: 29pt;
+        font-size: 20pt;
         font-weight: bold;
         text-align: center;
-        line-height: 1.0;
+        line-height: 1.1;
     }
     .memo-field-table {
         width: 100%;
@@ -94,37 +94,37 @@ $css = '
         border: none;
         padding: 1px 0;
         vertical-align: bottom;
-        font-size: 16pt;
-        line-height: 1.3;
+        font-size: 11pt;
+        line-height: 1.4;
     }
     .memo-label {
-        font-size: 20pt;
+        font-size: 14pt;
         font-weight: bold;
         white-space: nowrap;
         padding-right: 6px;
     }
     .memo-dotted {
         border-bottom: 1px dotted #000000;
-        font-size: 16pt;
+        font-size: 11pt;
         padding-bottom: 1px;
     }
     .memo-rule {
         border: 0;
-        border-top: 2.2px solid #000000;
+        border-top: 2px solid #000000;
         margin: 5px 0 8px 0;
     }
     .memo-indent {
         text-indent: 2.0cm;
         text-align: justify;
         margin: 4px 0;
-        font-size: 16pt;
-        line-height: 1.38;
+        font-size: 11pt;
+        line-height: 1.48;
     }
     .memo-list-item {
         margin: 2px 0;
         text-indent: 1.5cm;
-        font-size: 16pt;
-        line-height: 1.35;
+        font-size: 11pt;
+        line-height: 1.45;
     }
     .sig-table {
         width: 100%;
@@ -133,24 +133,24 @@ $css = '
     .sig-table td {
         border: none;
         vertical-align: top;
-        font-size: 16pt;
-        line-height: 1.35;
+        font-size: 11pt;
+        line-height: 1.45;
     }
     /* Official Report Table Styling (ต้นฉบับหน้า 181, 182, 185, 186) */
     .report-header {
         text-align: center;
-        margin-bottom: 6px;
+        margin-bottom: 4px;
     }
     .report-title {
-        font-size: 16pt;
+        font-size: 11pt;
         font-weight: bold;
         text-align: center;
-        line-height: 1.35;
+        line-height: 1.45;
         margin: 2px 0;
     }
     .report-dots {
         text-align: center;
-        font-size: 14pt;
+        font-size: 10pt;
         letter-spacing: 0.5px;
         margin: 2px 0 8px 0;
     }
@@ -163,8 +163,8 @@ $css = '
     table.qa-table th, table.qa-table td {
         border: 1px solid #000000;
         padding: 4px 6px;
-        font-size: 16pt;
-        line-height: 1.3;
+        font-size: 11pt;
+        line-height: 1.42;
         vertical-align: middle;
     }
     table.qa-table th {
@@ -176,30 +176,30 @@ $css = '
     .text-left { text-align: left; }
     .text-right { text-align: right; }
     .note-section {
-        font-size: 16pt;
-        line-height: 1.38;
+        font-size: 11pt;
+        line-height: 1.48;
         margin-top: 8px;
     }
     .summary-heading {
-        font-size: 16pt;
+        font-size: 11pt;
         font-weight: bold;
         margin-bottom: 6px;
     }
     .summary-line {
-        font-size: 16pt;
-        line-height: 1.45;
+        font-size: 11pt;
+        line-height: 1.5;
         text-indent: 1.5cm;
         margin: 3px 0;
     }
     table.formula-table {
         width: 100%;
         border-collapse: collapse;
-        margin-top: 24px;
+        margin-top: 22px;
     }
     table.formula-table td {
         border: none;
-        font-size: 14pt;
-        line-height: 1.3;
+        font-size: 10pt;
+        line-height: 1.4;
         vertical-align: middle;
         text-align: center;
         padding: 2px 4px;
@@ -247,7 +247,7 @@ if ($type === 'department') {
         </tr>
         <tr>
             <td class="memo-label" style="width: 1%; vertical-align: top;">เรื่อง</td>
-            <td colspan="3" style="font-size: 16pt; line-height: 1.3; padding-top: 3px;">
+            <td colspan="3" style="font-size: 11pt; line-height: 1.42; padding-top: 3px;">
                 รายงานผลการจัดทำแผนการจัดการเรียนรู้ที่เน้นผู้เรียนเป็นสำคัญที่มีคุณภาพของครูผู้สอน ของสาขาวิชา' . $dept_esc . ' ภาคเรียนที่ ' . $term . ' ปีการศึกษา ' . $year . '
             </td>
         </tr>
@@ -356,8 +356,8 @@ if ($type === 'department') {
     $html .= '<div class="note-section">
         <table style="width: 100%; border-collapse: collapse;">
             <tr>
-                <td style="width: 14%; vertical-align: top; border: none; font-weight: bold; font-size: 16pt;">หมายเหตุ :</td>
-                <td style="width: 86%; vertical-align: top; border: none; font-size: 16pt; line-height: 1.38;">
+                <td style="width: 13%; vertical-align: top; border: none; font-weight: bold; font-size: 11pt;">หมายเหตุ :</td>
+                <td style="width: 87%; vertical-align: top; border: none; font-size: 11pt; line-height: 1.48;">
                     1. 5 กระบวนการ ให้ใส่เครื่องหมาย ' . $check_mark . ' ในช่องที่มีการดำเนินการ<br>
                     2. คุณภาพการจัดทำแผนการเรียนรู้ที่เน้นผู้เรียนเป็นสำคัญ ประกอบด้วย 5 กระบวนการ ดังนี้<br>';
     foreach ($qa_processes as $pno => $pinfo) {
@@ -451,7 +451,7 @@ if ($type === 'department') {
         </tr>
         <tr>
             <td class="memo-label" style="width: 1%; vertical-align: top;">เรื่อง</td>
-            <td colspan="3" style="font-size: 16pt; line-height: 1.3; padding-top: 3px;">
+            <td colspan="3" style="font-size: 11pt; line-height: 1.42; padding-top: 3px;">
                 รายงานผลการจัดทำแผนการจัดการเรียนรู้ที่เน้นผู้เรียนเป็นสำคัญที่มีคุณภาพของครูผู้สอน ในภาพรวมของสถานศึกษา ภาคเรียนที่ ' . $term . ' ปีการศึกษา ' . $year . '
             </td>
         </tr>
@@ -569,7 +569,7 @@ if ($type === 'department') {
     $html .= '<table class="formula-table">
         <tr>
             <td rowspan="2" style="width: 39%;">ร้อยละของครูผู้สอนที่จัดทำแผนการจัดการเรียนรู้<br>ที่เน้นผู้เรียนเป็นสำคัญ</td>
-            <td rowspan="2" style="width: 5%; font-size: 16pt;">=</td>
+            <td rowspan="2" style="width: 5%; font-size: 12pt;">=</td>
             <td style="width: 44%; border-bottom: 1px solid #000000; padding-bottom: 4px;">จำนวนครูผู้สอนที่จัดทำแผนการจัดการเรียนรู้<br>ที่เน้นผู้เรียนเป็นสำคัญ</td>
             <td rowspan="2" style="width: 12%; text-align: left; padding-left: 8px;">X 100</td>
         </tr>
@@ -619,7 +619,7 @@ try {
             ]
         ],
         'default_font' => 'sarabun',
-        'default_font_size' => 16,
+        'default_font_size' => 11,
         'format' => 'A4',
         'margin_left' => 25,
         'margin_right' => 20,
