@@ -6,10 +6,13 @@ if ($_SESSION['role'] !== 'supervisor' && $_SESSION['role'] !== 'executive') {
     exit;
 }
 require_once __DIR__ . '/../config/db.php';
+require_once __DIR__ . '/../includes/qa_report_helper.php';
+ensureQa221Tables($pdo);
 require_once __DIR__ . '/../includes/header.php';
 
 $reviewer_id = $_SESSION['user_id'];
 $lesson_plan_id = isset($_GET['id']) ? intval($_GET['id']) : 0;
+$is_edit_mode = (isset($_GET['edit']) && $_GET['edit'] == '1');
 
 // Fetch Lesson Plan Info
 $stmt = $pdo->prepare("
@@ -29,9 +32,7 @@ if (!$plan) {
 }
 
 $is_already_evaluated = ($plan['status'] !== 'pending');
-
-// Ensure กรมพัฒนาฝีมือแรงงาน header has optional (มี/ไม่มี) toggle enabled
-$pdo->exec("UPDATE lp_criteria_items SET is_optional = 1 WHERE description LIKE '%กรมพัฒนาฝีมือแรงงาน%' AND is_header = 1 AND is_optional = 0");
+$is_readonly = ($is_already_evaluated && $plan['status'] !== 'draft' && !$is_edit_mode);
 
 // Fetch active Criteria categories and items
 $stmt = $pdo->query("SELECT * FROM lp_criteria_categories ORDER BY order_idx ASC, id ASC");
@@ -55,13 +56,16 @@ if ($is_already_evaluated) {
 }
 ?>
 
-<div class="content-header" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+<div class="content-header" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; flex-wrap: wrap; gap: 10px;">
     <div>
-        <h2><i class="fas fa-file-signature"></i> ประเมินแผนการจัดการเรียนรู้เต็มเล่ม</h2>
-        <p class="text-muted">ปีการศึกษา <?php echo $plan['term'] . '/' . $plan['year']; ?></p>
+        <h2><i class="fas fa-file-signature"></i> แบบประเมินคุณภาพแผนการจัดการเรียนรู้ (ปวช./ปวส. 2567)</h2>
+        <p class="text-muted">ปีการศึกษา <?php echo $plan['term'] . '/' . $plan['year']; ?> | มาตรวัด 5 ระดับ (คะแนนเต็ม 120 คะแนน)</p>
     </div>
-    <div style="display: flex; align-items: center; gap: 15px;">
+    <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
         <?php if ($is_already_evaluated && $plan['status'] !== 'draft'): ?>
+            <?php if (!$is_edit_mode): ?>
+                <a href="lesson_plan_evaluate.php?id=<?php echo $plan['id']; ?>&edit=1" style="background: #f59e0b; color: #fff; padding: 8px 15px; border-radius: 6px; text-decoration: none; font-size: 14px; font-weight: bold;"><i class="fas fa-redo"></i> ประเมินใหม่ / แก้ไขผลตรวจ</a>
+            <?php endif; ?>
             <a href="/nited/teacher/export_lesson_plan_pdf.php?id=<?php echo $plan['id']; ?>" target="_blank" style="background: #dc3545; color: #fff; padding: 8px 15px; border-radius: 6px; text-decoration: none; font-size: 14px; font-weight: bold;"><i class="fas fa-file-pdf"></i> พิมพ์รายงานผลการตรวจ (PDF)</a>
         <?php endif; ?>
         <a href="lesson_plans_review.php" style="color: #666; text-decoration: none;"><i class="fas fa-arrow-left"></i> กลับ</a>
@@ -83,106 +87,124 @@ if ($is_already_evaluated) {
 </div>
 
 <div class="content-card">
-    <?php if ($is_already_evaluated): ?>
+    <?php if ($is_readonly): ?>
         <div style="background-color: #d1e7dd; color: #0f5132; padding: 15px; border-radius: 5px; margin-bottom: 20px; border: 1px solid #badbcc;">
-            <strong><i class="fas fa-check-circle"></i> ท่านได้ประเมินแผนการสอนนี้ไปแล้ว</strong><br>
-            สถานะปัจจุบัน: 
-            <?php 
-                if ($plan['status'] === 'approved') echo "ผ่าน";
+            <strong><i class="fas fa-check-circle"></i> ท่านได้ประเมินแผนการสอนนี้ไปแล้ว</strong>
+            (สถานะปัจจุบัน: <?php 
+                if ($plan['status'] === 'approved') echo "ผ่านการอนุมัติ";
                 elseif ($plan['status'] === 'revision') echo "กลับไปแก้ไข";
                 elseif ($plan['status'] === 'rejected') echo "ไม่ผ่าน";
-            ?>
+            ?>) — หากต้องการประเมินใหม่ตามเกณฑ์ ปวช./ปวส. 2567 ให้กดปุ่ม <strong>"ประเมินใหม่ / แก้ไขผลตรวจ"</strong> ด้านบนขวา
         </div>
     <?php else: ?>
-        <div style="background-color: #fff3cd; color: #856404; padding: 15px; border-radius: 5px; margin-bottom: 20px; border: 1px solid #ffeeba;">
-            <strong>คำชี้แจง:</strong> ให้ทำเครื่องหมาย (คะแนน) ลงในช่องระดับการประเมินที่ตรงกับความเป็นจริงมากที่สุด โดยระบุการให้คะแนนดังนี้<br>
-            0 = ปรับปรุง<br>
-            1 = ดี (กรณีที่คะแนนเต็ม 1) หรือ พอใช้ (กรณีที่คะแนนเต็ม 2)<br>
-            2 = ดี
+        <div style="background-color: #fff3cd; color: #856404; padding: 15px; border-radius: 5px; margin-bottom: 20px; border: 1px solid #ffeeba; font-size: 14px;">
+            <strong>คำชี้แจง:</strong> พิจารณาตรวจสอบคุณภาพแผนการจัดการเรียนรู้โดยเลือกระดับคุณภาพ <strong>5, 4, 3, 2, 1</strong> ให้ตรงตามความเป็นจริงมากที่สุด<br>
+            <strong>5</strong> = ดีเยี่ยม &nbsp;|&nbsp; <strong>4</strong> = ดีมาก &nbsp;|&nbsp; <strong>3</strong> = ดี &nbsp;|&nbsp; <strong>2</strong> = พอใช้ &nbsp;|&nbsp; <strong>1</strong> = ปรับปรุง<br>
+            <small>* หมายเหตุ: ส่วนที่ 1 ข้อ 4 และ ข้อ 5 (ตารางวิเคราะห์พฤติกรรมการเรียนรู้ แบบที่ 1 / แบบที่ 2) เลือกประเมินและให้คะแนนเพียงข้อเดียว และข้อ 2 มาตรฐานอาชีพ หากรายวิชาไม่มีสามารถเลือก "ไม่มี" เพื่อไม่นำมาคิดคะแนนได้</small>
         </div>
     <?php endif; ?>
 
     <form id="evalPlanForm" enctype="multipart/form-data">
         <input type="hidden" name="action" value="evaluate_plan">
         <input type="hidden" name="lesson_plan_id" value="<?php echo $plan['id']; ?>">
+        <?php if ($is_edit_mode): ?>
+            <input type="hidden" name="allow_reevaluate" value="1">
+        <?php endif; ?>
 
         <?php foreach ($categories as $cat): ?>
             <?php if (isset($items_by_cat[$cat['id']])): ?>
-                <div style="margin-bottom: 30px;">
-                    <h4 style="color: #E94057; margin-bottom: 15px; border-left: 4px solid #F27121; padding-left: 10px;">
-                        <?php echo htmlspecialchars($cat['title']); ?>
+                <?php $current_header_id = 0; ?>
+                <div class="cat-block" data-cat-id="<?php echo $cat['id']; ?>" data-cat-title="<?php echo htmlspecialchars($cat['title']); ?>" style="margin-bottom: 30px;">
+                    <h4 style="color: #E94057; margin-bottom: 12px; border-left: 4px solid #F27121; padding-left: 10px; display: flex; justify-content: space-between; align-items: center;">
+                        <span><?php echo htmlspecialchars($cat['title']); ?></span>
+                        <span class="cat-subtotal-badge" style="font-size: 13px; background: #eef2ff; color: #3730a3; padding: 3px 10px; border-radius: 12px;">ได้ <span class="cat-got">0</span> / <span class="cat-max">0</span> คะแนน</span>
                     </h4>
                     <table style="width: 100%; border-collapse: collapse; text-align: left;">
                         <thead>
-                            <tr style="background-color: #f8f9fa;">
-                                <th style="padding: 10px; border-bottom: 1px solid #ddd; width: 30%;">หัวข้อ</th>
-                                <th style="padding: 10px; border-bottom: 1px solid #ddd; width: 30%;">ตัวชี้วัด/รายการที่ต้องมี</th>
-                                <th style="padding: 10px; border-bottom: 1px solid #ddd; text-align: center; width: 20%;">ระดับคะแนน (เต็ม <span class="max-score-display">0</span>)</th>
-                                <th style="padding: 10px; border-bottom: 1px solid #ddd; width: 20%;">ข้อสังเกต/เสนอแนะ</th>
+                            <tr style="background-color: #dbeafe;">
+                                <th rowspan="2" style="padding: 8px; border: 1px solid #cbd5e1; width: 26%;">หัวข้อ</th>
+                                <th rowspan="2" style="padding: 8px; border: 1px solid #cbd5e1; width: 32%;">ตัวชี้วัด</th>
+                                <th colspan="5" style="padding: 6px; border: 1px solid #cbd5e1; text-align: center; width: 24%;">ระดับคุณภาพ (เลือกคะแนน)</th>
+                                <th rowspan="2" style="padding: 8px; border: 1px solid #cbd5e1; width: 18%;">ข้อสังเกต/เสนอแนะ</th>
+                            </tr>
+                            <tr style="background-color: #eff6ff;">
+                                <th style="padding: 5px; border: 1px solid #cbd5e1; text-align: center; width: 4.8%;">5</th>
+                                <th style="padding: 5px; border: 1px solid #cbd5e1; text-align: center; width: 4.8%;">4</th>
+                                <th style="padding: 5px; border: 1px solid #cbd5e1; text-align: center; width: 4.8%;">3</th>
+                                <th style="padding: 5px; border: 1px solid #cbd5e1; text-align: center; width: 4.8%;">2</th>
+                                <th style="padding: 5px; border: 1px solid #cbd5e1; text-align: center; width: 4.8%;">1</th>
                             </tr>
                         </thead>
                         <tbody>
                             <?php foreach ($items_by_cat[$cat['id']] as $idx => $item): ?>
                                 <?php $res = $existing_results[$item['id']] ?? null; ?>
                                 <?php if (isset($item['is_header']) && $item['is_header']): ?>
-                                    <tr style="background-color: #e9ecef; border-bottom: 2px solid #ccc;" class="header-row" data-header-id="<?php echo $item['id']; ?>">
-                                        <td colspan="<?php echo isset($item['is_optional']) && $item['is_optional'] ? '2' : '4'; ?>" style="padding: 12px 10px; font-weight: bold; color: #333;">
+                                    <?php
+                                    $is_behavior_1 = (strpos($item['description'], 'แบบที่ 1') !== false);
+                                    $is_behavior_2 = (strpos($item['description'], 'แบบที่ 2') !== false);
+                                    $excl_group = ($is_behavior_1 || $is_behavior_2) ? 'behavior_table' : '';
+                                    $has_saved_opt = !empty($plan['optional_sections']);
+                                    if ($has_saved_opt) {
+                                        $is_skipped = (strpos($plan['optional_sections'], '[' . $item['id'] . ']') !== false);
+                                    } else {
+                                        // Default: แบบที่ 1 active, แบบที่ 2 skipped
+                                        $is_skipped = $is_behavior_2;
+                                    }
+                                    ?>
+                                    <tr style="background-color: #f1f5f9; border: 1px solid #cbd5e1;" class="header-row" data-header-id="<?php echo $item['id']; ?>" data-exclusive-group="<?php echo $excl_group; ?>">
+                                        <td colspan="<?php echo !empty($item['is_optional']) ? '3' : '8'; ?>" style="padding: 10px; font-weight: bold; color: #1e293b;">
                                             <?php echo htmlspecialchars($item['description']); ?>
                                         </td>
-                                        <?php if (isset($item['is_optional']) && $item['is_optional']): ?>
-                                            <td colspan="2" style="padding: 12px 10px; text-align: right; font-weight: bold; color: #333;">
+                                        <?php if (!empty($item['is_optional'])): ?>
+                                            <td colspan="5" style="padding: 10px; text-align: right; font-weight: bold; color: #1e293b;">
                                                 <label style="margin-right: 15px; cursor: pointer;">
-                                                    <input type="radio" name="optional_header[<?php echo $item['id']; ?>]" value="1" 
-                                                           onchange="toggleOptionalSection(<?php echo $item['id']; ?>, true)" 
-                                                           <?php if (!isset($plan['optional_sections']) || (isset($plan['optional_sections']) && strpos($plan['optional_sections'], '['.$item['id'].']') === false)) echo 'checked'; ?>
-                                                           <?php if ($is_already_evaluated && $plan['status'] !== 'draft') echo 'disabled'; ?>> 
-                                                    มี
+                                                    <input type="radio" name="optional_header[<?php echo $item['id']; ?>]" value="1"
+                                                           data-exclusive-group="<?php echo $excl_group; ?>"
+                                                           onchange="handleOptionalToggle(<?php echo $item['id']; ?>, true, '<?php echo $excl_group; ?>')"
+                                                           <?php echo !$is_skipped ? 'checked' : ''; ?>
+                                                           <?php if ($is_readonly) echo 'disabled'; ?>>
+                                                    <?php echo ($excl_group !== '') ? 'เลือกประเมินข้อนี้' : 'มี'; ?>
                                                 </label>
                                                 <label style="cursor: pointer;">
-                                                    <input type="radio" name="optional_header[<?php echo $item['id']; ?>]" value="0" 
-                                                           onchange="toggleOptionalSection(<?php echo $item['id']; ?>, false)"
-                                                           <?php if (isset($plan['optional_sections']) && strpos($plan['optional_sections'], '['.$item['id'].']') !== false) echo 'checked'; ?>
-                                                           <?php if ($is_already_evaluated && $plan['status'] !== 'draft') echo 'disabled'; ?>> 
-                                                    ไม่มี
+                                                    <input type="radio" name="optional_header[<?php echo $item['id']; ?>]" value="0"
+                                                           data-exclusive-group="<?php echo $excl_group; ?>"
+                                                           onchange="handleOptionalToggle(<?php echo $item['id']; ?>, false, '<?php echo $excl_group; ?>')"
+                                                           <?php echo $is_skipped ? 'checked' : ''; ?>
+                                                           <?php if ($is_readonly) echo 'disabled'; ?>>
+                                                    <?php echo ($excl_group !== '') ? 'ไม่ประเมินข้อนี้' : 'ไม่มี'; ?>
                                                 </label>
                                             </td>
                                         <?php endif; ?>
                                     </tr>
                                     <?php $current_header_id = $item['id']; ?>
                                 <?php else: ?>
-                                    <tr style="border-bottom: 1px solid #eee;" class="item-row header-group-<?php echo isset($current_header_id) ? $current_header_id : '0'; ?>">
-                                        <td style="padding: 15px 10px; vertical-align: top;">
-                                            <?php echo ($idx + 1) . '. ' . htmlspecialchars($item['description']); ?>
+                                    <tr style="border: 1px solid #e2e8f0;" class="item-row header-group-<?php echo $current_header_id; ?>" data-maxscore="<?php echo $item['max_score']; ?>">
+                                        <td style="padding: 10px; border: 1px solid #e2e8f0; vertical-align: top; font-size: 14px;">
+                                            <?php echo htmlspecialchars($item['description']); ?>
                                         </td>
-                                        <td style="padding: 15px 10px; vertical-align: top; color: #555; white-space: pre-line;">
+                                        <td style="padding: 10px; border: 1px solid #e2e8f0; vertical-align: top; color: #475569; white-space: pre-line; font-size: 13.5px;">
                                             <?php echo htmlspecialchars($item['indicator'] ?? '-'); ?>
                                         </td>
-                                        <td style="padding: 15px 10px; text-align: center; vertical-align: top;">
-                                            <div class="radio-group" style="display: flex; justify-content: center; gap: 10px;" data-maxscore="<?php echo $item['max_score']; ?>">
-                                                <?php 
-                                                // Determine scoring boundaries
-                                                $min_v = ($item['max_score'] <= 1) ? 0 : 1; 
-                                                for ($i = $item['max_score']; $i >= $min_v; $i--): 
-                                                    $label = $i;
-                                                    if ($item['max_score'] <= 1) {
-                                                        $label = ($i == 1) ? 'ดี (1)' : 'ปรับปรุง (0)';
-                                                    }
-                                                ?>
-                                                    <label style="cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: flex-end;">
-                                                        <span style="font-size: 13px; margin-bottom: 5px;"><?php echo $label; ?></span>
-                                                        <input type="radio" name="scores[<?php echo $item['id']; ?>]" value="<?php echo $i; ?>" class="score-input" required 
-                                                            style="transform: scale(1.2);"
-                                                            <?php if ($res && $res['score'] == $i) echo 'checked'; ?>
-                                                            <?php if ($is_already_evaluated && $plan['status'] !== 'draft') echo 'disabled'; ?>>
+                                        <?php for ($sc = 5; $sc >= 1; $sc--): ?>
+                                            <td style="padding: 8px 4px; border: 1px solid #e2e8f0; text-align: center; vertical-align: middle;">
+                                                <?php if ($sc <= $item['max_score']): ?>
+                                                    <label style="cursor: pointer; display: block; width: 100%; height: 100%;">
+                                                        <input type="radio" name="scores[<?php echo $item['id']; ?>]" value="<?php echo $sc; ?>" class="score-input" required
+                                                            onchange="recalcLiveSummary()"
+                                                            style="transform: scale(1.25); cursor: pointer;"
+                                                            <?php if ($res && $res['score'] !== null && floatval($res['score']) == $sc) echo 'checked'; ?>
+                                                            <?php if ($is_readonly) echo 'disabled'; ?>>
                                                     </label>
-                                                <?php endfor; ?>
-                                            </div>
-                                        </td>
-                                        <td style="padding: 15px 10px; vertical-align: top;">
+                                                <?php else: ?>
+                                                    <span style="color: #ccc;">-</span>
+                                                <?php endif; ?>
+                                            </td>
+                                        <?php endfor; ?>
+                                        <td style="padding: 8px; border: 1px solid #e2e8f0; vertical-align: top;">
                                             <input type="text" name="comments[<?php echo $item['id']; ?>]" class="comment-input"
                                                 value="<?php echo htmlspecialchars($res['comment'] ?? ''); ?>"
-                                                style="width: 100%; padding: 8px; border: 1px solid #ccc; border-radius: 4px; box-sizing: border-box;" 
-                                                placeholder="ข้อเสนอแนะ..." <?php if ($is_already_evaluated && $plan['status'] !== 'draft') echo 'readonly'; ?>>
+                                                style="width: 100%; padding: 6px 8px; border: 1px solid #cbd5e1; border-radius: 4px; box-sizing: border-box; font-size: 13px;"
+                                                placeholder="ข้อเสนอแนะ..." <?php if ($is_readonly) echo 'readonly'; ?>>
                                         </td>
                                     </tr>
                                 <?php endif; ?>
@@ -193,33 +215,49 @@ if ($is_already_evaluated) {
             <?php endif; ?>
         <?php endforeach; ?>
 
+        <!-- Live Score Summary Box (2567 Rubric) -->
+        <div id="liveSummaryBox" style="margin-bottom: 24px; background: #f0f9ff; border: 1px solid #bae6fd; border-radius: 8px; padding: 16px;">
+            <h4 style="margin: 0 0 10px 0; color: #0369a1;"><i class="fas fa-calculator"></i> สรุปคะแนนการประเมินคุณภาพแผนการจัดการเรียนรู้ (คำนวณอัตโนมัติ)</h4>
+            <div style="display: flex; flex-wrap: wrap; gap: 15px; align-items: center; justify-content: space-between;">
+                <div style="font-size: 16px;">
+                    คะแนนรวมที่ได้: <strong id="liveTotalGot" style="font-size: 22px; color: #0284c7;">0</strong> / <strong id="liveTotalMax" style="font-size: 18px;">120</strong> คะแนน
+                </div>
+                <div style="font-size: 16px;">
+                    คิดเป็นร้อยละ: <strong id="livePercent" style="font-size: 22px; color: #4f46e5;">0.00%</strong>
+                </div>
+                <div style="font-size: 16px;">
+                    ระดับคุณภาพ: <span id="liveQualityBadge" style="display: inline-block; padding: 4px 14px; border-radius: 16px; font-weight: bold; background: #e2e8f0; color: #334155;">รอให้คะแนน</span>
+                </div>
+            </div>
+        </div>
+
         <div style="margin-bottom: 30px; background-color: #f9f9f9; padding: 15px; border-radius: 8px; border: 1px solid #eee;">
             <h4 style="margin-top: 0; color: #333;"><i class="fas fa-comment-dots"></i> สรุปผลการประเมินและภาพรวม</h4>
             
             <div style="margin-bottom: 15px;">
                 <label style="display: block; margin-bottom: 5px; font-weight: bold;">ผลการวิเคราะห์:</label>
-                <?php if ($is_already_evaluated && $plan['status'] !== 'draft'): ?>
+                <?php if ($is_readonly): ?>
                     <input type="text" readonly class="form-control" value="<?php echo ($plan['status']==='approved' ? 'อนุมัติ / ผ่าน' : ($plan['status']==='revision' ? 'ส่งกลับไปแก้ไข' : 'ไม่อนุมัติ')); ?>">
                 <?php else: ?>
                     <select name="final_status" class="form-control" required>
                         <option value="">-- เลือกสถานะ --</option>
-                        <option value="approved">อนุมัติ / ผ่านการตรวจ</option>
-                        <option value="revision">ส่งกลับไปปรับปรุงแก้ไข</option>
-                        <option value="rejected">ไม่อนุมัติ / ไม่ผ่าน</option>
+                        <option value="approved" <?php echo ($plan['status'] === 'approved') ? 'selected' : ''; ?>>อนุมัติ / ผ่านการตรวจ</option>
+                        <option value="revision" <?php echo ($plan['status'] === 'revision') ? 'selected' : ''; ?>>ส่งกลับไปปรับปรุงแก้ไข</option>
+                        <option value="rejected" <?php echo ($plan['status'] === 'rejected') ? 'selected' : ''; ?>>ไม่อนุมัติ / ไม่ผ่าน</option>
                     </select>
                 <?php endif; ?>
             </div>
 
             <div>
                 <label style="display: block; margin-bottom: 5px; font-weight: bold;">ข้อเสนอแนะภาพรวมแผนการสอน (ถ้ามี):</label>
-                <textarea name="overall_comment" class="form-control" rows="3" placeholder="ระบุข้อเสนอแนะต่างๆ..." <?php if ($is_already_evaluated && $plan['status'] !== 'draft') echo 'readonly'; ?>><?php echo htmlspecialchars($plan['review_comment'] ?? ''); ?></textarea>
+                <textarea name="overall_comment" class="form-control" rows="3" placeholder="ระบุข้อเสนอแนะต่างๆ..." <?php if ($is_readonly) echo 'readonly'; ?>><?php echo htmlspecialchars($plan['review_comment'] ?? ''); ?></textarea>
             </div>
         </div>
 
         <div style="margin-bottom: 30px; background-color: #f9f9f9; padding: 15px; border-radius: 8px; border: 1px solid #eee;">
             <h4 style="margin-top: 0; color: #333;"><i class="fas fa-signature"></i> ลายมือชื่อผู้ประเมิน</h4>
             
-            <?php if ($is_already_evaluated && $plan['status'] !== 'draft' && !empty($plan['signature_path'])): ?>
+            <?php if ($is_readonly && !empty($plan['signature_path'])): ?>
                 <div style="text-align: center; padding: 20px; border: 1px dashed #ccc; background: #fff; border-radius: 5px;">
                     <img src="<?php echo htmlspecialchars($plan['signature_path']); ?>" alt="ลายมือชื่อ" style="max-width: 100%; max-height: 150px;">
                 </div>
@@ -248,7 +286,7 @@ if ($is_already_evaluated) {
             <?php endif; ?>
         </div>
 
-        <?php if (!$is_already_evaluated || $plan['status'] === 'draft'): ?>
+        <?php if (!$is_readonly): ?>
             <div style="text-align: center; margin-top: 30px; border-top: 2px solid #eee; padding-top: 20px; display: flex; justify-content: center; gap: 15px;">
                 <button type="button" class="btn-gradient" style="padding: 12px 20px; font-size: 16px; background: linear-gradient(135deg, #dc3545, #bd2130);" onclick="clearForm()">
                     <i class="fas fa-undo"></i> ล้างข้อมูล (Clear)
@@ -265,34 +303,103 @@ if ($is_already_evaluated) {
 </div>
 
 <script>
+    const isReadonlyMode = <?php echo $is_readonly ? 'true' : 'false'; ?>;
+
     function toggleOptionalSection(headerId, isChecked) {
         const rows = document.querySelectorAll('.header-group-' + headerId);
         rows.forEach(row => {
             if (isChecked) {
                 row.style.opacity = '1';
+                row.dataset.skipped = '0';
                 row.querySelectorAll('.score-input').forEach(input => {
-                    input.disabled = false;
+                    if (!isReadonlyMode) input.disabled = false;
                     input.required = true;
                 });
             } else {
-                row.style.opacity = '0.5';
+                row.style.opacity = '0.45';
+                row.dataset.skipped = '1';
                 row.querySelectorAll('.score-input').forEach(input => {
                     input.disabled = true;
-                    input.checked = false; // clear selection if any
-                    input.required = false; // remove HTML5 required validation
+                    input.checked = false;
+                    input.required = false;
                 });
             }
         });
+        recalcLiveSummary();
+    }
+
+    function handleOptionalToggle(headerId, isChecked, exclGroup) {
+        toggleOptionalSection(headerId, isChecked);
+        // If this belongs to an exclusive pair (e.g. แบบที่ 1 vs แบบที่ 2), auto-toggle sibling
+        if (exclGroup && isChecked) {
+            document.querySelectorAll('.header-row[data-exclusive-group="' + exclGroup + '"]').forEach(hRow => {
+                const otherId = parseInt(hRow.dataset.headerId, 10);
+                if (otherId !== headerId) {
+                    const noRadio = document.querySelector('input[name="optional_header[' + otherId + ']"][value="0"]');
+                    if (noRadio) {
+                        noRadio.checked = true;
+                        toggleOptionalSection(otherId, false);
+                    }
+                }
+            });
+        }
+    }
+
+    function recalcLiveSummary() {
+        let grandGot = 0;
+        let grandMax = 0;
+
+        document.querySelectorAll('.cat-block').forEach(block => {
+            let catGot = 0;
+            let catMax = 0;
+            block.querySelectorAll('.item-row').forEach(row => {
+                if (row.dataset.skipped === '1') return;
+                const maxS = parseFloat(row.dataset.maxscore || '5');
+                catMax += maxS;
+                const checked = row.querySelector('.score-input:checked');
+                if (checked) {
+                    catGot += parseFloat(checked.value || '0');
+                }
+            });
+            const gotEl = block.querySelector('.cat-got');
+            const maxEl = block.querySelector('.cat-max');
+            if (gotEl) gotEl.innerText = catGot;
+            if (maxEl) maxEl.innerText = catMax;
+            grandGot += catGot;
+            grandMax += catMax;
+        });
+
+        const pct = grandMax > 0 ? (grandGot / grandMax) * 100 : 0;
+        const elGot = document.getElementById('liveTotalGot');
+        const elMax = document.getElementById('liveTotalMax');
+        const elPct = document.getElementById('livePercent');
+        const elBadge = document.getElementById('liveQualityBadge');
+
+        if (elGot) elGot.innerText = grandGot;
+        if (elMax) elMax.innerText = grandMax;
+        if (elPct) elPct.innerText = pct.toFixed(2) + '%';
+
+        if (elBadge) {
+            let txt = 'ควรปรับปรุง';
+            let bg = '#fee2e2';
+            let fg = '#b91c1c';
+            if (pct >= 80) { txt = 'ดีเยี่ยม'; bg = '#dcfce7'; fg = '#15803d'; }
+            else if (pct >= 70) { txt = 'ดีมาก'; bg = '#dbeafe'; fg = '#1d4ed8'; }
+            else if (pct >= 60) { txt = 'ดี'; bg = '#e0f2fe'; fg = '#0369a1'; }
+            else if (pct >= 50) { txt = 'พอใช้'; bg = '#fef3c7'; fg = '#b45309'; }
+            elBadge.innerText = txt;
+            elBadge.style.background = bg;
+            elBadge.style.color = fg;
+        }
     }
 
     // Initialize the sections on load
     document.addEventListener('DOMContentLoaded', () => {
         document.querySelectorAll('input[type="radio"][name^="optional_header"]:checked').forEach(radio => {
-            if (radio.value === '0') {
-                const headerId = radio.name.match(/\[(\d+)\]/)[1];
-                toggleOptionalSection(headerId, false);
-            }
+            const headerId = parseInt(radio.name.match(/\[(\d+)\]/)[1], 10);
+            toggleOptionalSection(headerId, radio.value === '1');
         });
+        recalcLiveSummary();
 
         // Setup Signature Pad
         const canvas = document.getElementById('signaturePad');
@@ -453,12 +560,9 @@ if ($is_already_evaluated) {
             // Validate that required inputs in non-skipped sections are filled
             let allFilled = true;
             document.querySelectorAll('.item-row').forEach(row => {
-                if (row.style.opacity !== '0.5') { // If the section is active
-                    const group = row.querySelector('.radio-group');
-                    if (group) {
-                        const isChecked = Array.from(group.querySelectorAll('.score-input')).some(radio => radio.checked);
-                        if (!isChecked) allFilled = false;
-                    }
+                if (row.dataset.skipped !== '1') {
+                    const isChecked = Array.from(row.querySelectorAll('.score-input')).some(radio => radio.checked);
+                    if (!isChecked) allFilled = false;
                 }
             });
 

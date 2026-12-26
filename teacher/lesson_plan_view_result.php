@@ -6,6 +6,8 @@ if ($_SESSION['role'] !== 'teacher' && $_SESSION['role'] !== 'supervisor') {
     exit;
 }
 require_once __DIR__ . '/../config/db.php';
+require_once __DIR__ . '/../includes/qa_report_helper.php';
+ensureQa221Tables($pdo);
 require_once __DIR__ . '/../includes/header.php';
 
 $teacher_id = $_SESSION['user_id'];
@@ -169,12 +171,12 @@ foreach ($res as $r) {
         </div>
         <?php
             $percentage = ($max_possible > 0) ? ($total_score / $max_possible) * 100 : 0;
-            $grade = 'ปรับปรุง';
+            $grade = getQualityLevel2567($percentage);
             $grade_color = '#dc3545';
-            if ($percentage >= 80) { $grade = 'ดีมาก'; $grade_color = '#28a745'; }
-            elseif ($percentage >= 70) { $grade = 'ดี'; $grade_color = '#17a2b8'; }
-            elseif ($percentage >= 60) { $grade = 'ปานกลาง'; $grade_color = '#ffc107'; }
-            elseif ($percentage >= 50) { $grade = 'พอใช้'; $grade_color = '#fd7e14'; }
+            if ($percentage >= 80) { $grade_color = '#15803d'; }
+            elseif ($percentage >= 70) { $grade_color = '#1d4ed8'; }
+            elseif ($percentage >= 60) { $grade_color = '#0369a1'; }
+            elseif ($percentage >= 50) { $grade_color = '#d97706'; }
         ?>
         <div style="margin-top: 10px; font-size: 16px;">
             คิดเป็น <strong style="color: #333;"><?php echo number_format($percentage, 2); ?>%</strong> 

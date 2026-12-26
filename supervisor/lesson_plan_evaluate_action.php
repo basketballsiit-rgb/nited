@@ -43,7 +43,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             exit;
         }
 
-        if ($plan['status'] !== 'pending' && $plan['status'] !== 'draft') {
+        $allow_reevaluate = !empty($_POST['allow_reevaluate']);
+        if ($plan['status'] !== 'pending' && $plan['status'] !== 'draft' && !$allow_reevaluate) {
             echo json_encode(['status' => 'error', 'message' => 'แผนการสอนนี้ไม่ได้อยู่ในสถานะที่สามารถแก้ไขได้']);
             exit;
         }
