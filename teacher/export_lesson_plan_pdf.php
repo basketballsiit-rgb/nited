@@ -6,6 +6,7 @@ if ($_SESSION['role'] !== 'teacher' && $_SESSION['role'] !== 'supervisor' && $_S
 }
 require_once __DIR__ . '/../config/db.php';
 require_once __DIR__ . '/../includes/executive_helper.php';
+require_once __DIR__ . '/../includes/signature_helper.php';
 require_once __DIR__ . '/../vendor/autoload.php';
 
 $teacher_id = $_SESSION['user_id'];
@@ -232,6 +233,7 @@ $html .= '<td style="width: 75%; height: 50px; text-align: center; vertical-alig
 
 $teacher_sig = $plan['teacher_signature_path'] ?? '';
 $t_sig_local = !empty($teacher_sig) ? __DIR__ . '/..' . str_replace('/nited', '', $teacher_sig) : '';
+$t_sig_local = !empty($t_sig_local) ? getCleanSignaturePath($t_sig_local) : '';
 
 if (!empty($t_sig_local) && file_exists($t_sig_local)) {
     $html .= '<img src="' . $t_sig_local . '" style="max-height: 45px; max-width: 150px;">';
@@ -261,6 +263,7 @@ $html .= '<tr>';
 $html .= '<td style="width: 25%; height: 50px; text-align: right; vertical-align: bottom; border: none; padding: 0 5px 4px 0; font-size: 11pt; font-weight: normal;">(ลงชื่อ)</td>';
 $html .= '<td style="width: 75%; height: 50px; text-align: center; vertical-align: bottom; border: none; padding: 0 0 4px 0; font-size: 11pt; font-weight: normal;">';
 if (!empty($sig_local) && file_exists($sig_local)) {
+    $sig_local = getCleanSignaturePath($sig_local);
     $html .= '<img src="' . $sig_local . '" style="max-height: 45px; max-width: 150px;">';
 } else {
     $html .= '...................................................';

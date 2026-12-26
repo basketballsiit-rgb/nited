@@ -6,6 +6,7 @@ if ($_SESSION['role'] !== 'supervisor' && $_SESSION['role'] !== 'executive') {
     exit;
 }
 require_once __DIR__ . '/../config/db.php';
+require_once __DIR__ . '/../includes/signature_helper.php';
 require_once __DIR__ . '/../includes/notification_helper.php';
 
 header('Content-Type: application/json');
@@ -83,16 +84,24 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 if (count($data) > 1) {
                     if (!is_dir($upload_dir)) mkdir($upload_dir, 0777, true);
                     $filename = 'sig_lp_' . $lesson_plan_id . '_' . $reviewer_id . '_' . time() . '.png';
-                    if (file_put_contents($upload_dir . $filename, base64_decode($data[1]))) {
+                    $dest = $upload_dir . $filename;
+                    if (file_put_contents($dest, base64_decode($data[1]))) {
+                        removeSignatureBackground($dest, $dest);
                         $signature_path = '/nited/uploads/signatures/' . $filename;
                     }
                 }
             } elseif (isset($_FILES['signature_file']) && $_FILES['signature_file']['error'] === UPLOAD_ERR_OK) {
                 if (!is_dir($upload_dir)) mkdir($upload_dir, 0777, true);
                 $ext = pathinfo($_FILES['signature_file']['name'], PATHINFO_EXTENSION);
-                $filename = 'sig_lp_' . $lesson_plan_id . '_' . $reviewer_id . '_' . time() . '.' . $ext;
-                if (move_uploaded_file($_FILES['signature_file']['tmp_name'], $upload_dir . $filename)) {
-                    $signature_path = '/nited/uploads/signatures/' . $filename;
+                $base_name = 'sig_lp_' . $lesson_plan_id . '_' . $reviewer_id . '_' . time();
+                $tmp_dest = $upload_dir . $base_name . '.' . $ext;
+                if (move_uploaded_file($_FILES['signature_file']['tmp_name'], $tmp_dest)) {
+                    $png_dest = $upload_dir . $base_name . '.png';
+                    $clean = removeSignatureBackground($tmp_dest, $png_dest);
+                    if ($clean === $png_dest && $tmp_dest !== $png_dest && file_exists($tmp_dest)) {
+                        @unlink($tmp_dest);
+                    }
+                    $signature_path = '/nited/uploads/signatures/' . basename($clean);
                 }
             }
 
