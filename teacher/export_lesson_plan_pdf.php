@@ -99,7 +99,7 @@ $html = '
     .paragraph-intro {
         text-align: center;
         font-size: 16pt;
-        font-weight: bold;
+        font-weight: normal;
         line-height: 1.6;
         margin-bottom: 12px;
     }
@@ -306,6 +306,7 @@ try {
             ]
         ],
         'default_font' => 'sarabun',
+        'default_font_size' => 16,
         'format' => 'A4',
         'margin_left' => 25,
         'margin_right' => 10,
