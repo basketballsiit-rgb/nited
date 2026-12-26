@@ -120,7 +120,6 @@ $html = '
         width: 100%;
         border-collapse: collapse;
         margin-bottom: 10px;
-        overflow: wrap;
     }
     th, td {
         border: none;
@@ -186,7 +185,7 @@ foreach ($grouped_results as $cat => $items) {
         $total_score += $score;
         
         $html .= '<tr>';
-        $html .= '<td style="padding-left: 12px;">- ' . $desc . '</td>';
+        $html .= '<td style="padding-left: 12px;">-&nbsp;' . $desc . '</td>';
         $html .= '<td class="text-center">' . $max . '</td>';
         $html .= '<td class="text-center">' . $score . '</td>';
         $html .= '</tr>';

@@ -107,7 +107,6 @@ $html = '
         width: 100%;
         border-collapse: collapse;
         margin-bottom: 8px;
-        overflow: wrap;
     }
     th, td {
         border: none;
@@ -188,7 +187,7 @@ foreach ($categories as $cat) {
             }
 
             $html .= '<tr>';
-            $html .= '<td style="padding-left: 12px;">- ' . $desc . '</td>';
+            $html .= '<td style="padding-left: 12px;">-&nbsp;' . $desc . '</td>';
             $html .= '<td class="text-center">' . $max_display . '</td>';
             $html .= '<td class="text-center">' . $score_display . '</td>';
             $html .= '<td>' . $item_comment . '</td>';
