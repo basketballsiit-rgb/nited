@@ -132,6 +132,7 @@ $html = '
     .signature-area {
         margin-top: 8px;
         width: 100%;
+        page-break-inside: avoid;
     }
     .sig-box {
         text-align: center;

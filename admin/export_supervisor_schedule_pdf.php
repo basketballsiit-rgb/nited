@@ -82,58 +82,62 @@ $role_title = ($supervisor['role'] == 'executive') ? 'ผู้บริหา�
 
 $html = '
 <style>
-    body {
+    body, div, span, p {
         font-family: "sarabun", sans-serif;
-        font-size: 13pt;
+        font-size: 11pt;
         color: #000;
-        line-height: 1.4;
+        line-height: 1.48;
     }
     .header {
         text-align: center;
-        font-size: 13pt;
+        font-size: 11pt;
         font-weight: bold;
-        margin-bottom: 10px;
+        line-height: 1.48;
+        margin-bottom: 6px;
     }
     .sub-header {
         text-align: center;
-        font-size: 13pt;
-        margin-bottom: 20px;
+        font-size: 11pt;
+        line-height: 1.48;
+        margin-bottom: 14px;
     }
     table {
         width: 100%;
         border-collapse: collapse;
-        margin-bottom: 20px;
+        margin-bottom: 14px;
         overflow: wrap;
     }
     th, td {
         border: 1px solid #000;
-        padding: 6px 5px;
+        padding: 4px 6px;
         vertical-align: middle;
-        font-size: 13pt;
+        font-size: 11pt;
+        line-height: 1.45;
     }
     th {
         font-weight: bold;
         text-align: center;
-        background-color: #f2f2f2;
+        background-color: #d9d9d9;
     }
     .text-center {
         text-align: center;
     }
     .signature-area {
-        margin-top: 50px;
+        margin-top: 28px;
         width: 100%;
+        page-break-inside: avoid;
     }
     .sig-box td {
         border: none;
-        padding: 5px;
+        padding: 3px;
         white-space: normal;
-        line-height: 1.5;
-        font-size: 13pt;
+        line-height: 1.48;
+        font-size: 11pt;
     }
     .sig-box {
         text-align: center;
-        font-size: 13pt;
-        line-height: 1.5;
+        font-size: 11pt;
+        line-height: 1.48;
     }
 </style>
 ';
@@ -154,7 +158,7 @@ function renderScheduleTable($title, $schedules) {
         5 => 'พ.ค.', 6 => 'มิ.ย.', 7 => 'ก.ค.', 8 => 'ส.ค.',
         9 => 'ก.ย.', 10 => 'ต.ค.', 11 => 'พ.ย.', 12 => 'ธ.ค.'
     ];
-    $html = '<div style="font-weight: bold; margin-bottom: 5px; font-size: 13pt;">' . $title . '</div>';
+    $html = '<div style="font-weight: bold; margin-bottom: 5px; font-size: 11pt;">' . $title . '</div>';
     $html .= '<table>';
     $html .= '<thead><tr>';
     $html .= '<th style="width: 10%;">ลำดับ</th>';
@@ -256,12 +260,12 @@ try {
             ]
         ],
         'default_font' => 'sarabun',
-        'default_font_size' => 13,
+        'default_font_size' => 11,
         'format' => 'A4',
-        'margin_left' => 15,
-        'margin_right' => 15,
-        'margin_top' => 20,
-        'margin_bottom' => 20,
+        'margin_left' => 25,
+        'margin_right' => 20,
+        'margin_top' => 15,
+        'margin_bottom' => 18,
         'tempDir' => __DIR__ . '/../uploads'
     ]);
     $mpdf->shrink_tables_to_fit = 1;

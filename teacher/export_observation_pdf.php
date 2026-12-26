@@ -145,6 +145,7 @@ $html = '
     .signature-area {
         margin-top: 15px;
         width: 100%;
+        page-break-inside: avoid;
     }
     .sig-box {
         text-align: center;
@@ -289,7 +290,7 @@ if (!empty($photo_path_1) || !empty($photo_path_2)) {
             $html .= '<img src="' . $p1_local . '" style="max-height: 380px; max-width: 600px; border: 1px solid #ccc; padding: 5px;">';
             $html .= '</div>';
         } else {
-            $html .= '<div style="color:red; font-size:12pt; border:1px dashed red; padding:5px; margin-bottom: 30px;">ไม่พบไฟล์รูปภาพที่ 1</div>';
+            $html .= '<div style="color:red; font-size:11pt; border:1px dashed red; padding:5px; margin-bottom: 30px;">ไม่พบไฟล์รูปภาพที่ 1</div>';
         }
     }
     
@@ -300,14 +301,14 @@ if (!empty($photo_path_1) || !empty($photo_path_2)) {
             $html .= '<img src="' . $p2_local . '" style="max-height: 380px; max-width: 600px; border: 1px solid #ccc; padding: 5px;">';
             $html .= '</div>';
         } else {
-            $html .= '<div style="color:red; font-size:12pt; border:1px dashed red; padding:5px; margin-bottom: 30px;">ไม่พบไฟล์รูปภาพที่ 2</div>';
+            $html .= '<div style="color:red; font-size:11pt; border:1px dashed red; padding:5px; margin-bottom: 30px;">ไม่พบไฟล์รูปภาพที่ 2</div>';
         }
     }
     
     $html .= '</div>';
 } else {
     // If DB is empty, tell the user explicitly
-    $html .= '<div style="margin-top: 15px; text-align: center; color: red; font-size: 12pt; border: 1px dashed red; padding: 5px; page-break-inside: avoid;">';
+    $html .= '<div style="margin-top: 15px; text-align: center; color: red; font-size: 11pt; border: 1px dashed red; padding: 5px; page-break-inside: avoid;">';
     $html .= '<strong>ไม่พบภาพถ่ายในฐานข้อมูล</strong><br>สาเหตุอาจเกิดจากตอนที่กรรมการกด "บันทึกผลการประเมิน" ระบบเซิร์ฟเวอร์ปฏิเสธการอัปโหลดไฟล์รูปภาพ (Permission Denied)';
     $html .= '</div>';
 }
@@ -335,7 +336,7 @@ try {
         'default_font_size' => 11,
         'format' => 'A4',
         'margin_left' => 25,
-        'margin_right' => 10,
+        'margin_right' => 18,
         'margin_top' => 15,
         'margin_bottom' => 15,
         // Set tempDir to our uploads folder which is guaranteed to be 777 writable

@@ -131,28 +131,81 @@ if ($selected_year_id > 0) {
 </div>
 
 <style>
+    @font-face {
+        font-family: 'THSarabunNewPrint';
+        src: url('/nited/fonts/THSarabunNew.ttf') format('truetype');
+        font-weight: normal;
+        font-style: normal;
+    }
+    @font-face {
+        font-family: 'THSarabunNewPrint';
+        src: url('/nited/fonts/THSarabunNew-Bold.ttf') format('truetype');
+        font-weight: bold;
+        font-style: normal;
+    }
     @media print {
+        @page {
+            size: A4 portrait;
+            margin: 15mm 20mm 18mm 25mm;
+        }
+
         body {
-            background: white;
-            color: black;
+            background: white !important;
+            color: black !important;
+            font-family: 'THSarabunNewPrint', 'TH Sarabun New', sans-serif !important;
+            font-size: 16pt !important;
+            line-height: 1.48 !important;
         }
 
         .sidebar,
         .app-header,
         .btn-gradient,
+        button,
         form {
             display: none !important;
         }
 
         .main-panel {
-            margin: 0;
-            padding: 0;
-            width: 100%;
+            margin: 0 !important;
+            padding: 0 !important;
+            width: 100% !important;
         }
 
         .content-card {
-            box-shadow: none;
-            border: 1px solid #ddd;
+            box-shadow: none !important;
+            border: none !important;
+            padding: 0 !important;
+        }
+
+        h2, h3, h4 {
+            font-family: 'THSarabunNewPrint', 'TH Sarabun New', sans-serif !important;
+            font-size: 16pt !important;
+            font-weight: bold !important;
+            color: #000 !important;
+        }
+
+        table {
+            width: 100% !important;
+            border-collapse: collapse !important;
+            font-size: 16pt !important;
+        }
+
+        thead {
+            display: table-header-group;
+        }
+
+        th, td {
+            border: 1px solid #000 !important;
+            padding: 5px 6px !important;
+            font-size: 16pt !important;
+            line-height: 1.42 !important;
+            color: #000 !important;
+        }
+
+        th {
+            background-color: #d9d9d9 !important;
+            -webkit-print-color-adjust: exact;
+            print-color-adjust: exact;
         }
     }
 </style>

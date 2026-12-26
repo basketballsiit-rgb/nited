@@ -129,6 +129,7 @@ $css = '
     .sig-table {
         width: 100%;
         border-collapse: collapse;
+        page-break-inside: avoid;
     }
     .sig-table td {
         border: none;
