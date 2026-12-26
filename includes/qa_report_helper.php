@@ -108,6 +108,163 @@ function ensureQa221Tables($pdo) {
     if ($mapped_any === 0) {
         autoMapQa221Criteria($pdo, true);
     }
+
+    // 6. Auto-seed recommended criteria items for any unmapped process (runs once on upgrade)
+    $seeded_flag = $pdo->query("SELECT setting_value FROM qa_report_settings WHERE setting_key = 'qa_221_missing_seeded'")->fetchColumn();
+    if ($seeded_flag !== '1') {
+        seedMissingQa221Criteria($pdo);
+        $pdo->prepare("INSERT INTO qa_report_settings (setting_key, setting_value) VALUES ('qa_221_missing_seeded', '1') ON DUPLICATE KEY UPDATE setting_value = '1'")->execute();
+    }
+}
+
+/**
+ * Recommended standard criteria items for each of the 5 processes (QA 2.2.1).
+ */
+function getRecommendedQa221CriteriaTemplates() {
+    return [
+        1 => [
+            'header' => 'กระบวนการที่ 1: การวิเคราะห์หลักสูตรรายวิชาเพื่อกำหนดหน่วยการเรียนรู้',
+            'items' => [
+                [
+                    'description' => 'ตารางวิเคราะห์หลักสูตรและกำหนดหน่วยการเรียนรู้',
+                    'indicator' => 'มีการวิเคราะห์คำอธิบายรายวิชา จุดประสงค์รายวิชา และสมรรถนะรายวิชา เพื่อกำหนดหน่วยการเรียนรู้และเวลาเรียนสอดคล้องกับหลักสูตร',
+                    'max_score' => 1,
+                ],
+                [
+                    'description' => 'โครงการสอน / กำหนดการสอนรายภาคเรียน',
+                    'indicator' => 'ระบุสัปดาห์ที่ ชื่อหน่วยการเรียนรู้ หัวข้อเรื่อง และจำนวนชั่วโมงสอนครบตลอดภาคเรียน',
+                    'max_score' => 1,
+                ],
+            ],
+        ],
+        2 => [
+            'header' => 'กระบวนการที่ 2: การบูรณาการคุณธรรม จริยธรรม ค่านิยม คุณลักษณะที่พึงประสงค์',
+            'items' => [
+                [
+                    'description' => 'การบูรณาการคุณธรรม จริยธรรม และค่านิยมที่พึงประสงค์',
+                    'indicator' => 'มีการสอดแทรกคุณธรรม จริยธรรม ค่านิยม หรือคุณลักษณะอันพึงประสงค์ (เช่น ความมีวินัย ความรับผิดชอบ ความปลอดภัยในการทำงาน จิตอาสา) ในแผนการจัดการเรียนรู้',
+                    'max_score' => 1,
+                ],
+                [
+                    'description' => 'การบูรณาการหลักปรัชญาของเศรษฐกิจพอเพียง / จรรยาบรรณวิชาชีพ',
+                    'indicator' => 'ระบุแนวทางการปลูกฝังหลักปรัชญาของเศรษฐกิจพอเพียงหรือจรรยาบรรณในวิชาชีพสอดคล้องกับเนื้อหารายวิชา',
+                    'max_score' => 1,
+                ],
+            ],
+        ],
+        3 => [
+            'header' => 'กระบวนการที่ 3: การกำหนดรูปแบบการเรียนรู้และกิจกรรมการจัดการเรียนรู้ที่หลากหลาย',
+            'items' => [
+                [
+                    'description' => 'รูปแบบการจัดการเรียนรู้ที่เน้นผู้เรียนเป็นสำคัญ',
+                    'indicator' => 'กำหนดรูปแบบการเรียนรู้ที่หลากหลายเหมาะสมกับรายวิชา เช่น Active Learning, PjBL, STEM Education, Work Based Learning, Block Course หรือ MIAP',
+                    'max_score' => 1,
+                ],
+                [
+                    'description' => 'ลำดับขั้นตอนการจัดกิจกรรมการเรียนรู้',
+                    'indicator' => 'ออกแบบกิจกรรมการเรียนรู้ครบทุกขั้นตอน (ขั้นนำเข้าสู่บทเรียน ขั้นสอน/ฝึกปฏิบัติ ขั้นสรุป) เปิดโอกาสให้ผู้เรียนได้ลงมือปฏิบัติจริง',
+                    'max_score' => 1,
+                ],
+            ],
+        ],
+        4 => [
+            'header' => 'กระบวนการที่ 4: การกำหนดการใช้สื่อ เครื่องมือ อุปกรณ์ และเทคโนโลยีการจัดการเรียนรู้',
+            'items' => [
+                [
+                    'description' => 'สื่อการเรียนรู้และเอกสารประกอบการสอน',
+                    'indicator' => 'กำหนดสื่อการสอน ใบความรู้ ใบงาน ใบมอบหมายงาน หรือแหล่งเรียนรู้ที่เหมาะสมและสอดคล้องกับเนื้อหา',
+                    'max_score' => 1,
+                ],
+                [
+                    'description' => 'เครื่องมือ อุปกรณ์ และเทคโนโลยีการจัดการเรียนรู้',
+                    'indicator' => 'ระบุเครื่องมือ อุปกรณ์ วัสดุฝึก หรือเทคโนโลยีดิจิทัล/ออนไลน์ที่เหมาะสม และนำมาใช้ในการจัดการเรียนการสอนจริง',
+                    'max_score' => 1,
+                ],
+            ],
+        ],
+        5 => [
+            'header' => 'กระบวนการที่ 5: การกำหนดแนวทางการวัดและประเมินผลตามสภาพจริงด้วยวิธีการที่หลากหลาย',
+            'items' => [
+                [
+                    'description' => 'วิธีการวัดและประเมินผลตามสภาพจริงที่หลากหลาย',
+                    'indicator' => 'กำหนดวิธีการวัดผลที่หลากหลายครอบคลุมด้านความรู้ (K) ทักษะปฏิบัติ (P) และคุณลักษณะอันพึงประสงค์ (A) เช่น การทดสอบ การสังเกต การตรวจชิ้นงาน/ปฏิบัติงาน',
+                    'max_score' => 1,
+                ],
+                [
+                    'description' => 'เครื่องมือวัดผลและเกณฑ์การประเมินผล',
+                    'indicator' => 'มีแบบทดสอบ แบบประเมินผลการปฏิบัติงาน หรือเกณฑ์การให้คะแนน (Rubric/เกณฑ์ผ่าน) ที่ชัดเจนและสอดคล้องกับจุดประสงค์/สมรรถนะประจำหน่วย',
+                    'max_score' => 1,
+                ],
+            ],
+        ],
+    ];
+}
+
+/**
+ * Seed recommended standard criteria items for any of the 5 QA 2.2.1 processes
+ * that currently have 0 mapped items.
+ */
+function seedMissingQa221Criteria($pdo) {
+    // First try auto-mapping any unmapped existing items
+    autoMapQa221Criteria($pdo, true);
+
+    $counts = [1 => 0, 2 => 0, 3 => 0, 4 => 0, 5 => 0];
+    $stmt = $pdo->query("SELECT qa_process_no, COUNT(*) AS cnt FROM lp_criteria_items WHERE is_header = 0 AND qa_process_no BETWEEN 1 AND 5 GROUP BY qa_process_no");
+    while ($r = $stmt->fetch()) {
+        $counts[(int)$r['qa_process_no']] = (int)$r['cnt'];
+    }
+
+    $missing = [];
+    for ($p = 1; $p <= 5; $p++) {
+        if ($counts[$p] === 0) {
+            $missing[] = $p;
+        }
+    }
+    if (empty($missing)) {
+        return ['added_processes' => [], 'added_items' => 0];
+    }
+
+    // Find or create the dedicated QA 2.2.1 category
+    $cat_title = 'ส่วนเพิ่มเติม: องค์ประกอบคุณภาพแผนการจัดการเรียนรู้ (5 กระบวนการ ตามตัวชี้วัด 2.2.1)';
+    $stmt_cat = $pdo->prepare("SELECT id FROM lp_criteria_categories WHERE title = ? LIMIT 1");
+    $stmt_cat->execute([$cat_title]);
+    $cat_id = (int)$stmt_cat->fetchColumn();
+
+    if ($cat_id === 0) {
+        $max_cat_order = (int)$pdo->query("SELECT COALESCE(MAX(order_idx), 0) FROM lp_criteria_categories")->fetchColumn();
+        $ins_cat = $pdo->prepare("INSERT INTO lp_criteria_categories (title, order_idx) VALUES (?, ?)");
+        $ins_cat->execute([$cat_title, $max_cat_order + 1]);
+        $cat_id = (int)$pdo->lastInsertId();
+    }
+
+    $stmt_max = $pdo->prepare("SELECT COALESCE(MAX(order_idx), 0) FROM lp_criteria_items WHERE category_id = ?");
+    $stmt_max->execute([$cat_id]);
+    $order_idx = (int)$stmt_max->fetchColumn();
+
+    $templates = getRecommendedQa221CriteriaTemplates();
+    $ins_item = $pdo->prepare("
+        INSERT INTO lp_criteria_items (category_id, is_header, is_optional, qa_process_no, description, indicator, max_score, order_idx)
+        VALUES (?, ?, 0, ?, ?, ?, ?, ?)
+    ");
+
+    $added_items = 0;
+    foreach ($missing as $pno) {
+        if (!isset($templates[$pno])) continue;
+        $tpl = $templates[$pno];
+
+        // Insert sub-header
+        $order_idx++;
+        $ins_item->execute([$cat_id, 1, null, $tpl['header'], '', 0, $order_idx]);
+
+        // Insert recommended scored items
+        foreach ($tpl['items'] as $it) {
+            $order_idx++;
+            $ins_item->execute([$cat_id, 0, $pno, $it['description'], $it['indicator'], $it['max_score'], $order_idx]);
+            $added_items++;
+        }
+    }
+
+    return ['added_processes' => $missing, 'added_items' => $added_items];
 }
 
 /**

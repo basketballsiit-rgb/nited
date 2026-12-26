@@ -59,9 +59,14 @@ while ($row = $stmt->fetch()) {
             <h4 style="margin: 0; color: #1e293b;"><i class="fas fa-project-diagram" style="color: #4f46e5;"></i> การเชื่อมโยงเกณฑ์ตรวจแผนเข้ากับ 5 กระบวนการ (ตัวชี้วัด 2.2.1 คู่มือฯ พ.ศ. 2569 หน้า 181)</h4>
             <span style="font-size: 12px; color: #64748b;">ระบบผูกเกณฑ์เดิมให้อัตโนมัติตามคำสำคัญ และท่านสามารถแก้ไขหรือเพิ่มข้อใหม่ในแต่ละกระบวนการได้อิสระ</span>
         </div>
-        <button type="button" onclick="autoMapQaProcesses()" style="padding: 6px 12px; border: 1px solid #4f46e5; background: #fff; color: #4f46e5; border-radius: 6px; cursor: pointer; font-size: 12px; font-weight: bold;">
-            <i class="fas fa-magic"></i> ผูกเกณฑ์อัตโนมัติ (เฉพาะข้อที่ยังไม่ผูก)
-        </button>
+        <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+            <button type="button" onclick="autoMapQaProcesses()" style="padding: 6px 12px; border: 1px solid #4f46e5; background: #fff; color: #4f46e5; border-radius: 6px; cursor: pointer; font-size: 12px; font-weight: bold;">
+                <i class="fas fa-magic"></i> ผูกเกณฑ์อัตโนมัติ (เฉพาะข้อที่ยังไม่ผูก)
+            </button>
+            <button type="button" onclick="seedMissingQaProcesses()" style="padding: 6px 12px; border: 1px solid #16a34a; background: #dcfce7; color: #15803d; border-radius: 6px; cursor: pointer; font-size: 12px; font-weight: bold;">
+                <i class="fas fa-plus-circle"></i> เพิ่มหัวข้อมาตรฐานสำหรับกระบวนการที่ยังไม่ผูก
+            </button>
+        </div>
     </div>
     <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 10px;">
         <?php foreach ($qa_processes as $pno => $pinfo): ?>
@@ -361,6 +366,21 @@ function autoMapQaProcesses() {
     }).then((result) => {
         if (result.isConfirmed) {
             submitAction({action: 'auto_map_qa'});
+        }
+    });
+}
+function seedMissingQaProcesses() {
+    Swal.fire({
+        title: 'เพิ่มหัวข้อมาตรฐานสำหรับกระบวนการที่ยังไม่ผูก?',
+        text: 'ระบบจะสร้างหัวข้อประเมินมาตรฐาน (1 คะแนน/ข้อ) เพิ่มเติมเฉพาะกระบวนการที่ยังไม่มีเกณฑ์ผูกอยู่ เพื่อให้ครบทั้ง 5 กระบวนการตามงานประกันคุณภาพ',
+        icon: 'question',
+        showCancelButton: true,
+        confirmButtonColor: '#16a34a',
+        confirmButtonText: 'เพิ่มหัวข้อเลย',
+        cancelButtonText: 'ยกเลิก'
+    }).then((result) => {
+        if (result.isConfirmed) {
+            submitAction({action: 'seed_missing_qa'});
         }
     });
 }

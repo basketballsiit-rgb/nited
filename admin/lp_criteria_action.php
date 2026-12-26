@@ -73,6 +73,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $count = autoMapQa221Criteria($pdo, true);
             echo json_encode(['status' => 'success', 'updated' => $count]);
         }
+        elseif ($action === 'seed_missing_qa') {
+            $res = seedMissingQa221Criteria($pdo);
+            echo json_encode(['status' => 'success', 'added_processes' => $res['added_processes'], 'added_items' => $res['added_items']]);
+        }
         else {
             echo json_encode(['status' => 'error', 'message' => 'Invalid action']);
         }
