@@ -103,14 +103,14 @@ $html = '
         margin-bottom: 8px;
     }
     .doc-title-main {
-        font-size: 14pt;
+        font-size: 11pt;
         font-weight: bold;
-        line-height: 1.35;
+        line-height: 1.45;
     }
     .doc-title-sub {
         font-size: 11pt;
         font-weight: bold;
-        line-height: 1.4;
+        line-height: 1.45;
     }
     table.info-table {
         width: 100%;
@@ -143,7 +143,7 @@ $html = '
     }
     table.rubric-table th, table.rubric-table td {
         border: 1px solid #000000;
-        padding: 3px 5px;
+        padding: 3px 4px;
         font-size: 11pt;
         line-height: 1.42;
         vertical-align: top;
@@ -224,23 +224,28 @@ foreach ($categories as $cat_idx => $cat) {
     $cid = $cat['id'];
     if (empty($items_by_cat[$cid])) continue;
 
+    // Start Part 2 on a new page as requested
+    if ($cat_idx === 1) {
+        $html .= '<pagebreak />';
+    }
+
     $cat_got = 0;
     $cat_max = 0;
 
     $html .= '<div class="section-heading">' . htmlspecialchars($cat['title']) . '</div>';
-    $html .= '<table class="rubric-table">
+    $html .= '<table class="rubric-table" autosize="0">
         <thead>
             <tr>
-                <th rowspan="2" style="width: 34%;">หัวข้อ</th>
-                <th rowspan="2" style="width: 46%;">ตัวชี้วัด</th>
-                <th colspan="5" style="width: 20%;">ระดับคุณภาพ</th>
+                <th rowspan="2" style="width: 32.5%;">หัวข้อ</th>
+                <th rowspan="2" style="width: 45%;">ตัวชี้วัด</th>
+                <th colspan="5" style="width: 22.5%;">ระดับคุณภาพ</th>
             </tr>
             <tr>
-                <th style="width: 4%;">5</th>
-                <th style="width: 4%;">4</th>
-                <th style="width: 4%;">3</th>
-                <th style="width: 4%;">2</th>
-                <th style="width: 4%;">1</th>
+                <th style="width: 4.5%;">5</th>
+                <th style="width: 4.5%;">4</th>
+                <th style="width: 4.5%;">3</th>
+                <th style="width: 4.5%;">2</th>
+                <th style="width: 4.5%;">1</th>
             </tr>
         </thead>
         <tbody>';
@@ -308,8 +313,8 @@ $quality_level = getQualityLevel2567($percentage);
 
 // Summary Table (ตามหน้า 9 ของเอกสารแนบ)
 $html .= '<div style="page-break-inside: avoid; margin-top: 8px;">';
-$html .= '<div style="font-weight: bold; text-align: center; font-size: 12pt; margin-bottom: 4px;">สรุปคะแนนการประเมินคุณภาพแผนการจัดการเรียนรู้</div>';
-$html .= '<table class="summary-table">
+$html .= '<div style="font-weight: bold; text-align: center; font-size: 11pt; margin-bottom: 4px;">สรุปคะแนนการประเมินคุณภาพแผนการจัดการเรียนรู้</div>';
+$html .= '<table class="summary-table" autosize="0">
     <thead>
         <tr>
             <th style="width: 56%;">ส่วนที่</th>
@@ -440,7 +445,7 @@ try {
         'margin_bottom' => 15,
         'tempDir' => __DIR__ . '/../uploads'
     ]);
-    $mpdf->shrink_tables_to_fit = 1;
+    $mpdf->shrink_tables_to_fit = 0;
     $mpdf->SetTitle('แบบประเมินคุณภาพแผนการจัดการเรียนรู้ 2567 - ' . $subject_name);
     $mpdf->WriteHTML($html);
     $mpdf->Output('Lesson_Plan_2567_' . date('Ymd_His') . '.pdf', 'I');
