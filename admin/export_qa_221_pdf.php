@@ -324,8 +324,8 @@ if ($type === 'department') {
     $html .= '<table class="qa-table" autosize="1">
         <thead>
             <tr>
-                <th rowspan="2" style="width: 6%;">ลำดับ</th>
-                <th rowspan="2" style="width: 34%;">ชื่อ – สกุล/รายวิชาที่ทำการสอน</th>
+                <th rowspan="2" style="width: 8%; padding: 4px 2px; white-space: nowrap;">ลำดับ</th>
+                <th rowspan="2" style="width: 32%;">ชื่อ – สกุล/รายวิชาที่ทำการสอน</th>
                 <th colspan="5" style="width: 60%;">แผนการจัดการเรียนรู้ที่เน้นผู้เรียนเป็นสำคัญที่มีคุณภาพ<br>ตามกระบวนการจัดทำแผนการเรียนรู้</th>
             </tr>
             <tr>
