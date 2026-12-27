@@ -67,6 +67,8 @@ $dotted_sep = '.................................................................
 $cfg = [
     '222' => [
         'title_short' => 'รายงานผลการนำแผนการจัดการเรียนรู้ที่เน้นผู้เรียนเป็นสำคัญไปใช้ในการจัดการเรียนการสอนของครูผู้สอน',
+        'title_line1' => 'รายงานผลการนำแผนการจัดการเรียนรู้ที่เน้นผู้เรียนเป็นสำคัญไปใช้ในการจัดการเรียนการสอน',
+        'title_line2_prefix' => 'ของครูผู้สอน ',
         'qualified_phrase' => 'ที่ได้นำแผนการจัดการเรียนรู้ที่เน้นผู้เรียนเป็นสำคัญไปใช้ในการจัดการเรียนการสอนทุกรายวิชาที่ทำการสอน',
         'col_college_qualified' => 'จำนวนครูผู้สอนที่ได้นำแผนการจัดการเรียนรู้ที่เน้นผู้เรียนเป็นสำคัญไปใช้ในการจัดการเรียนการสอนทุกรายวิชาที่ทำการสอน',
         'formula_label' => 'ร้อยละของครูผู้สอนที่นำแผนการจัดการเรียนรู้<br>ที่เน้นผู้เรียนเป็นสำคัญไปใช้ในการจัดการเรียนการสอน',
@@ -75,6 +77,8 @@ $cfg = [
     ],
     '224' => [
         'title_short' => 'รายงานผลการจัดการเรียนการสอนด้วยเทคนิควิธีการสอนที่หลากหลาย',
+        'title_line1' => 'รายงานผลการจัดการเรียนการสอนด้วยเทคนิควิธีการสอนที่หลากหลาย',
+        'title_line2_prefix' => '',
         'qualified_phrase' => 'ที่จัดการเรียนการสอนด้วยเทคนิควิธีการสอนที่หลากหลายทุกรายวิชาที่ทำการสอน',
         'col_college_qualified' => 'จำนวนครูผู้สอนที่จัดการเรียนการสอนด้วยเทคนิควิธีการสอนที่หลากหลายทุกรายวิชาที่จัดการเรียนการสอน',
         'formula_label' => 'ร้อยละของครูผู้สอนที่จัดการเรียนการสอน<br>ด้วยเทคนิควิธีการสอนที่หลากหลาย',
@@ -83,6 +87,8 @@ $cfg = [
     ],
     '225' => [
         'title_short' => 'รายงานผลการบริหารจัดการชั้นเรียนที่เหมาะสมของครูผู้สอน',
+        'title_line1' => 'รายงานผลการบริหารจัดการชั้นเรียนที่เหมาะสมของครูผู้สอน',
+        'title_line2_prefix' => '',
         'qualified_phrase' => 'ที่มีการบริหารจัดการชั้นเรียนที่เหมาะสมครบทั้ง 5 ด้าน ในทุกรายวิชาที่ทำการสอน',
         'col_college_qualified' => 'จำนวนครูผู้สอนที่บริหารจัดการชั้นเรียนครบทั้ง 5 ด้าน ในทุกรายวิชาที่ทำการสอน',
         'formula_label' => 'ร้อยละของครูผู้สอนที่บริหารจัดการ<br>ชั้นเรียนที่เหมาะสม',
@@ -236,7 +242,7 @@ if ($type === 'department') {
     // ==================== PAGE 2: ตารางระดับสาขาวิชา (หน้า 192 / 212 / 222) ====================
     $html .= '<pagebreak />';
     $html .= '<div class="report-header">' . $logo_img . '</div>';
-    $html .= '<div class="report-title">' . $cfg['title_short'] . '<br>สาขาวิชา' . $dept_esc . ' ภาคเรียนที่ ' . $term . ' ปีการศึกษา ' . $year . '</div>';
+    $html .= '<div class="report-title">' . $cfg['title_line1'] . '<br>' . $cfg['title_line2_prefix'] . 'สาขาวิชา' . $dept_esc . ' ภาคเรียนที่ ' . $term . ' ปีการศึกษา ' . $year . '</div>';
     $html .= '<div class="report-dots">' . $dotted_sep . '</div>';
 
     if ($ind === '222') {
@@ -466,7 +472,7 @@ if ($type === 'department') {
     // PAGE 2: ตารางสรุปรายสาขาวิชา
     $html .= '<pagebreak />';
     $html .= '<div class="report-header">' . $logo_img . '</div>';
-    $html .= '<div class="report-title">' . $cfg['title_short'] . '<br>ในภาพรวมของสถานศึกษา ภาคเรียนที่ ' . $term . ' ปีการศึกษา ' . $year . '</div>';
+    $html .= '<div class="report-title">' . $cfg['title_line1'] . '<br>' . $cfg['title_line2_prefix'] . 'ในภาพรวมของสถานศึกษา ภาคเรียนที่ ' . $term . ' ปีการศึกษา ' . $year . '</div>';
     $html .= '<div class="report-dots">' . $dotted_sep . '</div>';
 
     $html .= '<table class="qa-table" autosize="1">
@@ -508,7 +514,7 @@ if ($type === 'department') {
     // PAGE 3: ตารางเทียบค่าเป้าหมายกลาง 80% + สูตรคำนวณ
     $html .= '<pagebreak />';
     $html .= '<div class="report-header">' . $logo_img . '</div>';
-    $html .= '<div class="report-title">' . $cfg['title_short'] . '<br>ในภาพรวมของสถานศึกษา ภาคเรียนที่ ' . $term . ' ปีการศึกษา ' . $year . '</div>';
+    $html .= '<div class="report-title">' . $cfg['title_line1'] . '<br>' . $cfg['title_line2_prefix'] . 'ในภาพรวมของสถานศึกษา ภาคเรียนที่ ' . $term . ' ปีการศึกษา ' . $year . '</div>';
     $html .= '<div class="report-dots">' . $dotted_sep . '</div>';
 
     $th_num = implode('<br>', array_map('thaiWrapForMpdf', explode('<br>', $cfg['formula_num'])));
@@ -552,7 +558,7 @@ if ($type === 'department') {
     // PAGE 4: หน้าสรุปภาพรวมสถานศึกษา
     $html .= '<pagebreak />';
     $html .= '<div style="margin-top: 10mm;">';
-    $html .= '<div class="report-title" style="margin-bottom: 12px;">สรุป' . $cfg['title_short'] . '<br>ในภาพรวมของสถานศึกษา ภาคเรียนที่ ' . $term . ' ปีการศึกษา ' . $year . '</div>';
+    $html .= '<div class="report-title" style="margin-bottom: 12px;">สรุป' . $cfg['title_line1'] . '<br>' . $cfg['title_line2_prefix'] . 'ในภาพรวมของสถานศึกษา ภาคเรียนที่ ' . $term . ' ปีการศึกษา ' . $year . '</div>';
     $html .= '<div class="summary-line">' . thaiWrapForMpdf('1. ในภาคเรียนที่ ' . $term . ' ปีการศึกษา ' . $year . ' ' . $college_name . ' มีครูผู้สอน ทั้งหมด จำนวน ' . $college['total_teachers'] . ' คน') . '</div>';
     $html .= '<div class="summary-line">' . thaiWrapForMpdf('2. มีครูผู้สอน' . $cfg['qualified_phrase'] . ' จำนวน ' . $college['qualified_teachers'] . ' คน คิดเป็นร้อยละ ' . number_format($college['percent'], 2) . ' ของครูผู้สอนทั้งหมด') . '</div>';
     $html .= '<div class="summary-line">3. ค่าเป้าหมายของสถานศึกษา ร้อยละ ' . $school_target . '</div>';
