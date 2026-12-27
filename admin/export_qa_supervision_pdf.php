@@ -354,8 +354,8 @@ if ($type === 'department') {
     $html .= '<pagebreak />';
     $html .= '<div style="margin-top: 10mm;">';
     $html .= '<div class="summary-heading">สรุป</div>';
-    $html .= '<div class="summary-line">1. ในภาคเรียนที่ ' . $term . ' ปีการศึกษา ' . $year . ' สาขาวิชา' . $dept_esc . ' มีครูผู้สอน ทั้งหมด จำนวน ' . $dinfo['total_teachers'] . ' คน</div>';
-    $html .= '<div class="summary-line">2. มีครูผู้สอน' . $cfg['qualified_phrase'] . ' จำนวน ' . $dinfo['qualified_teachers'] . ' คน คิดเป็นร้อยละ ' . number_format($dinfo['percent_teachers'], 2) . ' ของครูผู้สอนสาขาวิชา' . $dept_esc . 'ทั้งหมด</div>';
+    $html .= '<div class="summary-line">' . thaiWrapForMpdf('1. ในภาคเรียนที่ ' . $term . ' ปีการศึกษา ' . $year . ' สาขาวิชา' . $dept_esc . ' มีครูผู้สอน ทั้งหมด จำนวน ' . $dinfo['total_teachers'] . ' คน') . '</div>';
+    $html .= '<div class="summary-line">' . thaiWrapForMpdf('2. มีครูผู้สอน' . $cfg['qualified_phrase'] . ' จำนวน ' . $dinfo['qualified_teachers'] . ' คน คิดเป็นร้อยละ ' . number_format($dinfo['percent_teachers'], 2) . ' ของครูผู้สอนสาขาวิชา' . $dept_esc . 'ทั้งหมด') . '</div>';
 
     $html .= '<table class="sig-table" style="margin-top: 32px;">
         <tr>
@@ -538,8 +538,8 @@ if ($type === 'department') {
     $html .= '<pagebreak />';
     $html .= '<div style="margin-top: 10mm;">';
     $html .= '<div class="report-title" style="margin-bottom: 12px;">สรุป' . $cfg['title_short'] . '<br>ในภาพรวมของสถานศึกษา ภาคเรียนที่ ' . $term . ' ปีการศึกษา ' . $year . '</div>';
-    $html .= '<div class="summary-line">1. ในภาคเรียนที่ ' . $term . ' ปีการศึกษา ' . $year . ' ' . $college_name . ' มีครูผู้สอน ทั้งหมด จำนวน ' . $college['total_teachers'] . ' คน</div>';
-    $html .= '<div class="summary-line">2. มีครูผู้สอน' . $cfg['qualified_phrase'] . ' จำนวน ' . $college['qualified_teachers'] . ' คน คิดเป็นร้อยละ ' . number_format($college['percent'], 2) . ' ของครูผู้สอนทั้งหมด</div>';
+    $html .= '<div class="summary-line">' . thaiWrapForMpdf('1. ในภาคเรียนที่ ' . $term . ' ปีการศึกษา ' . $year . ' ' . $college_name . ' มีครูผู้สอน ทั้งหมด จำนวน ' . $college['total_teachers'] . ' คน') . '</div>';
+    $html .= '<div class="summary-line">' . thaiWrapForMpdf('2. มีครูผู้สอน' . $cfg['qualified_phrase'] . ' จำนวน ' . $college['qualified_teachers'] . ' คน คิดเป็นร้อยละ ' . number_format($college['percent'], 2) . ' ของครูผู้สอนทั้งหมด') . '</div>';
     $html .= '<div class="summary-line">3. ค่าเป้าหมายของสถานศึกษา ร้อยละ ' . $school_target . '</div>';
     $html .= '<div class="summary-line">4. ค่าเป้าหมายกลาง ร้อยละ 80 ของครูผู้สอนทั้งหมด</div>';
 
