@@ -96,37 +96,37 @@ $html = '
 <style>
     body, div, span, p {
         font-family: "sarabun", sans-serif;
-        font-size: 9.5pt;
+        font-size: 11pt;
         color: #000;
-        line-height: 1.32;
+        line-height: 1.42;
     }
     table, th, td {
         font-family: "sarabun", sans-serif;
-        font-size: 9.5pt;
-        line-height: 1.32;
+        font-size: 11pt;
+        line-height: 1.42;
     }
     .header {
         text-align: center;
-        font-size: 10pt;
+        font-size: 11pt;
         font-weight: bold;
-        line-height: 1.35;
-        margin-bottom: 2px;
+        line-height: 1.45;
+        margin-bottom: 3px;
     }
     .paragraph-intro {
         text-align: center;
-        font-size: 9.5pt;
+        font-size: 11pt;
         font-weight: normal;
-        line-height: 1.35;
-        margin-bottom: 5px;
+        line-height: 1.42;
+        margin-bottom: 6px;
     }
     table {
         width: 100%;
         border-collapse: collapse;
-        margin-bottom: 4px;
+        margin-bottom: 5px;
     }
     th, td {
         border: none;
-        padding: 1px 2px;
+        padding: 1.5px 2px;
         vertical-align: top;
     }
     th {
@@ -145,15 +145,15 @@ $html = '
         padding-bottom: 0px;
     }
     .signature-area {
-        margin-top: 4px;
+        margin-top: 8px;
         width: 100%;
         page-break-inside: avoid;
     }
     .sig-box {
         text-align: center;
-        font-size: 9.5pt;
+        font-size: 11pt;
         font-weight: bold;
-        line-height: 1.35;
+        line-height: 1.42;
     }
 </style>
 ';
@@ -165,11 +165,11 @@ $html .= "รายงานผลการนิเทศการจัดก�
 $html .= '</div>';
 
 
-$html .= '<table>';
+$html .= '<table autosize="1">';
 $html .= '<thead><tr>';
-$html .= '<th style="width: 70%;">รายการประเมิน</th>';
-$html .= '<th class="text-center" style="width: 15%;">คะแนนสูงสุด</th>';
-$html .= '<th class="text-center" style="width: 15%;">คะแนนที่ได้</th>';
+$html .= '<th style="width: 72%;">รายการประเมิน</th>';
+$html .= '<th class="text-center" style="width: 14%;">คะแนนสูงสุด</th>';
+$html .= '<th class="text-center" style="width: 14%;">คะแนนที่ได้</th>';
 $html .= '</tr></thead>';
 $html .= '<tbody>';
 
@@ -189,7 +189,7 @@ foreach ($grouped_results as $cat => $items) {
         $total_score += $score;
         
         $html .= '<tr>';
-        $html .= '<td style="padding-left: 12px;">-&nbsp;' . $desc . '</td>';
+        $html .= '<td style="padding-left: 12px;">-&nbsp;' . thaiWrapForMpdf($desc) . '</td>';
         $html .= '<td class="text-center">' . $max . '</td>';
         $html .= '<td class="text-center">' . $score . '</td>';
         $html .= '</tr>';
@@ -229,26 +229,26 @@ if (!empty($supervision['qa_classroom_aspects'])) {
 }
 
 if (!empty($obs_methods) || !empty($obs_aspects)) {
-    $box_checked = '<span style="font-family: dejavusans; font-size: 8.5pt;">&#9745;</span>';
-    $box_empty   = '<span style="font-family: dejavusans; font-size: 8.5pt;">&#9744;</span>';
+    $box_checked = '<span style="font-family: dejavusans; font-size: 9.5pt;">&#9745;</span>';
+    $box_empty   = '<span style="font-family: dejavusans; font-size: 9.5pt;">&#9744;</span>';
     $qa_224_list = getQa224Methods();
     $qa_225_list = getQa225Aspects();
 
-    $html .= '<div style="margin-top: 4px; padding: 4px 8px; border: 1px solid #000; font-size: 9.5pt; line-height: 1.32; page-break-inside: avoid;">';
+    $html .= '<div style="margin-top: 6px; padding: 6px 8px; border: 1px solid #000; font-size: 11pt; line-height: 1.4; page-break-inside: avoid;">';
     if (!empty($obs_methods)) {
         $m_parts = [];
         foreach ($qa_224_list as $mno => $mlabel) {
             $ic = in_array($mno, $obs_methods, true) ? $box_checked : $box_empty;
-            $m_parts[] = $ic . ' ' . htmlspecialchars($mlabel);
+            $m_parts[] = '<span style="white-space: nowrap;">' . $ic . '&nbsp;' . htmlspecialchars($mlabel) . '</span>';
         }
-        $html .= '<div style="margin-bottom: 2px; font-size: 9.5pt; line-height: 1.32;"><strong>เทคนิควิธีการสอนที่หลากหลาย :</strong> '
-               . implode('&nbsp;&nbsp;', $m_parts) . '</div>';
+        $html .= '<div style="margin-bottom: 4px; font-size: 11pt; line-height: 1.4;"><strong>เทคนิควิธีการสอนที่หลากหลาย :</strong><br>'
+               . implode('&nbsp;&nbsp;&nbsp;', $m_parts) . '</div>';
     }
     if (!empty($obs_aspects)) {
-        $html .= '<div style="font-size: 9.5pt; line-height: 1.32;"><strong>การบริหารจัดการชั้นเรียนที่เหมาะสม 5 ด้าน :</strong><br>';
+        $html .= '<div style="font-size: 11pt; line-height: 1.4;"><strong>การบริหารจัดการชั้นเรียนที่เหมาะสม 5 ด้าน :</strong><br>';
         foreach ($qa_225_list as $ano => $ainfo) {
             $ic = in_array($ano, $obs_aspects, true) ? $box_checked : $box_empty;
-            $html .= $ic . ' ' . htmlspecialchars($ainfo['short'] . ' ' . $ainfo['full']) . '<br>';
+            $html .= $ic . '&nbsp;' . htmlspecialchars($ainfo['short'] . ' ' . $ainfo['full']) . '<br>';
         }
         $html .= '</div>';
     }
@@ -260,17 +260,17 @@ $html .= '<table class="signature-area"><tr>';
 
 // Left: Teacher
 $html .= '<td style="width: 50%; vertical-align: top;" class="sig-box">';
-$html .= '<table style="width: 100%; border: none; margin-top: 4px;">';
+$html .= '<table style="width: 100%; border: none; margin-top: 6px;">';
 $html .= '<tr>';
-$html .= '<td style="width: 25%; height: 42px; text-align: right; vertical-align: bottom; border: none; padding: 0 5px 3px 0; font-size: 9.5pt; font-weight: normal;">(ลงชื่อ)</td>';
-$html .= '<td style="width: 75%; height: 42px; text-align: center; vertical-align: bottom; border: none; padding: 0 0 3px 0; font-size: 9.5pt; font-weight: normal;">';
+$html .= '<td style="width: 25%; height: 45px; text-align: right; vertical-align: bottom; border: none; padding: 0 5px 3px 0; font-size: 11pt; font-weight: normal;">(ลงชื่อ)</td>';
+$html .= '<td style="width: 75%; height: 45px; text-align: center; vertical-align: bottom; border: none; padding: 0 0 3px 0; font-size: 11pt; font-weight: normal;">';
 
 $teacher_sig = $supervision['teacher_signature_path'] ?? '';
 $t_sig_local = !empty($teacher_sig) ? __DIR__ . '/..' . str_replace('/nited', '', $teacher_sig) : '';
 $t_sig_local = !empty($t_sig_local) ? getCleanSignaturePath($t_sig_local) : '';
 
 if (!empty($t_sig_local) && file_exists($t_sig_local)) {
-    $html .= '<img src="' . $t_sig_local . '" style="max-height: 38px; max-width: 130px;">';
+    $html .= '<img src="' . $t_sig_local . '" style="max-height: 40px; max-width: 140px;">';
 } else {
     $html .= '...................................................';
 }
@@ -279,11 +279,11 @@ $html .= '</td>';
 $html .= '</tr>';
 $html .= '<tr>';
 $html .= '<td style="border: none; padding: 0;"></td>';
-$html .= '<td style="text-align: center; vertical-align: top; border: none; padding: 2px 0 0 0; font-size: 9.5pt; font-weight: normal;">';
+$html .= '<td style="text-align: center; vertical-align: top; border: none; padding: 2px 0 0 0; font-size: 11pt; font-weight: normal;">';
 $html .= '(' . $teacher_name . ')<br>';
 $html .= 'ครูผู้สอน / ผู้รับการนิเทศ<br>';
 if (!empty($supervision['teacher_signed_at'])) {
-    $html .= '<span style="font-size: 8.5pt; color: #555;">วันที่รับทราบ: ' . date('d/m/Y', strtotime($supervision['teacher_signed_at'])) . '</span>';
+    $html .= '<span style="font-size: 9pt; color: #555;">วันที่รับทราบ: ' . date('d/m/Y', strtotime($supervision['teacher_signed_at'])) . '</span>';
 }
 $html .= '</td>';
 $html .= '</tr>';
@@ -292,13 +292,13 @@ $html .= '</td>';
 
 // Right: Supervisor
 $html .= '<td style="width: 50%; vertical-align: top;" class="sig-box">';
-$html .= '<table style="width: 100%; border: none; margin-top: 4px;">';
+$html .= '<table style="width: 100%; border: none; margin-top: 6px;">';
 $html .= '<tr>';
-$html .= '<td style="width: 25%; height: 42px; text-align: right; vertical-align: bottom; border: none; padding: 0 5px 3px 0; font-size: 9.5pt; font-weight: normal;">(ลงชื่อ)</td>';
-$html .= '<td style="width: 75%; height: 42px; text-align: center; vertical-align: bottom; border: none; padding: 0 0 3px 0; font-size: 9.5pt; font-weight: normal;">';
+$html .= '<td style="width: 25%; height: 45px; text-align: right; vertical-align: bottom; border: none; padding: 0 5px 3px 0; font-size: 11pt; font-weight: normal;">(ลงชื่อ)</td>';
+$html .= '<td style="width: 75%; height: 45px; text-align: center; vertical-align: bottom; border: none; padding: 0 0 3px 0; font-size: 11pt; font-weight: normal;">';
 if (!empty($sig_local) && file_exists($sig_local)) {
     $sig_local = getCleanSignaturePath($sig_local);
-    $html .= '<img src="' . $sig_local . '" style="max-height: 38px; max-width: 130px;">';
+    $html .= '<img src="' . $sig_local . '" style="max-height: 40px; max-width: 140px;">';
 } else {
     $html .= '...................................................';
 }
@@ -306,7 +306,7 @@ $html .= '</td>';
 $html .= '</tr>';
 $html .= '<tr>';
 $html .= '<td style="border: none; padding: 0;"></td>';
-$html .= '<td style="text-align: center; vertical-align: top; border: none; padding: 2px 0 0 0; font-size: 9.5pt; font-weight: normal;">';
+$html .= '<td style="text-align: center; vertical-align: top; border: none; padding: 2px 0 0 0; font-size: 11pt; font-weight: normal;">';
 $html .= '(' . $supervisor_name . ')<br>';
 $html .= 'กรรมการนิเทศ';
 $html .= '</td>';
@@ -374,12 +374,12 @@ try {
             ]
         ],
         'default_font' => 'sarabun',
-        'default_font_size' => 9.5,
+        'default_font_size' => 11,
         'format' => 'A4',
-        'margin_left' => 18,
+        'margin_left' => 20,
         'margin_right' => 15,
-        'margin_top' => 8,
-        'margin_bottom' => 8,
+        'margin_top' => 10,
+        'margin_bottom' => 10,
         // Set tempDir to our uploads folder which is guaranteed to be 777 writable
         'tempDir' => __DIR__ . '/../uploads'
     ]);
