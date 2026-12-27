@@ -238,34 +238,35 @@ if ($type === 'department') {
 
     $html .= '<table class="memo-field-table">
         <tr>
-            <td class="memo-label" style="width: 18%;">ส่วนราชการ</td>
-            <td class="memo-dotted" style="width: 82%;">แผนกวิชา' . $dept_esc . ' ' . $college_name . '</td>
+            <td class="memo-label" style="width: 15%;">ส่วนราชการ</td>
+            <td style="width: 85%; font-size: 11pt;">แผนกวิชา' . $dept_esc . ' ' . $college_name . '</td>
         </tr>
     </table>';
     $html .= '<table class="memo-field-table">
         <tr>
-            <td class="memo-label" style="width: 6%;">ที่</td>
-            <td class="memo-dotted" style="width: 44%;">&nbsp;</td>
-            <td class="memo-label" style="width: 10%; padding-left: 8px;">วันที่</td>
-            <td class="memo-dotted" style="width: 40%;">' . $thai_today . '</td>
+            <td class="memo-label" style="width: 5%;">ที่</td>
+            <td style="width: 47%; font-size: 11pt;">..........................................................</td>
+            <td class="memo-label" style="width: 8%;">วันที่</td>
+            <td style="width: 40%; font-size: 11pt;">' . $thai_today . '</td>
         </tr>
     </table>';
     $html .= '<table class="memo-field-table">
         <tr>
-            <td class="memo-label" style="width: 10%; vertical-align: top;">เรื่อง</td>
-            <td style="width: 90%; font-size: 11pt; line-height: 1.42; padding-top: 3px;">
-                รายงานผลการจัดทำแผนการจัดการเรียนรู้ที่เน้นผู้เรียนเป็นสำคัญที่มีคุณภาพของครูผู้สอน ของสาขาวิชา' . $dept_esc . ' ภาคเรียนที่ ' . $term . ' ปีการศึกษา ' . $year . '
-            </td>
+            <td class="memo-label" style="width: 8%; vertical-align: top;">เรื่อง</td>
+            <td style="width: 92%; font-size: 11pt; line-height: 1.42; padding-top: 2px;">'
+                . thaiWrapForMpdf('รายงานผลการจัดทำแผนการจัดการเรียนรู้ที่เน้นผู้เรียนเป็นสำคัญที่มีคุณภาพของครูผู้สอน ของสาขาวิชา' . $dept_esc . ' ภาคเรียนที่ ' . $term . ' ปีการศึกษา ' . $year)
+            . '</td>
         </tr>
     </table>';
     $html .= '<hr class="memo-rule">';
 
     $html .= '<div style="margin: 2px 0;"><strong>เรียน</strong>&nbsp;&nbsp;ผู้อำนวยการ' . $college_name . '</div>';
     $html .= '<div style="margin: 4px 0 2px 0;"><strong>สิ่งที่ส่งมาด้วย</strong></div>';
-    $html .= '<div class="memo-list-item">1. รายงานผลการจัดทำแผนการจัดการเรียนรู้ที่เน้นผู้เรียนเป็นสำคัญที่มีคุณภาพของครูผู้สอน สาขาวิชา' . $dept_esc . ' ภาคเรียนที่ ' . $term . ' ปีการศึกษา ' . $year . ' จำนวน 1 ชุด</div>';
-    $html .= '<div class="memo-list-item">2. รายงานผลการจัดทำแผนการจัดการเรียนรู้ที่เน้นผู้เรียนเป็นสำคัญที่มีคุณภาพตามกระบวนการจัดทำแผนการจัดการเรียนรู้ของครูผู้สอน สาขาวิชา' . $dept_esc . ' ภาคเรียนที่ ' . $term . ' ปีการศึกษา ' . $year . ' จำนวน 1 ชุด</div>';
+    $html .= '<div class="memo-list-item">' . thaiWrapForMpdf('1. รายงานผลการจัดทำแผนการจัดการเรียนรู้ที่เน้นผู้เรียนเป็นสำคัญที่มีคุณภาพของครูผู้สอน สาขาวิชา' . $dept_esc . ' ภาคเรียนที่ ' . $term . ' ปีการศึกษา ' . $year . ' จำนวน 1 ชุด') . '</div>';
+    $html .= '<div class="memo-list-item">' . thaiWrapForMpdf('2. รายงานผลการจัดทำแผนการจัดการเรียนรู้ที่เน้นผู้เรียนเป็นสำคัญที่มีคุณภาพตามกระบวนการจัดทำแผนการจัดการเรียนรู้ของครูผู้สอน สาขาวิชา' . $dept_esc . ' ภาคเรียนที่ ' . $term . ' ปีการศึกษา ' . $year . ' จำนวน 1 ชุด') . '</div>';
 
-    $html .= '<div class="memo-indent" style="margin-top: 8px;">ตามที่ ' . $college_name . ' ได้กำหนดให้ครูผู้สอนจัดทำแผนการจัดการเรียนรู้ที่เน้นผู้เรียนเป็นสำคัญที่มีคุณภาพตามกระบวนการจัดทำแผนการจัดการเรียนรู้ ประจำภาคเรียนที่ ' . $term . ' ปีการศึกษา ' . $year . ' นั้น แผนกวิชา' . $dept_esc . ' ได้ดำเนินการตรวจสอบและสรุปผลการจัดทำแผนการจัดการเรียนรู้ของครูผู้สอนในสาขาวิชาเรียบร้อยแล้ว โดยมีครูผู้สอนทั้งหมดจำนวน ' . $dinfo['total_teachers'] . ' คน จัดทำแผนการจัดการเรียนรู้ที่มีคุณภาพครบทุกรายวิชาที่ทำการสอนจำนวน ' . $dinfo['qualified_teachers'] . ' คน คิดเป็นร้อยละ ' . number_format($dinfo['percent_teachers'], 2) . ' รายละเอียดดังสิ่งที่ส่งมาด้วย</div>';
+    $body_dept_221 = 'ตามที่ ' . $college_name . ' ได้กำหนดให้ครูผู้สอนจัดทำแผนการจัดการเรียนรู้ที่เน้นผู้เรียนเป็นสำคัญที่มีคุณภาพตามกระบวนการจัดทำแผนการจัดการเรียนรู้ ประจำภาคเรียนที่ ' . $term . ' ปีการศึกษา ' . $year . ' นั้น แผนกวิชา' . $dept_esc . ' ได้ดำเนินการตรวจสอบและสรุปผลการจัดทำแผนการจัดการเรียนรู้ของครูผู้สอนในสาขาวิชาเรียบร้อยแล้ว โดยมีครูผู้สอนทั้งหมดจำนวน ' . $dinfo['total_teachers'] . ' คน จัดทำแผนการจัดการเรียนรู้ที่มีคุณภาพครบทุกรายวิชาที่ทำการสอนจำนวน ' . $dinfo['qualified_teachers'] . ' คน คิดเป็นร้อยละ ' . number_format($dinfo['percent_teachers'], 2) . ' รายละเอียดดังสิ่งที่ส่งมาด้วย';
+    $html .= '<div class="memo-indent" style="margin-top: 8px;">' . thaiWrapForMpdf($body_dept_221) . '</div>';
     $html .= '<div class="memo-indent">จึงเรียนมาเพื่อโปรดทราบและพิจารณา</div>';
 
     $html .= '<table class="sig-table" style="margin-top: 10px;">
@@ -281,17 +282,21 @@ if ($type === 'department') {
 
     $html .= '<table class="sig-table" style="margin-top: 14px;">
         <tr>
-            <td style="width: 50%; padding-right: 14px;">
-                ความเห็นหัวหน้างานพัฒนาหลักสูตรการเรียนการสอน<br>
-                ...........................................................................<br>
-                ลงชื่อ...................................................................<br>
-                <div style="text-align: center;">(' . $curriculum_head_disp . ')</div>
+            <td style="width: 50%; padding-right: 12px;">
+                <div>ความเห็นหัวหน้างานพัฒนาหลักสูตรการเรียนการสอน</div>
+                <div>...........................................................................</div>
+                <div style="text-align: center; margin-top: 4px;">
+                    ลงชื่อ..........................................................<br>
+                    (' . $curriculum_head_disp . ')
+                </div>
             </td>
-            <td style="width: 50%; padding-left: 14px;">
-                ความเห็นรองผู้อำนวยการฝ่ายวิชาการ<br>
-                ...........................................................................<br>
-                ลงชื่อ...................................................................<br>
-                <div style="text-align: center;">(' . $vp_name . ')' . ($vp_pos !== 'รองผู้อำนวยการฝ่ายวิชาการ' ? '<br>' . $vp_pos : '') . '</div>
+            <td style="width: 50%; padding-left: 12px;">
+                <div>ความเห็นรองผู้อำนวยการฝ่ายวิชาการ</div>
+                <div>...........................................................................</div>
+                <div style="text-align: center; margin-top: 4px;">
+                    ลงชื่อ..........................................................<br>
+                    (' . $vp_name . ')' . ($vp_pos !== 'รองผู้อำนวยการฝ่ายวิชาการ' ? '<br>' . thaiWrapForMpdf($vp_pos) : '') . '
+                </div>
             </td>
         </tr>
     </table>';
@@ -446,33 +451,34 @@ if ($type === 'department') {
 
     $html .= '<table class="memo-field-table">
         <tr>
-            <td class="memo-label" style="width: 18%;">ส่วนราชการ</td>
-            <td class="memo-dotted" style="width: 82%;">งานพัฒนาหลักสูตรการเรียนการสอน ' . $college_name . '</td>
+            <td class="memo-label" style="width: 15%;">ส่วนราชการ</td>
+            <td style="width: 85%; font-size: 11pt;">งานพัฒนาหลักสูตรการเรียนการสอน ' . $college_name . '</td>
         </tr>
     </table>';
     $html .= '<table class="memo-field-table">
         <tr>
-            <td class="memo-label" style="width: 6%;">ที่</td>
-            <td class="memo-dotted" style="width: 44%;">&nbsp;</td>
-            <td class="memo-label" style="width: 10%; padding-left: 8px;">วันที่</td>
-            <td class="memo-dotted" style="width: 40%;">' . $thai_today . '</td>
+            <td class="memo-label" style="width: 5%;">ที่</td>
+            <td style="width: 47%; font-size: 11pt;">..........................................................</td>
+            <td class="memo-label" style="width: 8%;">วันที่</td>
+            <td style="width: 40%; font-size: 11pt;">' . $thai_today . '</td>
         </tr>
     </table>';
     $html .= '<table class="memo-field-table">
         <tr>
-            <td class="memo-label" style="width: 10%; vertical-align: top;">เรื่อง</td>
-            <td style="width: 90%; font-size: 11pt; line-height: 1.42; padding-top: 3px;">
-                รายงานผลการจัดทำแผนการจัดการเรียนรู้ที่เน้นผู้เรียนเป็นสำคัญที่มีคุณภาพของครูผู้สอน ในภาพรวมของสถานศึกษา ภาคเรียนที่ ' . $term . ' ปีการศึกษา ' . $year . '
-            </td>
+            <td class="memo-label" style="width: 8%; vertical-align: top;">เรื่อง</td>
+            <td style="width: 92%; font-size: 11pt; line-height: 1.42; padding-top: 2px;">'
+                . thaiWrapForMpdf('รายงานผลการจัดทำแผนการจัดการเรียนรู้ที่เน้นผู้เรียนเป็นสำคัญที่มีคุณภาพของครูผู้สอน ในภาพรวมของสถานศึกษา ภาคเรียนที่ ' . $term . ' ปีการศึกษา ' . $year)
+            . '</td>
         </tr>
     </table>';
     $html .= '<hr class="memo-rule">';
 
     $html .= '<div style="margin: 2px 0;"><strong>เรียน</strong>&nbsp;&nbsp;ผู้อำนวยการ' . $college_name . '</div>';
     $html .= '<div style="margin: 4px 0 2px 0;"><strong>สิ่งที่ส่งมาด้วย</strong></div>';
-    $html .= '<div class="memo-list-item">1. รายงานผลการจัดทำแผนการจัดการเรียนรู้ที่เน้นผู้เรียนเป็นสำคัญที่มีคุณภาพของครูผู้สอน ในภาพรวมของสถานศึกษา ภาคเรียนที่ ' . $term . ' ปีการศึกษา ' . $year . ' จำนวน 1 ชุด</div>';
+    $html .= '<div class="memo-list-item">' . thaiWrapForMpdf('1. รายงานผลการจัดทำแผนการจัดการเรียนรู้ที่เน้นผู้เรียนเป็นสำคัญที่มีคุณภาพของครูผู้สอน ในภาพรวมของสถานศึกษา ภาคเรียนที่ ' . $term . ' ปีการศึกษา ' . $year . ' จำนวน 1 ชุด') . '</div>';
 
-    $html .= '<div class="memo-indent" style="margin-top: 8px;">ตามที่งานพัฒนาหลักสูตรการเรียนการสอน ' . $college_name . ' ได้ดำเนินการส่งเสริม สนับสนุน และตรวจสอบการจัดทำแผนการจัดการเรียนรู้ที่เน้นผู้เรียนเป็นสำคัญที่มีคุณภาพของครูผู้สอน ประจำภาคเรียนที่ ' . $term . ' ปีการศึกษา ' . $year . ' นั้น บัดนี้ได้ดำเนินการรวบรวมและสรุปผลในภาพรวมของสถานศึกษาเรียบร้อยแล้ว โดยมีครูผู้สอนทั้งหมดจำนวน ' . $college['total_teachers'] . ' คน มีครูผู้สอนที่จัดทำแผนการจัดการเรียนรู้ที่มีคุณภาพครบทุกรายวิชาที่ทำการสอนจำนวน ' . $college['qualified_teachers'] . ' คน คิดเป็นร้อยละ ' . number_format($college['percent'], 2) . ' รายละเอียดดังสิ่งที่ส่งมาด้วย</div>';
+    $body_col_221 = 'ตามที่งานพัฒนาหลักสูตรการเรียนการสอน ' . $college_name . ' ได้ดำเนินการส่งเสริม สนับสนุน และตรวจสอบการจัดทำแผนการจัดการเรียนรู้ที่เน้นผู้เรียนเป็นสำคัญที่มีคุณภาพของครูผู้สอน ประจำภาคเรียนที่ ' . $term . ' ปีการศึกษา ' . $year . ' นั้น บัดนี้ได้ดำเนินการรวบรวมและสรุปผลในภาพรวมของสถานศึกษาเรียบร้อยแล้ว โดยมีครูผู้สอนทั้งหมดจำนวน ' . $college['total_teachers'] . ' คน มีครูผู้สอนที่จัดทำแผนการจัดการเรียนรู้ที่มีคุณภาพครบทุกรายวิชาที่ทำการสอนจำนวน ' . $college['qualified_teachers'] . ' คน คิดเป็นร้อยละ ' . number_format($college['percent'], 2) . ' รายละเอียดดังสิ่งที่ส่งมาด้วย';
+    $html .= '<div class="memo-indent" style="margin-top: 8px;">' . thaiWrapForMpdf($body_col_221) . '</div>';
     $html .= '<div class="memo-indent">จึงเรียนมาเพื่อโปรดทราบและพิจารณา</div>';
 
     $html .= '<table class="sig-table" style="margin-top: 12px;">
@@ -489,10 +495,12 @@ if ($type === 'department') {
     $html .= '<table class="sig-table" style="margin-top: 10px;">
         <tr>
             <td style="width: 56%;">
-                ความเห็นรองผู้อำนวยการฝ่ายวิชาการ<br>
-                ..................................................................................<br>
-                ลงชื่อ.........................................................................<br>
-                <div style="text-align: center;">(' . $vp_name . ')' . ($vp_pos !== 'รองผู้อำนวยการฝ่ายวิชาการ' ? '<br>' . $vp_pos : '') . '</div>
+                <div>ความเห็นรองผู้อำนวยการฝ่ายวิชาการ</div>
+                <div>..................................................................................</div>
+                <div style="text-align: center; margin-top: 4px;">
+                    ลงชื่อ..........................................................<br>
+                    (' . $vp_name . ')' . ($vp_pos !== 'รองผู้อำนวยการฝ่ายวิชาการ' ? '<br>' . thaiWrapForMpdf($vp_pos) : '') . '
+                </div>
             </td>
             <td style="width: 44%;"></td>
         </tr>
