@@ -1,7 +1,7 @@
 <?php
 require_once __DIR__ . '/../includes/auth.php';
 requireLogin();
-if ($_SESSION['role'] !== 'teacher' && $_SESSION['role'] !== 'supervisor') {
+if ($_SESSION['role'] !== 'teacher' && $_SESSION['role'] !== 'supervisor' && $_SESSION['role'] !== 'executive') {
     header("Location: /nited/index.php");
     exit;
 }

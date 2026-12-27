@@ -626,8 +626,16 @@ function computeQa221Data($pdo, $academic_year_id, $department_filter = '') {
         }
     }
 
-    // 2. Load teachers & supervisors (all teaching staff)
-    $sql_users = "SELECT id, name, department, role FROM users WHERE role IN ('teacher', 'supervisor')";
+    // 2. Load teachers, supervisors, and teaching executives (e.g. acting vice directors assigned to a department)
+    $sql_users = "SELECT id, name, department, role FROM users WHERE (
+        role IN ('teacher', 'supervisor')
+        OR (
+            role = 'executive'
+            AND TRIM(COALESCE(department, '')) != ''
+            AND department NOT LIKE '%บริหาร%'
+            AND department NOT LIKE '%ผู้อำนวยการ%'
+        )
+    )";
     $params_users = [];
     if ($department_filter !== '') {
         $sql_users .= " AND department = ?";
@@ -1004,8 +1012,16 @@ function computeQaSupervisionData($pdo, $academic_year_id, $indicator = '222', $
     $policy_key = 'policy_mode_' . $indicator;
     $policy_mode = $report_settings[$policy_key] ?? 'per_subject';
 
-    // 1. Load teachers & supervisors
-    $sql_users = "SELECT id, name, department, role FROM users WHERE role IN ('teacher', 'supervisor')";
+    // 1. Load teachers, supervisors, and teaching executives (e.g. acting vice directors assigned to a department)
+    $sql_users = "SELECT id, name, department, role FROM users WHERE (
+        role IN ('teacher', 'supervisor')
+        OR (
+            role = 'executive'
+            AND TRIM(COALESCE(department, '')) != ''
+            AND department NOT LIKE '%บริหาร%'
+            AND department NOT LIKE '%ผู้อำนวยการ%'
+        )
+    )";
     $params_users = [];
     if ($department_filter !== '') {
         $sql_users .= " AND department = ?";

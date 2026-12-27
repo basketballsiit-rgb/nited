@@ -107,15 +107,22 @@ $current_dir = basename(dirname($_SERVER['PHP_SELF']));
         <?php elseif ($role === 'executive'): ?>
             <?php
             require_once __DIR__ . '/executive_helper.php';
-            // Refresh position from DB so admin changes apply immediately
+            // Refresh position and department from DB so admin changes apply immediately
+            $user_dept_exec = '';
             if (isset($pdo) && isset($_SESSION['user_id'])) {
-                $stmt_pos = $pdo->prepare("SELECT position FROM users WHERE id = ?");
+                $stmt_pos = $pdo->prepare("SELECT position, department FROM users WHERE id = ?");
                 $stmt_pos->execute([$_SESSION['user_id']]);
-                $db_pos = $stmt_pos->fetchColumn();
-                if ($db_pos !== false) {
-                    $_SESSION['position'] = $db_pos;
+                $db_exec_row = $stmt_pos->fetch();
+                if ($db_exec_row) {
+                    $_SESSION['position'] = $db_exec_row['position'];
+                    $user_dept_exec = trim((string)($db_exec_row['department'] ?? ''));
                 }
             }
+            $is_teaching_exec = (
+                $user_dept_exec !== ''
+                && strpos($user_dept_exec, 'บริหาร') === false
+                && strpos($user_dept_exec, 'ผู้อำนวยการ') === false
+            );
             $user_pos = $_SESSION['position'] ?? '';
             $exec_perms = isset($pdo) ? getExecutivePositionPermissions($pdo, $user_pos) : [
                 'can_view_dashboard' => 1,
@@ -165,6 +172,20 @@ $current_dir = basename(dirname($_SERVER['PHP_SELF']));
             <li><a href="/nited/supervisor/lesson_plans_review.php"
                     class="<?php echo ($current_dir == 'supervisor' && $current_page == 'lesson_plans_review.php') ? 'active' : ''; ?>"><i
                         class="fas fa-file-signature"></i> ตรวจแผนการจัดการเรียนรู้</a></li>
+            <?php endif; ?>
+            <?php if ($is_teaching_exec): ?>
+            <li class="sidebar-header"
+                style="padding: 10px 15px; font-size: 12px; color: #aaa; text-transform: uppercase; margin-top: 10px;">
+                ในฐานะผู้รับการนิเทศ/ผู้สอน</li>
+            <li><a href="/nited/teacher/calendar.php"
+                    class="<?php echo ($current_dir == 'teacher' && $current_page == 'calendar.php') ? 'active' : ''; ?>"><i
+                        class="fas fa-calendar-plus"></i> จองวันรับการนิเทศ</a></li>
+            <li><a href="/nited/teacher/history.php"
+                    class="<?php echo ($current_dir == 'teacher' && $current_page == 'history.php') ? 'active' : ''; ?>"><i
+                        class="fas fa-history"></i> ประวัติรับการนิเทศ</a></li>
+            <li><a href="/nited/teacher/lesson_plans.php"
+                    class="<?php echo ($current_dir == 'teacher' && $current_page == 'lesson_plans.php') ? 'active' : ''; ?>"><i
+                        class="fas fa-file-upload"></i> ส่งแผนการจัดการเรียนรู้</a></li>
             <?php endif; ?>
             <li class="sidebar-header"
                 style="padding: 10px 15px; font-size: 12px; color: #aaa; text-transform: uppercase; margin-top: 10px;">

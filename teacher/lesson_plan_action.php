@@ -1,7 +1,7 @@
 <?php
 require_once __DIR__ . '/../includes/auth.php';
 requireLogin();
-if ($_SESSION['role'] !== 'teacher' && $_SESSION['role'] !== 'supervisor') {
+if ($_SESSION['role'] !== 'teacher' && $_SESSION['role'] !== 'supervisor' && $_SESSION['role'] !== 'executive') {
     echo json_encode(['status' => 'error', 'message' => 'Unauthorized']);
     exit;
 }
@@ -47,15 +47,17 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         // --- RANDOM ASSIGNMENT LOGIC (Load Balancing Document Reviews) ---
         $eligible_evaluators = [];
 
-        if ($_SESSION['role'] === 'supervisor') {
-            // Supervisors must be evaluated by executives who have both can_review_plans and can_evaluate_supervisors permissions
-            $stmt = $pdo->query("
+        if ($_SESSION['role'] === 'supervisor' || $_SESSION['role'] === 'executive') {
+            // Supervisors / teaching executives evaluated by other executives with permission (never self)
+            $stmt = $pdo->prepare("
                 SELECT u.id, u.name FROM users u
                 LEFT JOIN executive_position_permissions epp ON u.position = epp.position
-                WHERE u.role = 'executive' 
+                WHERE u.role = 'executive'
+                  AND u.id != ?
                   AND COALESCE(epp.can_review_plans, 1) = 1
                   AND COALESCE(epp.can_evaluate_supervisors, 1) = 1
             ");
+            $stmt->execute([$teacher_id]);
             $eligible_evaluators = $stmt->fetchAll();
             
             if (empty($eligible_evaluators)) {
