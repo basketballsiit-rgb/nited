@@ -327,16 +327,16 @@ if ($type === 'department') {
     $html .= '<table class="qa-table" autosize="1">
         <thead>
             <tr>
-                <th rowspan="2" style="width: 6.5%;">ลำดับ</th>
-                <th rowspan="2" style="width: 41%;">ชื่อ – สกุล/รายวิชาที่ทำการสอน</th>
-                <th colspan="5" style="width: 52.5%;">แผนการจัดการเรียนรู้ที่เน้นผู้เรียนเป็นสำคัญที่มีคุณภาพ<br>ตามกระบวนการจัดทำแผนการเรียนรู้</th>
+                <th rowspan="2" style="width: 6%;">ลำดับ</th>
+                <th rowspan="2" style="width: 34%;">ชื่อ – สกุล/รายวิชาที่ทำการสอน</th>
+                <th colspan="5" style="width: 60%;">แผนการจัดการเรียนรู้ที่เน้นผู้เรียนเป็นสำคัญที่มีคุณภาพ<br>ตามกระบวนการจัดทำแผนการเรียนรู้</th>
             </tr>
             <tr>
-                <th style="width: 10.5%; padding: 4px 2px; white-space: nowrap;">กระบวนการ<br>ที่ 1</th>
-                <th style="width: 10.5%; padding: 4px 2px; white-space: nowrap;">กระบวนการ<br>ที่ 2</th>
-                <th style="width: 10.5%; padding: 4px 2px; white-space: nowrap;">กระบวนการ<br>ที่ 3</th>
-                <th style="width: 10.5%; padding: 4px 2px; white-space: nowrap;">กระบวนการ<br>ที่ 4</th>
-                <th style="width: 10.5%; padding: 4px 2px; white-space: nowrap;">กระบวนการ<br>ที่ 5</th>
+                <th style="width: 12%; padding: 4px 1px; white-space: nowrap;">กระบวนการ<br>ที่ 1</th>
+                <th style="width: 12%; padding: 4px 1px; white-space: nowrap;">กระบวนการ<br>ที่ 2</th>
+                <th style="width: 12%; padding: 4px 1px; white-space: nowrap;">กระบวนการ<br>ที่ 3</th>
+                <th style="width: 12%; padding: 4px 1px; white-space: nowrap;">กระบวนการ<br>ที่ 4</th>
+                <th style="width: 12%; padding: 4px 1px; white-space: nowrap;">กระบวนการ<br>ที่ 5</th>
             </tr>
         </thead>
         <tbody>';
