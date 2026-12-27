@@ -348,7 +348,7 @@ if ($type === 'department') {
             <strong>หมายเหตุ :</strong> 1. การบริหารจัดการชั้นเรียนที่เหมาะสมของครูผู้สอน 5 ด้าน ให้ใส่เครื่องหมาย ' . $check_mark . ' ในช่องที่มีการดำเนินการ<br>
             2. การบริหารจัดการชั้นเรียนที่เหมาะสม มีการดำเนินการ 5 ด้าน ดังนี้<br>';
         foreach ($aspects_225 as $ano => $ainfo) {
-            $html .= '&nbsp;&nbsp;&nbsp;&nbsp;' . $ano . ') ' . htmlspecialchars($ainfo['full']) . '<br>';
+            $html .= '&nbsp;&nbsp;&nbsp;&nbsp;' . $ano . ') ' . thaiWrapForMpdf(htmlspecialchars($ainfo['full'])) . '<br>';
         }
         $html .= '</div>';
     }
@@ -492,7 +492,7 @@ if ($type === 'department') {
     if ($ind === '225') {
         $html .= '<div class="note-section"><strong>หมายเหตุ :</strong> การบริหารจัดการชั้นเรียนที่เหมาะสม มีการดำเนินการ 5 ด้าน ดังนี้<br>';
         foreach ($aspects_225 as $ano => $ainfo) {
-            $html .= '&nbsp;&nbsp;&nbsp;&nbsp;' . $ano . ') ' . htmlspecialchars($ainfo['full']) . '<br>';
+            $html .= '&nbsp;&nbsp;&nbsp;&nbsp;' . $ano . ') ' . thaiWrapForMpdf(htmlspecialchars($ainfo['full'])) . '<br>';
         }
         $html .= '</div>';
     }

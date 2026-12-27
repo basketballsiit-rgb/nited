@@ -378,7 +378,7 @@ if ($type === 'department') {
                     1. 5 กระบวนการ ให้ใส่เครื่องหมาย ' . $check_mark . ' ในช่องที่มีการดำเนินการ<br>
                     2. คุณภาพการจัดทำแผนการเรียนรู้ที่เน้นผู้เรียนเป็นสำคัญ ประกอบด้วย 5 กระบวนการ ดังนี้<br>';
     foreach ($qa_processes as $pno => $pinfo) {
-        $html .= '&nbsp;&nbsp;&nbsp;&nbsp;' . $pno . ') ' . htmlspecialchars($pinfo['full']) . '<br>';
+        $html .= '&nbsp;&nbsp;&nbsp;&nbsp;' . $pno . ') ' . thaiWrapForMpdf(htmlspecialchars($pinfo['full'])) . '<br>';
     }
     $html .= '      </td>
             </tr>
