@@ -161,11 +161,15 @@ $css = '
         border-collapse: collapse;
         margin-top: 4px;
         margin-bottom: 10px;
+        table-layout: fixed;
+    }
+    table.qa-table thead {
+        display: table-header-group;
     }
     table.qa-table th, table.qa-table td {
         border: 1px solid #000000;
-        padding: 4px 6px;
-        font-size: 11pt;
+        padding: 4px 5px;
+        font-size: 10pt;
         line-height: 1.42;
         vertical-align: middle;
     }
@@ -320,19 +324,19 @@ if ($type === 'department') {
     $html .= '<div class="report-title">รายงานผลการจัดทำแผนการจัดการเรียนรู้ที่เน้นผู้เรียนเป็นสำคัญที่มีคุณภาพของครูผู้สอน<br>สาขาวิชา' . $dept_esc . ' ภาคเรียนที่ ' . $term . ' ปีการศึกษา ' . $year . '</div>';
     $html .= '<div class="report-dots">' . $dotted_sep . '</div>';
 
-    $html .= '<table class="qa-table">
+    $html .= '<table class="qa-table" autosize="1">
         <thead>
             <tr>
-                <th rowspan="2" style="width: 7%;">ลำดับ</th>
-                <th rowspan="2" style="width: 43%;">ชื่อ – สกุล/รายวิชาที่ทำการสอน</th>
-                <th colspan="5" style="width: 50%;">แผนการจัดการเรียนรู้ที่เน้นผู้เรียนเป็นสำคัญที่มีคุณภาพ<br>ตามกระบวนการจัดทำแผนการเรียนรู้</th>
+                <th rowspan="2" style="width: 6.5%;">ลำดับ</th>
+                <th rowspan="2" style="width: 41%;">ชื่อ – สกุล/รายวิชาที่ทำการสอน</th>
+                <th colspan="5" style="width: 52.5%;">แผนการจัดการเรียนรู้ที่เน้นผู้เรียนเป็นสำคัญที่มีคุณภาพ<br>ตามกระบวนการจัดทำแผนการเรียนรู้</th>
             </tr>
             <tr>
-                <th style="width: 10%;">กระบวนการ<br>ที่ 1</th>
-                <th style="width: 10%;">กระบวนการ<br>ที่ 2</th>
-                <th style="width: 10%;">กระบวนการ<br>ที่ 3</th>
-                <th style="width: 10%;">กระบวนการ<br>ที่ 4</th>
-                <th style="width: 10%;">กระบวนการ<br>ที่ 5</th>
+                <th style="width: 10.5%; padding: 4px 2px; white-space: nowrap;">กระบวนการ<br>ที่ 1</th>
+                <th style="width: 10.5%; padding: 4px 2px; white-space: nowrap;">กระบวนการ<br>ที่ 2</th>
+                <th style="width: 10.5%; padding: 4px 2px; white-space: nowrap;">กระบวนการ<br>ที่ 3</th>
+                <th style="width: 10.5%; padding: 4px 2px; white-space: nowrap;">กระบวนการ<br>ที่ 4</th>
+                <th style="width: 10.5%; padding: 4px 2px; white-space: nowrap;">กระบวนการ<br>ที่ 5</th>
             </tr>
         </thead>
         <tbody>';
@@ -341,7 +345,7 @@ if ($type === 'department') {
     foreach ($dinfo['teachers'] as $t) {
         $html .= '<tr>
             <td class="text-center" style="border-bottom: none;">' . $tno++ . '.</td>
-            <td colspan="6" style="font-weight: normal;">' . htmlspecialchars($t['name']) . '</td>
+            <td colspan="6" style="font-weight: normal;">' . thaiWrapForMpdf(htmlspecialchars($t['name'])) . '</td>
         </tr>';
         if (empty($t['plans'])) {
             $html .= '<tr>
@@ -356,7 +360,7 @@ if ($type === 'department') {
                 $td_no_border = ($p_idx < $p_total - 1) ? 'border-top: none; border-bottom: none;' : 'border-top: none;';
                 $html .= '<tr>
                     <td style="' . $td_no_border . '"></td>
-                    <td style="padding-left: 14px;">- วิชา ' . htmlspecialchars($subj_title) . '</td>';
+                    <td style="padding-left: 14px;">- วิชา ' . thaiWrapForMpdf(htmlspecialchars($subj_title)) . '</td>';
                 for ($p = 1; $p <= 5; $p++) {
                     $html .= '<td class="text-center">' . (!empty($pl['processes'][$p]) ? $check_mark : '') . '</td>';
                 }

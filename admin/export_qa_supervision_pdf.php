@@ -265,16 +265,24 @@ if ($type === 'department') {
             <td class="text-center">' . number_format($dinfo['percent_subjects'], 2) . '</td>
         </tr></tbody></table>';
     } elseif ($ind === '224') {
+        $method_headers = [
+            1 => 'บรรยาย',
+            2 => 'สาธิต/<br>ทดลอง',
+            3 => 'ฝึกปฏิบัติ<br>งานจริง',
+            4 => 'กิจกรรม<br>กลุ่ม',
+            5 => 'สืบค้นด้วย<br>ตนเอง',
+            6 => 'อื่น ๆ',
+        ];
         $html .= '<table class="qa-table" autosize="1">
             <thead>
                 <tr>
                     <th rowspan="2" style="width: 6%;">ที่</th>
-                    <th rowspan="2" style="width: 40%;">ชื่อ – สกุล ครูผู้สอน / รายวิชา</th>
-                    <th colspan="6" style="width: 54%;">เทคนิควิธีการสอนที่หลากหลาย</th>
+                    <th rowspan="2" style="width: 37%;">ชื่อ – สกุล ครูผู้สอน / รายวิชา</th>
+                    <th colspan="6" style="width: 57%;">เทคนิควิธีการสอนที่หลากหลาย</th>
                 </tr>
                 <tr>';
-        foreach ($methods_224 as $mlabel) {
-            $html .= '<th style="width: 9%;">' . thaiWrapForMpdf(htmlspecialchars($mlabel)) . '</th>';
+        foreach ($method_headers as $mh) {
+            $html .= '<th style="width: 9.5%; padding: 4px 2px; white-space: nowrap;">' . $mh . '</th>';
         }
         $html .= '</tr></thead><tbody>';
         $tno = 1;
@@ -311,7 +319,7 @@ if ($type === 'department') {
                 </tr>
                 <tr>';
         foreach ($aspects_225 as $ainfo) {
-            $html .= '<th style="width: 10%;">' . htmlspecialchars($ainfo['short']) . '</th>';
+            $html .= '<th style="width: 10%; padding: 4px 2px; white-space: nowrap;">' . htmlspecialchars($ainfo['short']) . '</th>';
         }
         $html .= '</tr></thead><tbody>';
         $tno = 1;
