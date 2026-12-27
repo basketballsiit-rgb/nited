@@ -96,37 +96,37 @@ $html = '
 <style>
     body, div, span, p {
         font-family: "sarabun", sans-serif;
-        font-size: 11pt;
+        font-size: 9.5pt;
         color: #000;
-        line-height: 1.5;
+        line-height: 1.32;
     }
     table, th, td {
         font-family: "sarabun", sans-serif;
-        font-size: 11pt;
-        line-height: 1.5;
+        font-size: 9.5pt;
+        line-height: 1.32;
     }
     .header {
         text-align: center;
-        font-size: 11pt;
+        font-size: 10pt;
         font-weight: bold;
-        line-height: 1.5;
-        margin-bottom: 6px;
+        line-height: 1.35;
+        margin-bottom: 2px;
     }
     .paragraph-intro {
         text-align: center;
-        font-size: 11pt;
+        font-size: 9.5pt;
         font-weight: normal;
-        line-height: 1.5;
-        margin-bottom: 10px;
+        line-height: 1.35;
+        margin-bottom: 5px;
     }
     table {
         width: 100%;
         border-collapse: collapse;
-        margin-bottom: 10px;
+        margin-bottom: 4px;
     }
     th, td {
         border: none;
-        padding: 3px 2px;
+        padding: 1px 2px;
         vertical-align: top;
     }
     th {
@@ -141,19 +141,19 @@ $html = '
     }
     .cat-title {
         font-weight: bold;
-        padding-top: 5px;
+        padding-top: 3px;
         padding-bottom: 0px;
     }
     .signature-area {
-        margin-top: 15px;
+        margin-top: 4px;
         width: 100%;
         page-break-inside: avoid;
     }
     .sig-box {
         text-align: center;
-        font-size: 11pt;
+        font-size: 9.5pt;
         font-weight: bold;
-        line-height: 1.5;
+        line-height: 1.35;
     }
 </style>
 ';
@@ -203,9 +203,9 @@ foreach ($grouped_results as $cat => $items) {
 }
 
 $html .= '<tr>';
-$html .= '<td class="text-right" style="font-weight:bold; padding-top:10px;">รวมคะแนนทั้งสิ้น:</td>';
-$html .= '<td class="text-center" style="font-weight:bold; padding-top:10px;">' . $total_max . '</td>';
-$html .= '<td class="text-center" style="font-weight:bold; padding-top:10px;">' . $total_score . '</td>';
+$html .= '<td class="text-right" style="font-weight:bold; padding-top:4px;">รวมคะแนนทั้งสิ้น:</td>';
+$html .= '<td class="text-center" style="font-weight:bold; padding-top:4px;">' . $total_max . '</td>';
+$html .= '<td class="text-center" style="font-weight:bold; padding-top:4px;">' . $total_score . '</td>';
 $html .= '</tr>';
 
 $percent = ($total_max > 0) ? round(($total_score / $total_max) * 100, 2) : 0;
@@ -234,18 +234,18 @@ if (!empty($obs_methods) || !empty($obs_aspects)) {
     $qa_224_list = getQa224Methods();
     $qa_225_list = getQa225Aspects();
 
-    $html .= '<div style="margin-top: 8px; padding: 7px 10px; border: 1px solid #000; font-size: 9.5pt; line-height: 1.45; page-break-inside: avoid;">';
+    $html .= '<div style="margin-top: 4px; padding: 4px 8px; border: 1px solid #000; font-size: 9.5pt; line-height: 1.32; page-break-inside: avoid;">';
     if (!empty($obs_methods)) {
         $m_parts = [];
         foreach ($qa_224_list as $mno => $mlabel) {
             $ic = in_array($mno, $obs_methods, true) ? $box_checked : $box_empty;
             $m_parts[] = $ic . ' ' . htmlspecialchars($mlabel);
         }
-        $html .= '<div style="margin-bottom: 4px; font-size: 9.5pt; line-height: 1.45;"><strong>เทคนิควิธีการสอนที่หลากหลาย (ตัวชี้วัด 2.2.4) :</strong><br>'
-               . implode('&nbsp;&nbsp;&nbsp;', $m_parts) . '</div>';
+        $html .= '<div style="margin-bottom: 2px; font-size: 9.5pt; line-height: 1.32;"><strong>เทคนิควิธีการสอนที่หลากหลาย :</strong> '
+               . implode('&nbsp;&nbsp;', $m_parts) . '</div>';
     }
     if (!empty($obs_aspects)) {
-        $html .= '<div style="font-size: 9.5pt; line-height: 1.45;"><strong>การบริหารจัดการชั้นเรียนที่เหมาะสม 5 ด้าน (ตัวชี้วัด 2.2.5) :</strong><br>';
+        $html .= '<div style="font-size: 9.5pt; line-height: 1.32;"><strong>การบริหารจัดการชั้นเรียนที่เหมาะสม 5 ด้าน :</strong><br>';
         foreach ($qa_225_list as $ano => $ainfo) {
             $ic = in_array($ano, $obs_aspects, true) ? $box_checked : $box_empty;
             $html .= $ic . ' ' . htmlspecialchars($ainfo['short'] . ' ' . $ainfo['full']) . '<br>';
@@ -260,17 +260,17 @@ $html .= '<table class="signature-area"><tr>';
 
 // Left: Teacher
 $html .= '<td style="width: 50%; vertical-align: top;" class="sig-box">';
-$html .= '<table style="width: 100%; border: none; margin-top: 20px;">';
+$html .= '<table style="width: 100%; border: none; margin-top: 4px;">';
 $html .= '<tr>';
-$html .= '<td style="width: 25%; height: 55px; text-align: right; vertical-align: bottom; border: none; padding: 0 5px 4px 0; font-size: 11pt; font-weight: normal;">(ลงชื่อ)</td>';
-$html .= '<td style="width: 75%; height: 55px; text-align: center; vertical-align: bottom; border: none; padding: 0 0 4px 0; font-size: 11pt; font-weight: normal;">';
+$html .= '<td style="width: 25%; height: 42px; text-align: right; vertical-align: bottom; border: none; padding: 0 5px 3px 0; font-size: 9.5pt; font-weight: normal;">(ลงชื่อ)</td>';
+$html .= '<td style="width: 75%; height: 42px; text-align: center; vertical-align: bottom; border: none; padding: 0 0 3px 0; font-size: 9.5pt; font-weight: normal;">';
 
 $teacher_sig = $supervision['teacher_signature_path'] ?? '';
 $t_sig_local = !empty($teacher_sig) ? __DIR__ . '/..' . str_replace('/nited', '', $teacher_sig) : '';
 $t_sig_local = !empty($t_sig_local) ? getCleanSignaturePath($t_sig_local) : '';
 
 if (!empty($t_sig_local) && file_exists($t_sig_local)) {
-    $html .= '<img src="' . $t_sig_local . '" style="max-height: 50px; max-width: 150px;">';
+    $html .= '<img src="' . $t_sig_local . '" style="max-height: 38px; max-width: 130px;">';
 } else {
     $html .= '...................................................';
 }
@@ -279,11 +279,11 @@ $html .= '</td>';
 $html .= '</tr>';
 $html .= '<tr>';
 $html .= '<td style="border: none; padding: 0;"></td>';
-$html .= '<td style="text-align: center; vertical-align: top; border: none; padding: 2px 0 0 0; font-size: 11pt; font-weight: normal;">';
+$html .= '<td style="text-align: center; vertical-align: top; border: none; padding: 2px 0 0 0; font-size: 9.5pt; font-weight: normal;">';
 $html .= '(' . $teacher_name . ')<br>';
 $html .= 'ครูผู้สอน / ผู้รับการนิเทศ<br>';
 if (!empty($supervision['teacher_signed_at'])) {
-    $html .= '<span style="font-size: 9pt; color: #555;">วันที่รับทราบ: ' . date('d/m/Y', strtotime($supervision['teacher_signed_at'])) . '</span>';
+    $html .= '<span style="font-size: 8.5pt; color: #555;">วันที่รับทราบ: ' . date('d/m/Y', strtotime($supervision['teacher_signed_at'])) . '</span>';
 }
 $html .= '</td>';
 $html .= '</tr>';
@@ -292,13 +292,13 @@ $html .= '</td>';
 
 // Right: Supervisor
 $html .= '<td style="width: 50%; vertical-align: top;" class="sig-box">';
-$html .= '<table style="width: 100%; border: none; margin-top: 20px;">';
+$html .= '<table style="width: 100%; border: none; margin-top: 4px;">';
 $html .= '<tr>';
-$html .= '<td style="width: 25%; height: 55px; text-align: right; vertical-align: bottom; border: none; padding: 0 5px 4px 0; font-size: 11pt; font-weight: normal;">(ลงชื่อ)</td>';
-$html .= '<td style="width: 75%; height: 55px; text-align: center; vertical-align: bottom; border: none; padding: 0 0 4px 0; font-size: 11pt; font-weight: normal;">';
+$html .= '<td style="width: 25%; height: 42px; text-align: right; vertical-align: bottom; border: none; padding: 0 5px 3px 0; font-size: 9.5pt; font-weight: normal;">(ลงชื่อ)</td>';
+$html .= '<td style="width: 75%; height: 42px; text-align: center; vertical-align: bottom; border: none; padding: 0 0 3px 0; font-size: 9.5pt; font-weight: normal;">';
 if (!empty($sig_local) && file_exists($sig_local)) {
     $sig_local = getCleanSignaturePath($sig_local);
-    $html .= '<img src="' . $sig_local . '" style="max-height: 50px; max-width: 150px;">';
+    $html .= '<img src="' . $sig_local . '" style="max-height: 38px; max-width: 130px;">';
 } else {
     $html .= '...................................................';
 }
@@ -306,7 +306,7 @@ $html .= '</td>';
 $html .= '</tr>';
 $html .= '<tr>';
 $html .= '<td style="border: none; padding: 0;"></td>';
-$html .= '<td style="text-align: center; vertical-align: top; border: none; padding: 2px 0 0 0; font-size: 11pt; font-weight: normal;">';
+$html .= '<td style="text-align: center; vertical-align: top; border: none; padding: 2px 0 0 0; font-size: 9.5pt; font-weight: normal;">';
 $html .= '(' . $supervisor_name . ')<br>';
 $html .= 'กรรมการนิเทศ';
 $html .= '</td>';
@@ -374,12 +374,12 @@ try {
             ]
         ],
         'default_font' => 'sarabun',
-        'default_font_size' => 11,
+        'default_font_size' => 9.5,
         'format' => 'A4',
-        'margin_left' => 25,
-        'margin_right' => 18,
-        'margin_top' => 15,
-        'margin_bottom' => 15,
+        'margin_left' => 18,
+        'margin_right' => 15,
+        'margin_top' => 8,
+        'margin_bottom' => 8,
         // Set tempDir to our uploads folder which is guaranteed to be 777 writable
         'tempDir' => __DIR__ . '/../uploads'
     ]);
