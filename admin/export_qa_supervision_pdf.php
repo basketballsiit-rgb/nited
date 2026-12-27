@@ -499,14 +499,17 @@ if ($type === 'department') {
     $html .= '<div class="report-title">' . $cfg['title_short'] . '<br>ในภาพรวมของสถานศึกษา ภาคเรียนที่ ' . $term . ' ปีการศึกษา ' . $year . '</div>';
     $html .= '<div class="report-dots">' . $dotted_sep . '</div>';
 
+    $th_num = implode('<br>', array_map('thaiWrapForMpdf', explode('<br>', $cfg['formula_num'])));
+    $th_lbl = implode('<br>', array_map('thaiWrapForMpdf', explode('<br>', $cfg['formula_label'])));
+
     $html .= '<table class="qa-table" autosize="1">
         <thead>
             <tr>
-                <th style="width: 18%;">จำนวนครูผู้สอนทั้งหมด</th>
-                <th style="width: 24%;">' . $cfg['formula_num'] . '</th>
-                <th style="width: 24%;">' . $cfg['formula_label'] . '</th>
-                <th style="width: 17%;">ค่าเป้าหมายของ<br>สถานศึกษา<br>(ร้อยละ)</th>
-                <th style="width: 17%;">ค่าเป้าหมายกลาง<br>(ร้อยละ)</th>
+                <th style="width: 16%;">' . thaiWrapForMpdf('จำนวนครูผู้สอนทั้งหมด') . '</th>
+                <th style="width: 26%;">' . $th_num . '</th>
+                <th style="width: 26%;">' . $th_lbl . '</th>
+                <th style="width: 16%;">ค่าเป้าหมายของ<br>สถานศึกษา<br>(ร้อยละ)</th>
+                <th style="width: 16%;">ค่าเป้าหมายกลาง<br>(ร้อยละ)</th>
             </tr>
         </thead>
         <tbody>
@@ -520,7 +523,7 @@ if ($type === 'department') {
         </tbody>
     </table>';
 
-    $html .= '<div class="note-section"><strong>หมายเหตุ :</strong> การคำนวณ' . strip_tags(str_replace('<br>', '', $cfg['formula_label'])) . '</div>';
+    $html .= '<div class="note-section"><strong>หมายเหตุ :</strong> ' . thaiWrapForMpdf('การคำนวณ' . strip_tags(str_replace('<br>', '', $cfg['formula_label']))) . '</div>';
 
     $html .= '<table class="formula-table">
         <tr>
