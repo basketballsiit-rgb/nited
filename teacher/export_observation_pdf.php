@@ -229,23 +229,23 @@ if (!empty($supervision['qa_classroom_aspects'])) {
 }
 
 if (!empty($obs_methods) || !empty($obs_aspects)) {
-    $box_checked = '<span style="font-family: dejavusans; font-size: 10pt;">&#9745;</span>';
-    $box_empty   = '<span style="font-family: dejavusans; font-size: 10pt;">&#9744;</span>';
+    $box_checked = '<span style="font-family: dejavusans; font-size: 8.5pt;">&#9745;</span>';
+    $box_empty   = '<span style="font-family: dejavusans; font-size: 8.5pt;">&#9744;</span>';
     $qa_224_list = getQa224Methods();
     $qa_225_list = getQa225Aspects();
 
-    $html .= '<div style="margin-top: 8px; padding: 8px 10px; border: 1px solid #000; font-size: 11pt; line-height: 1.45; page-break-inside: avoid;">';
+    $html .= '<div style="margin-top: 8px; padding: 7px 10px; border: 1px solid #000; font-size: 9.5pt; line-height: 1.45; page-break-inside: avoid;">';
     if (!empty($obs_methods)) {
         $m_parts = [];
         foreach ($qa_224_list as $mno => $mlabel) {
             $ic = in_array($mno, $obs_methods, true) ? $box_checked : $box_empty;
             $m_parts[] = $ic . ' ' . htmlspecialchars($mlabel);
         }
-        $html .= '<div style="margin-bottom: 5px;"><strong>เทคนิควิธีการสอนที่หลากหลาย (ตัวชี้วัด 2.2.4) :</strong><br>'
+        $html .= '<div style="margin-bottom: 4px; font-size: 9.5pt; line-height: 1.45;"><strong>เทคนิควิธีการสอนที่หลากหลาย (ตัวชี้วัด 2.2.4) :</strong><br>'
                . implode('&nbsp;&nbsp;&nbsp;', $m_parts) . '</div>';
     }
     if (!empty($obs_aspects)) {
-        $html .= '<div><strong>การบริหารจัดการชั้นเรียนที่เหมาะสม 5 ด้าน (ตัวชี้วัด 2.2.5) :</strong><br>';
+        $html .= '<div style="font-size: 9.5pt; line-height: 1.45;"><strong>การบริหารจัดการชั้นเรียนที่เหมาะสม 5 ด้าน (ตัวชี้วัด 2.2.5) :</strong><br>';
         foreach ($qa_225_list as $ano => $ainfo) {
             $ic = in_array($ano, $obs_aspects, true) ? $box_checked : $box_empty;
             $html .= $ic . ' ' . htmlspecialchars($ainfo['short'] . ' ' . $ainfo['full']) . '<br>';
