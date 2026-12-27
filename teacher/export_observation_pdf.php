@@ -9,6 +9,8 @@ if ($_SESSION['role'] !== 'teacher' && $_SESSION['role'] !== 'supervisor' && $_S
 }
 require_once __DIR__ . '/../config/db.php';
 require_once __DIR__ . '/../includes/executive_helper.php';
+require_once __DIR__ . '/../includes/qa_report_helper.php';
+ensureQa221Tables($pdo);
 require_once __DIR__ . '/../includes/signature_helper.php';
 
 // Check if vendor folder exists
@@ -194,7 +196,7 @@ foreach ($grouped_results as $cat => $items) {
         
         if (!empty($item['comment'])) {
             $html .= '<tr>';
-            $html .= '<td colspan="3" style="padding-left: 30px; color: #555; font-size: 14pt;">หมายเหตุ: ' . htmlspecialchars($item['comment']) . '</td>';
+            $html .= '<td colspan="3" style="padding-left: 30px; color: #555; font-size: 11pt;">หมายเหตุ: ' . htmlspecialchars($item['comment']) . '</td>';
             $html .= '</tr>';
         }
     }
@@ -213,6 +215,45 @@ $html .= '<td colspan="2" class="text-center" style="font-weight:bold;">' . $per
 $html .= '</tr>';
 
 $html .= '</tbody></table>';
+
+// QA 2.2.4 & 2.2.5 Details (if recorded)
+$obs_methods = [];
+if (!empty($supervision['qa_teaching_methods'])) {
+    $dec = json_decode($supervision['qa_teaching_methods'], true);
+    if (is_array($dec)) $obs_methods = array_map('intval', $dec);
+}
+$obs_aspects = [];
+if (!empty($supervision['qa_classroom_aspects'])) {
+    $dec = json_decode($supervision['qa_classroom_aspects'], true);
+    if (is_array($dec)) $obs_aspects = array_map('intval', $dec);
+}
+
+if (!empty($obs_methods) || !empty($obs_aspects)) {
+    $box_checked = '<span style="font-family: dejavusans; font-size: 10pt;">&#9745;</span>';
+    $box_empty   = '<span style="font-family: dejavusans; font-size: 10pt;">&#9744;</span>';
+    $qa_224_list = getQa224Methods();
+    $qa_225_list = getQa225Aspects();
+
+    $html .= '<div style="margin-top: 8px; padding: 8px 10px; border: 1px solid #000; font-size: 11pt; line-height: 1.45; page-break-inside: avoid;">';
+    if (!empty($obs_methods)) {
+        $m_parts = [];
+        foreach ($qa_224_list as $mno => $mlabel) {
+            $ic = in_array($mno, $obs_methods, true) ? $box_checked : $box_empty;
+            $m_parts[] = $ic . ' ' . htmlspecialchars($mlabel);
+        }
+        $html .= '<div style="margin-bottom: 5px;"><strong>เทคนิควิธีการสอนที่หลากหลาย (ตัวชี้วัด 2.2.4) :</strong><br>'
+               . implode('&nbsp;&nbsp;&nbsp;', $m_parts) . '</div>';
+    }
+    if (!empty($obs_aspects)) {
+        $html .= '<div><strong>การบริหารจัดการชั้นเรียนที่เหมาะสม 5 ด้าน (ตัวชี้วัด 2.2.5) :</strong><br>';
+        foreach ($qa_225_list as $ano => $ainfo) {
+            $ic = in_array($ano, $obs_aspects, true) ? $box_checked : $box_empty;
+            $html .= $ic . ' ' . htmlspecialchars($ainfo['short'] . ' ' . $ainfo['full']) . '<br>';
+        }
+        $html .= '</div>';
+    }
+    $html .= '</div>';
+}
 
 // Signature
 $html .= '<table class="signature-area"><tr>';

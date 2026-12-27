@@ -129,6 +129,32 @@ function ensureQa221Tables($pdo) {
         $pdo->prepare("INSERT INTO qa_report_settings (setting_key, setting_value) VALUES ('lp_rubric_2567_installed', '1') ON DUPLICATE KEY UPDATE setting_value = '1'")->execute();
         $pdo->prepare("INSERT INTO qa_report_settings (setting_key, setting_value) VALUES ('qa_221_missing_seeded', '1') ON DUPLICATE KEY UPDATE setting_value = '1'")->execute();
     }
+
+    // 6. One-time backfill for Term 1/2569 completed supervisions:
+    //    2.2.4 teaching methods = [1,2,3,4], 2.2.5 classroom aspects = [1,2,3,4,5] (only where currently NULL/empty)
+    $bf_flag = $pdo->query("SELECT setting_value FROM qa_report_settings WHERE setting_key = 'qa_phase3_backfill_1_2569'")->fetchColumn();
+    if ($bf_flag !== '1') {
+        $stmt_y = $pdo->query("SELECT id FROM academic_years WHERE CAST(term AS CHAR) = '1' AND CAST(year AS CHAR) = '2569'");
+        $y_ids = $stmt_y->fetchAll(PDO::FETCH_COLUMN);
+        if (!empty($y_ids)) {
+            $in = implode(',', array_map('intval', $y_ids));
+            $pdo->exec("
+                UPDATE supervisions
+                SET qa_teaching_methods = '[1,2,3,4]'
+                WHERE academic_year_id IN ($in)
+                  AND status = 'completed'
+                  AND (qa_teaching_methods IS NULL OR TRIM(qa_teaching_methods) = '')
+            ");
+            $pdo->exec("
+                UPDATE supervisions
+                SET qa_classroom_aspects = '[1,2,3,4,5]'
+                WHERE academic_year_id IN ($in)
+                  AND status = 'completed'
+                  AND (qa_classroom_aspects IS NULL OR TRIM(qa_classroom_aspects) = '')
+            ");
+        }
+        $pdo->prepare("INSERT INTO qa_report_settings (setting_key, setting_value) VALUES ('qa_phase3_backfill_1_2569', '1') ON DUPLICATE KEY UPDATE setting_value = '1'")->execute();
+    }
 }
 
 /**
