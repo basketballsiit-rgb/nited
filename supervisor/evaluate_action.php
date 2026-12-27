@@ -6,6 +6,8 @@ if ($_SESSION['role'] !== 'supervisor' && $_SESSION['role'] !== 'executive' && $
     exit;
 }
 require_once __DIR__ . '/../config/db.php';
+require_once __DIR__ . '/../includes/qa_report_helper.php';
+ensureQa221Tables($pdo);
 require_once __DIR__ . '/../includes/signature_helper.php';
 require_once __DIR__ . '/../includes/notification_helper.php';
 
@@ -132,8 +134,17 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             }
         }
 
+        $qa_methods_arr = isset($_POST['qa_teaching_methods']) && is_array($_POST['qa_teaching_methods'])
+            ? array_values(array_unique(array_map('intval', $_POST['qa_teaching_methods'])))
+            : [];
+        $qa_aspects_arr = isset($_POST['qa_classroom_aspects']) && is_array($_POST['qa_classroom_aspects'])
+            ? array_values(array_unique(array_map('intval', $_POST['qa_classroom_aspects'])))
+            : [];
+        $qa_methods_json = !empty($qa_methods_arr) ? json_encode($qa_methods_arr) : null;
+        $qa_aspects_json = !empty($qa_aspects_arr) ? json_encode($qa_aspects_arr) : null;
+
         $update_time_sql = "";
-        $update_params = [$photo_path_1, $photo_path_2, $signature_path];
+        $update_params = [$photo_path_1, $photo_path_2, $signature_path, $qa_methods_json, $qa_aspects_json];
 
         if (!empty($_POST['scheduled_date_only']) && !empty($_POST['scheduled_time_only']) && !empty($_POST['end_time_only'])) {
             $new_start = $_POST['scheduled_date_only'] . ' ' . $_POST['scheduled_time_only'] . ':00';
@@ -145,7 +156,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
         $update_params[] = $supervision_id;
 
-        $stmt = $pdo->prepare("UPDATE supervisions SET status = 'completed', photo_path = ?, photo_path_2 = ?, signature_path = ? {$update_time_sql} WHERE id = ?");
+        $stmt = $pdo->prepare("UPDATE supervisions SET status = 'completed', photo_path = ?, photo_path_2 = ?, signature_path = ?, qa_teaching_methods = ?, qa_classroom_aspects = ? {$update_time_sql} WHERE id = ?");
         $stmt->execute($update_params);
 
         $pdo->commit();

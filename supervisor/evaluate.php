@@ -6,6 +6,8 @@ if ($_SESSION['role'] !== 'supervisor' && $_SESSION['role'] !== 'executive' && $
     exit;
 }
 require_once __DIR__ . '/../config/db.php';
+require_once __DIR__ . '/../includes/qa_report_helper.php';
+ensureQa221Tables($pdo);
 require_once __DIR__ . '/../includes/header.php';
 
 $supervisor_id = $_SESSION['user_id'];
@@ -163,6 +165,56 @@ if ($supervision['status'] === 'completed') {
         <?php if (empty($categories)): ?>
             <p style="text-align: center; color: #888;">ไม่พบหัวข้อการประเมินในระบบ กรุณาติดต่อผู้ดูแลระบบ</p>
         <?php else: ?>
+            <?php
+            $qa_224_methods = getQa224Methods();
+            $qa_225_aspects = getQa225Aspects();
+            $saved_methods = [];
+            if (!empty($supervision['qa_teaching_methods'])) {
+                $dec = json_decode($supervision['qa_teaching_methods'], true);
+                if (is_array($dec)) $saved_methods = array_map('intval', $dec);
+            }
+            $saved_aspects = [];
+            if (!empty($supervision['qa_classroom_aspects'])) {
+                $dec = json_decode($supervision['qa_classroom_aspects'], true);
+                if (is_array($dec)) $saved_aspects = array_map('intval', $dec);
+            }
+            ?>
+            <!-- QA 2.2.4: Diverse Teaching Methods -->
+            <div style="margin-bottom: 24px; background: #f8fafc; border: 1px solid #e2e8f0; border-left: 4px solid #4f46e5; border-radius: 8px; padding: 15px;">
+                <h4 style="margin: 0 0 8px 0; color: #1e293b;">
+                    <i class="fas fa-chalkboard-teacher" style="color: #4f46e5;"></i> ข้อมูลประกอบงานประกันคุณภาพ — ตัวชี้วัด 2.2.4 เทคนิควิธีการสอนที่หลากหลาย
+                </h4>
+                <div style="font-size: 13px; color: #64748b; margin-bottom: 10px;">เลือกเทคนิควิธีการสอนที่ครูผู้สอนใช้จริงในการจัดการเรียนการสอนครั้งนี้ (เลือกได้มากกว่า 1 ข้อ; ใช้ตั้งแต่ 2 วิธีขึ้นไปถือว่ามีความหลากหลาย)</div>
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px;">
+                    <?php foreach ($qa_224_methods as $mno => $mlabel): ?>
+                        <label style="display: flex; align-items: center; gap: 8px; background: #fff; border: 1px solid #cbd5e1; padding: 8px 12px; border-radius: 6px; cursor: pointer; font-size: 14px;">
+                            <input type="checkbox" name="qa_teaching_methods[]" value="<?php echo $mno; ?>" style="transform: scale(1.2); cursor: pointer;" <?php echo in_array($mno, $saved_methods, true) ? 'checked' : ''; ?>>
+                            <span><?php echo htmlspecialchars($mlabel); ?></span>
+                        </label>
+                    <?php endforeach; ?>
+                </div>
+            </div>
+
+            <!-- QA 2.2.5: Classroom Management (5 Aspects) -->
+            <div style="margin-bottom: 28px; background: #f8fafc; border: 1px solid #e2e8f0; border-left: 4px solid #0d9488; border-radius: 8px; padding: 15px;">
+                <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 8px;">
+                    <h4 style="margin: 0; color: #1e293b;">
+                        <i class="fas fa-users-cog" style="color: #0d9488;"></i> ข้อมูลประกอบงานประกันคุณภาพ — ตัวชี้วัด 2.2.5 การบริหารจัดการชั้นเรียนที่เหมาะสม (5 ด้าน)
+                    </h4>
+                    <button type="button" onclick="document.querySelectorAll('input[name=\'qa_classroom_aspects[]\']').forEach(c => c.checked = true);" style="font-size: 12px; padding: 4px 10px; border: 1px solid #0d9488; background: #ccfbf1; color: #115e59; border-radius: 5px; cursor: pointer; font-weight: bold;">
+                        <i class="fas fa-check-double"></i> ติ๊กครบทั้ง 5 ด้าน
+                    </button>
+                </div>
+                <div style="display: flex; flex-direction: column; gap: 8px;">
+                    <?php foreach ($qa_225_aspects as $ano => $ainfo): ?>
+                        <label style="display: flex; align-items: center; gap: 10px; background: #fff; border: 1px solid #cbd5e1; padding: 8px 12px; border-radius: 6px; cursor: pointer; font-size: 14px;">
+                            <input type="checkbox" name="qa_classroom_aspects[]" value="<?php echo $ano; ?>" style="transform: scale(1.2); cursor: pointer;" <?php echo in_array($ano, $saved_aspects, true) ? 'checked' : ''; ?>>
+                            <span><strong><?php echo htmlspecialchars($ainfo['short']); ?>:</strong> <?php echo htmlspecialchars($ainfo['full']); ?></span>
+                        </label>
+                    <?php endforeach; ?>
+                </div>
+            </div>
+
             <div style="margin-bottom: 30px;">
                 <h4 style="color: #E94057; margin-bottom: 15px; border-left: 4px solid #F27121; padding-left: 10px;">
                     ภาพถ่ายประกอบการนิเทศ (ถ้ามี - รองรับสูงสุด 2 ภาพ)

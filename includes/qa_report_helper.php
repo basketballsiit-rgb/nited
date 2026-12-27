@@ -59,6 +59,16 @@ function ensureQa221Tables($pdo) {
         $pdo->exec("ALTER TABLE lesson_plan_results ADD COLUMN checked_subitems TEXT NULL AFTER comment");
     }
 
+    // 1c. Add QA 2.2.4 (teaching methods) & 2.2.5 (classroom management aspects) columns to supervisions if missing
+    $col_tm = $pdo->query("SHOW COLUMNS FROM supervisions LIKE 'qa_teaching_methods'")->fetch();
+    if (!$col_tm) {
+        $pdo->exec("ALTER TABLE supervisions ADD COLUMN qa_teaching_methods TEXT NULL");
+    }
+    $col_cm = $pdo->query("SHOW COLUMNS FROM supervisions LIKE 'qa_classroom_aspects'")->fetch();
+    if (!$col_cm) {
+        $pdo->exec("ALTER TABLE supervisions ADD COLUMN qa_classroom_aspects TEXT NULL");
+    }
+
     // 2. Teacher teaching load per academic year (total subjects taught)
     $pdo->exec("
         CREATE TABLE IF NOT EXISTS teacher_teaching_loads (
@@ -94,6 +104,9 @@ function ensureQa221Tables($pdo) {
         'curriculum_head_name' => '',
         'school_target_percent' => '80',
         'policy_mode' => 'per_subject', // 'per_subject' or 'one_plan_covers_all'
+        'policy_mode_222' => 'per_subject', // 'per_subject' or 'one_sup_covers_all'
+        'policy_mode_224' => 'per_subject',
+        'policy_mode_225' => 'per_subject',
     ];
     $stmt = $pdo->prepare("INSERT IGNORE INTO qa_report_settings (setting_key, setting_value) VALUES (?, ?)");
     foreach ($defaults as $k => $v) {
@@ -552,6 +565,9 @@ function getQaReportSettings($pdo) {
         'curriculum_head_name' => '',
         'school_target_percent' => '80',
         'policy_mode' => 'per_subject',
+        'policy_mode_222' => 'per_subject',
+        'policy_mode_224' => 'per_subject',
+        'policy_mode_225' => 'per_subject',
     ];
     $stmt = $pdo->query("SELECT setting_key, setting_value FROM qa_report_settings");
     while ($row = $stmt->fetch()) {
@@ -929,6 +945,262 @@ function formatRubricTopicHtml($text, $for_pdf = false) {
         $out[] = $esc;
     }
     return implode('<br>', $out);
+}
+
+/**
+ * Official 6 teaching methods for QA indicator 2.2.4 (2569 Manual, page 212).
+ */
+function getQa224Methods() {
+    return [
+        1 => 'บรรยาย',
+        2 => 'สาธิต/ทดลอง',
+        3 => 'ฝึกปฏิบัติงานจริง',
+        4 => 'กิจกรรมกลุ่ม',
+        5 => 'สืบค้นด้วยตนเอง',
+        6 => 'อื่น ๆ',
+    ];
+}
+
+/**
+ * Official 5 classroom management aspects for QA indicator 2.2.5 (2569 Manual, page 222).
+ */
+function getQa225Aspects() {
+    return [
+        1 => [
+            'no' => 1,
+            'short' => 'ด้านที่ 1',
+            'full' => 'ด้านการจัดทำข้อมูลผู้เรียนรายบุคคล',
+        ],
+        2 => [
+            'no' => 2,
+            'short' => 'ด้านที่ 2',
+            'full' => 'ด้านการจัดทำข้อมูลสารสนเทศประจำชั้นเรียนและรายวิชาเป็นปัจจุบัน',
+        ],
+        3 => [
+            'no' => 3,
+            'short' => 'ด้านที่ 3',
+            'full' => 'ด้านการใช้เทคนิควิธีการบริหารจัดการชั้นเรียนให้มีบรรยากาศที่เอื้อต่อการเรียนรู้',
+        ],
+        4 => [
+            'no' => 4,
+            'short' => 'ด้านที่ 4',
+            'full' => 'ด้านการเสริมแรงให้ผู้เรียนมีความมุ่งมั่นตั้งใจในการเรียน',
+        ],
+        5 => [
+            'no' => 5,
+            'short' => 'ด้านที่ 5',
+            'full' => 'ด้านการดูแลช่วยเหลือผู้เรียนเป็นรายบุคคล',
+        ],
+    ];
+}
+
+/**
+ * Compute QA 2.2.2, 2.2.4, or 2.2.5 data from completed classroom supervisions.
+ */
+function computeQaSupervisionData($pdo, $academic_year_id, $indicator = '222', $department_filter = '') {
+    ensureQa221Tables($pdo);
+
+    $report_settings = getQaReportSettings($pdo);
+    $policy_key = 'policy_mode_' . $indicator;
+    $policy_mode = $report_settings[$policy_key] ?? 'per_subject';
+
+    // 1. Load teachers & supervisors
+    $sql_users = "SELECT id, name, department, role FROM users WHERE role IN ('teacher', 'supervisor')";
+    $params_users = [];
+    if ($department_filter !== '') {
+        $sql_users .= " AND department = ?";
+        $params_users[] = $department_filter;
+    }
+    $sql_users .= " ORDER BY COALESCE(NULLIF(department, ''), 'ไม่ระบุสาขาวิชา') ASC, name ASC";
+    $stmt_u = $pdo->prepare($sql_users);
+    $stmt_u->execute($params_users);
+    $teachers = $stmt_u->fetchAll();
+
+    // 2. Load teaching loads (shared with 2.2.1)
+    $loads = [];
+    $other_subjects_map = [];
+    $stmt_l = $pdo->prepare("SELECT teacher_id, total_subjects, other_subjects FROM teacher_teaching_loads WHERE academic_year_id = ?");
+    $stmt_l->execute([$academic_year_id]);
+    while ($row = $stmt_l->fetch()) {
+        $loads[$row['teacher_id']] = (int)$row['total_subjects'];
+        $other_subjects_map[$row['teacher_id']] = (string)($row['other_subjects'] ?? '');
+    }
+
+    // 3. Load completed supervisions for academic_year_id
+    $stmt_s = $pdo->prepare("
+        SELECT id, teacher_id, subject_code, subject_name, level, scheduled_date, qa_teaching_methods, qa_classroom_aspects
+        FROM supervisions
+        WHERE academic_year_id = ? AND status = 'completed'
+        ORDER BY subject_code ASC, id ASC
+    ");
+    $stmt_s->execute([$academic_year_id]);
+    $sups = $stmt_s->fetchAll();
+
+    // Group completed supervisions by teacher_id and deduplicate by subject_code
+    $sups_by_teacher = [];
+    foreach ($sups as $s) {
+        $tid = (int)$s['teacher_id'];
+        $scode = trim((string)$s['subject_code']);
+        $key = ($scode !== '') ? $scode : ('id_' . $s['id']);
+
+        $methods = [];
+        if (!empty($s['qa_teaching_methods'])) {
+            $dec = json_decode($s['qa_teaching_methods'], true);
+            if (is_array($dec)) $methods = array_values(array_unique(array_map('intval', $dec)));
+        }
+        $aspects = [];
+        if (!empty($s['qa_classroom_aspects'])) {
+            $dec = json_decode($s['qa_classroom_aspects'], true);
+            if (is_array($dec)) $aspects = array_values(array_unique(array_map('intval', $dec)));
+        }
+
+        if (!isset($sups_by_teacher[$tid][$key])) {
+            $sups_by_teacher[$tid][$key] = [
+                'id' => (int)$s['id'],
+                'subject_code' => $scode,
+                'subject_name' => (string)$s['subject_name'],
+                'methods' => $methods,
+                'aspects' => $aspects,
+                'is_policy_covered' => false,
+            ];
+        } else {
+            // Merge methods/aspects if same subject was supervised multiple times
+            $sups_by_teacher[$tid][$key]['methods'] = array_values(array_unique(array_merge($sups_by_teacher[$tid][$key]['methods'], $methods)));
+            $sups_by_teacher[$tid][$key]['aspects'] = array_values(array_unique(array_merge($sups_by_teacher[$tid][$key]['aspects'], $aspects)));
+        }
+    }
+
+    // 4. Assemble per-department & college stats
+    $departments = [];
+    $college_total_teachers = 0;
+    $college_qualified_teachers = 0;
+
+    foreach ($teachers as $t) {
+        $dept_name = trim((string)($t['department'] ?? ''));
+        if ($dept_name === '') $dept_name = 'ไม่ระบุสาขาวิชา';
+
+        if (!isset($departments[$dept_name])) {
+            $departments[$dept_name] = [
+                'department' => $dept_name,
+                'teachers' => [],
+                'total_teachers' => 0,
+                'qualified_teachers' => 0,
+                'total_subjects_sum' => 0,
+                'passed_subjects_sum' => 0,
+                'percent_teachers' => 0.0,
+                'percent_subjects' => 0.0,
+            ];
+        }
+
+        $t_sups = isset($sups_by_teacher[$t['id']]) ? array_values($sups_by_teacher[$t['id']]) : [];
+        $actual_passed_count = 0;
+        $first_passed_sup = null;
+
+        foreach ($t_sups as &$sp) {
+            if ($indicator === '222') {
+                // Any completed supervision means the lesson plan was used in actual teaching
+                $sp['passed'] = true;
+            } elseif ($indicator === '224') {
+                // Diverse teaching methods: >= 2 distinct teaching methods used
+                $sp['passed'] = (count($sp['methods']) >= 2);
+            } else {
+                // 225: Classroom management complete in all 5 aspects
+                $sp['passed'] = (count(array_intersect([1, 2, 3, 4, 5], $sp['aspects'])) === 5);
+            }
+            if ($sp['passed']) {
+                $actual_passed_count++;
+                if ($first_passed_sup === null) {
+                    $first_passed_sup = $sp;
+                }
+            }
+        }
+        unset($sp);
+
+        $configured_subjects = $loads[$t['id']] ?? 0;
+        $total_subjects = $configured_subjects > 0 ? $configured_subjects : count($t_sups);
+        if ($actual_passed_count > $total_subjects) {
+            $total_subjects = $actual_passed_count;
+        }
+
+        $display_sups = $t_sups;
+        $passed_count = $actual_passed_count;
+        $is_policy_applied = false;
+
+        // Policy Mode: 1 passing supervised subject covers all total_subjects taught
+        if ($policy_mode === 'one_sup_covers_all' && $first_passed_sup !== null && $total_subjects > $actual_passed_count) {
+            $passed_count = $total_subjects;
+            $is_policy_applied = true;
+
+            $extra_lines = array_values(array_filter(array_map('trim', preg_split('/\r\n|\r|\n/', $other_subjects_map[$t['id']] ?? ''))));
+            $remaining_rows = max(0, $total_subjects - count($t_sups));
+            for ($k = 0; $k < $remaining_rows; $k++) {
+                $extra_label = isset($extra_lines[$k])
+                    ? $extra_lines[$k]
+                    : ('รายวิชาที่สอนเพิ่มเติม (วิชาที่ ' . (count($t_sups) + $k + 1) . ' - เทียบผลจากการนิเทศ)');
+                $display_sups[] = [
+                    'id' => 0,
+                    'subject_code' => '',
+                    'subject_name' => $extra_label,
+                    'methods' => $first_passed_sup['methods'],
+                    'aspects' => $first_passed_sup['aspects'],
+                    'passed' => true,
+                    'is_policy_covered' => true,
+                ];
+            }
+        }
+
+        $percent = $total_subjects > 0 ? round(($passed_count / $total_subjects) * 100, 2) : 0.0;
+        $is_qualified = ($total_subjects > 0 && $passed_count >= $total_subjects);
+
+        $departments[$dept_name]['teachers'][] = [
+            'id' => $t['id'],
+            'name' => $t['name'],
+            'department' => $dept_name,
+            'configured_subjects' => $configured_subjects,
+            'total_subjects' => $total_subjects,
+            'supervised_count' => count($t_sups),
+            'actual_passed_count' => $actual_passed_count,
+            'passed_count' => $passed_count,
+            'is_policy_applied' => $is_policy_applied,
+            'percent' => $percent,
+            'is_qualified' => $is_qualified,
+            'supervisions' => $display_sups,
+        ];
+
+        $departments[$dept_name]['total_teachers']++;
+        if ($is_qualified) {
+            $departments[$dept_name]['qualified_teachers']++;
+            $college_qualified_teachers++;
+        }
+        $departments[$dept_name]['total_subjects_sum'] += $total_subjects;
+        $departments[$dept_name]['passed_subjects_sum'] += $passed_count;
+        $college_total_teachers++;
+    }
+
+    foreach ($departments as $dname => &$ddata) {
+        $ddata['percent_teachers'] = $ddata['total_teachers'] > 0
+            ? round(($ddata['qualified_teachers'] / $ddata['total_teachers']) * 100, 2)
+            : 0.0;
+        $ddata['percent_subjects'] = $ddata['total_subjects_sum'] > 0
+            ? round(($ddata['passed_subjects_sum'] / $ddata['total_subjects_sum']) * 100, 2)
+            : 0.0;
+    }
+    unset($ddata);
+
+    $college_percent = $college_total_teachers > 0
+        ? round(($college_qualified_teachers / $college_total_teachers) * 100, 2)
+        : 0.0;
+
+    return [
+        'indicator' => $indicator,
+        'policy_mode' => $policy_mode,
+        'departments' => $departments,
+        'college' => [
+            'total_teachers' => $college_total_teachers,
+            'qualified_teachers' => $college_qualified_teachers,
+            'percent' => $college_percent,
+        ],
+    ];
 }
 
 /**
