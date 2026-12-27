@@ -816,21 +816,23 @@ function computeQa221Data($pdo, $academic_year_id, $department_filter = '') {
 }
 
 /**
- * Insert invisible U+200B (Zero-Width Space) at Thai word boundaries so mPDF
- * wraps Thai text cleanly inside table cells without shrinking the table font.
+ * Insert invisible micro-space break opportunities (<span style="font-size:0.1pt;"> </span>)
+ * at Thai word boundaries so mPDF wraps Thai text cleanly inside table cells WITHOUT
+ * shrinking table font sizes and WITHOUT rendering U+200B missing-glyph boxes in THSarabunNew.
  */
 function thaiWrapForMpdf($text) {
     $text = (string)$text;
     if ($text === '') return '';
 
+    $brk = '<span style="font-size:0.1pt;"> </span>';
+
     if (class_exists('IntlBreakIterator')) {
         $bi = IntlBreakIterator::createWordInstance('th_TH');
         $bi->setText($text);
         $out = '';
-        $prev = 0;
         foreach ($bi->getPartsIterator() as $part) {
-            if ($out !== '' && preg_match('/[\x{0E00}-\x{0E7F}]/u', $part)) {
-                $out .= "\xe2\x80\x8b";
+            if ($out !== '' && preg_match('/^[\x{0E00}-\x{0E7F}]/u', $part) && !preg_match('/\s$/u', $out)) {
+                $out .= $brk;
             }
             $out .= $part;
         }
@@ -838,8 +840,24 @@ function thaiWrapForMpdf($text) {
     }
 
     // Fallback when PHP intl extension is not loaded:
-    // Insert U+200B before Thai base consonants (never before combining vowels/tone marks)
-    return preg_replace('/([\x{0E01}-\x{0E4E}]{4,}?)([\x{0E01}-\x{0E2E}\x{0E40}-\x{0E44}])/u', "$1\xe2\x80\x8b$2", $text);
+    // Insert invisible break points around common Thai words/prefixes (never detaching vowels/tone marks)
+    $keywords = [
+        'กิจกรรมการเรียนรู้', 'แผนการจัดการเรียนรู้', 'การวัดและประเมินผล', 'จุดประสงค์เชิงพฤติกรรม',
+        'จุดประสงค์การเรียนรู้', 'ผลลัพธ์การเรียนรู้', 'สมรรถนะประจำหน่วย', 'หลักฐานการเรียนรู้',
+        'หน่วยการเรียนรู้', 'การจัดการเรียนรู้', 'การเรียนรู้', 'การปฏิบัติงาน', 'มาตรฐานอาชีพ',
+        'ความสามารถที่คาดหวัง', 'คุณลักษณะอันพึงประสงค์', 'คุณลักษณะที่พึงประสงค์',
+        'ตามสภาพจริง', 'ที่หลากหลาย', 'เป็นสำคัญ', 'อย่างเป็นระบบ', 'ประจำหน่วย', 'รายหน่วย',
+        'ของแต่ละหน่วย', 'สอดคล้อง', 'บูรณาการ', 'คุณธรรม', 'จริยธรรม', 'ค่านิยม',
+        'ผู้เรียน', 'พฤติกรรม', 'เครื่องมือ', 'เทคโนโลยี', 'แหล่งเรียนรู้', 'หลักสูตร',
+        'ประเมินผล', 'สมรรถนะ', 'จุดประสงค์', 'ความสามารถ', 'ปฏิบัติงาน', 'คำอธิบาย',
+        'ครบถ้วน', 'ถูกต้อง', 'ชัดเจน', 'เหมาะสม', 'กำหนด', 'สามารถ', 'ที่นำมาใช้',
+        'และระบุ', 'และมี', 'และตรง', 'โดยผู้เรียน', 'ด้วยวิธีการ', 'ด้วยรูปแบบ', 'ตามหลัก',
+    ];
+    $out = $text;
+    foreach ($keywords as $kw) {
+        $out = str_replace($kw, $brk . $kw . $brk, $out);
+    }
+    return $out;
 }
 
 /**
