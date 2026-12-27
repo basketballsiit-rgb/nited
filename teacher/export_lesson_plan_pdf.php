@@ -235,9 +235,7 @@ foreach ($categories as $cat_idx => $cat) {
     $cat_got = 0;
     $cat_max = 0;
 
-    $html .= '<div class="section-heading">' . htmlspecialchars($cat['title']) . '</div>';
-    $html .= '<table class="rubric-table" autosize="1">
-        <thead>
+    $rubric_thead = '<thead>
             <tr>
                 <th rowspan="2" style="width: 32.5%;">หัวข้อ</th>
                 <th rowspan="2" style="width: 45%;">ตัวชี้วัด</th>
@@ -250,13 +248,19 @@ foreach ($categories as $cat_idx => $cat) {
                 <th style="width: 4.5%;">2</th>
                 <th style="width: 4.5%;">1</th>
             </tr>
-        </thead>
-        <tbody>';
+        </thead>';
+
+    $html .= '<div class="section-heading">' . htmlspecialchars($cat['title']) . '</div>';
+    $html .= '<table class="rubric-table" autosize="1">' . $rubric_thead . '<tbody>';
 
     $in_skipped = false;
     foreach ($items_by_cat[$cid] as $item) {
         if (!empty($item['is_header'])) {
             $is_behavior_2 = (strpos($item['description'], 'แบบที่ 2') !== false);
+            // Move item 5 (แบบที่ 2) cleanly to the next page so its header never orphans at bottom of page 1
+            if ($cat_idx === 0 && $is_behavior_2) {
+                $html .= '</tbody></table><pagebreak /><table class="rubric-table" autosize="1">' . $rubric_thead . '<tbody>';
+            }
             if ($opt_sections_str !== '') {
                 $in_skipped = (!empty($item['is_optional']) && strpos($opt_sections_str, '[' . $item['id'] . ']') !== false);
             } else {
