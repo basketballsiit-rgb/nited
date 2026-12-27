@@ -292,7 +292,7 @@ foreach ($categories as $cat_idx => $cat) {
         }
 
         $html .= '<tr>';
-        $html .= '<td>' . thaiWrapForMpdf(htmlspecialchars($item['description'])) . '</td>';
+        $html .= '<td>' . formatRubricTopicHtml($item['description'], true) . '</td>';
         $html .= '<td>' . $indicator_html . '</td>';
 
         for ($sc = 5; $sc >= 1; $sc--) {

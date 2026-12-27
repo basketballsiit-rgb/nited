@@ -861,6 +861,35 @@ function thaiWrapForMpdf($text) {
 }
 
 /**
+ * Format rubric topic/heading text so numbered sub-items (e.g. 1.1, 1.2, 2.1, 2.2)
+ * appear on clean separate lines matching the original 2567 official form.
+ */
+function formatRubricTopicHtml($text, $for_pdf = false) {
+    $text = trim((string)$text);
+    if ($text === '') return '';
+
+    // 1. Unwrap outer parentheses when they contain numbered sub-items like "(1.1 ..., 1.2 ...)" or "(3.1 ... / 3.2 ...)"
+    $text = preg_replace('/\s*\((\d+\.\d+\s[^()]+(?:\([^)]*\)[^()]*)*)\)\s*$/u', "\n$1", $text);
+
+    // 2. Break before sub-items separated by ", " or " / "
+    $text = preg_replace('/\s*[,\/]\s*(?=\d+\.\d+\s)/u', "\n", $text);
+    $text = preg_replace('/\s*\/\s*(?=\d+\.\s)/u', "\n", $text);
+
+    $lines = preg_split('/\r\n|\r|\n/', $text);
+    $out = [];
+    foreach ($lines as $ln) {
+        $ln = trim($ln);
+        if ($ln === '') continue;
+        $esc = htmlspecialchars($ln);
+        if ($for_pdf) {
+            $esc = thaiWrapForMpdf($esc);
+        }
+        $out[] = $esc;
+    }
+    return implode('<br>', $out);
+}
+
+/**
  * Format Thai date (e.g., 26 ธันวาคม 2569)
  */
 function formatThaiDateFull($dateStr = '') {

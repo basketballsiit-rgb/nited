@@ -179,8 +179,8 @@ if ($is_already_evaluated) {
                                     <?php $current_header_id = $item['id']; ?>
                                 <?php else: ?>
                                     <tr style="border: 1px solid #e2e8f0;" class="item-row header-group-<?php echo $current_header_id; ?>" data-maxscore="<?php echo $item['max_score']; ?>">
-                                        <td style="padding: 10px; border: 1px solid #e2e8f0; vertical-align: top; font-size: 14px;">
-                                            <?php echo htmlspecialchars($item['description']); ?>
+                                        <td style="padding: 10px; border: 1px solid #e2e8f0; vertical-align: top; font-size: 14px; line-height: 1.55;">
+                                            <?php echo formatRubricTopicHtml($item['description'], false); ?>
                                         </td>
                                         <td style="padding: 10px; border: 1px solid #e2e8f0; vertical-align: top; color: #475569; white-space: pre-line; font-size: 13.5px;">
                                             <?php echo htmlspecialchars($item['indicator'] ?? '-'); ?>
