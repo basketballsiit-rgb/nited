@@ -182,8 +182,10 @@ if ($type === 'department') {
     $html .= '<div style="margin: 4px 0 2px 0;"><strong>สิ่งที่ส่งมาด้วย</strong></div>';
     $html .= '<div class="memo-list-item">' . thaiWrapForMpdf('1. ' . $cfg['title_short'] . ' สาขาวิชา' . $dept_esc . ' ภาคเรียนที่ ' . $term . ' ปีการศึกษา ' . $year . ' จำนวน 1 ชุด') . '</div>';
 
-    $body_sup_dept = 'ตามที่ ' . $college_name . ' ได้ดำเนินการนิเทศการจัดการเรียนการสอนของครูผู้สอน ประจำภาคเรียนที่ ' . $term . ' ปีการศึกษา ' . $year . ' นั้น แผนกวิชา' . $dept_esc . ' ได้ดำเนินการรวบรวมและสรุปผลเรียบร้อยแล้ว โดยมีครูผู้สอนทั้งหมดจำนวน ' . $dinfo['total_teachers'] . ' คน มีครูผู้สอน' . $cfg['qualified_phrase'] . 'จำนวน ' . $dinfo['qualified_teachers'] . ' คน คิดเป็นร้อยละ ' . number_format($dinfo['percent_teachers'], 2) . ' รายละเอียดดังสิ่งที่ส่งมาด้วย';
-    $html .= '<div class="memo-indent" style="margin-top: 8px;">' . thaiWrapForMpdf($body_sup_dept) . '</div>';
+    $p1_sup_dept = 'ตามที่ ' . $college_name . ' ได้ดำเนินการนิเทศและติดตามการจัดการเรียนการสอนของครูผู้สอน ประจำภาคเรียนที่ ' . $term . ' ปีการศึกษา ' . $year . ' นั้น';
+    $p2_sup_dept = 'ในการนี้ แผนกวิชา' . $dept_esc . ' ได้ดำเนินการรวบรวมและสรุปผลเรียบร้อยแล้ว โดยมีครูผู้สอนทั้งหมดจำนวน ' . $dinfo['total_teachers'] . ' คน มีครูผู้สอน' . $cfg['qualified_phrase'] . ' จำนวน ' . $dinfo['qualified_teachers'] . ' คน คิดเป็นร้อยละ ' . number_format($dinfo['percent_teachers'], 2) . ' ดังรายละเอียดปรากฏตามสิ่งที่ส่งมาด้วย';
+    $html .= '<div class="memo-indent" style="margin-top: 8px;">' . thaiWrapForMpdf($p1_sup_dept) . '</div>';
+    $html .= '<div class="memo-indent">' . thaiWrapForMpdf($p2_sup_dept) . '</div>';
     $html .= '<div class="memo-indent">จึงเรียนมาเพื่อโปรดทราบและพิจารณา</div>';
 
     $html .= '<table class="sig-table" style="margin-top: 10px;">
@@ -404,8 +406,10 @@ if ($type === 'department') {
     $html .= '<div style="margin: 4px 0 2px 0;"><strong>สิ่งที่ส่งมาด้วย</strong></div>';
     $html .= '<div class="memo-list-item">' . thaiWrapForMpdf('1. ' . $cfg['title_short'] . ' ในภาพรวมของสถานศึกษา ภาคเรียนที่ ' . $term . ' ปีการศึกษา ' . $year . ' จำนวน 1 ชุด') . '</div>';
 
-    $body_sup_col = 'ตามที่งานพัฒนาหลักสูตรการเรียนการสอน ' . $college_name . ' ได้ดำเนินการนิเทศและติดตามการจัดการเรียนการสอนของครูผู้สอน ประจำภาคเรียนที่ ' . $term . ' ปีการศึกษา ' . $year . ' นั้น บัดนี้ได้ดำเนินการรวบรวมและสรุปผลในภาพรวมของสถานศึกษาเรียบร้อยแล้ว โดยมีครูผู้สอนทั้งหมดจำนวน ' . $college['total_teachers'] . ' คน มีครูผู้สอน' . $cfg['qualified_phrase'] . 'จำนวน ' . $college['qualified_teachers'] . ' คน คิดเป็นร้อยละ ' . number_format($college['percent'], 2) . ' รายละเอียดดังสิ่งที่ส่งมาด้วย';
-    $html .= '<div class="memo-indent" style="margin-top: 8px;">' . thaiWrapForMpdf($body_sup_col) . '</div>';
+    $p1_sup_col = 'ตามที่ ' . $college_name . ' ได้มอบหมายให้งานพัฒนาหลักสูตรการเรียนการสอนดำเนินการนิเทศและติดตามการจัดการเรียนการสอนของครูผู้สอน ประจำภาคเรียนที่ ' . $term . ' ปีการศึกษา ' . $year . ' นั้น';
+    $p2_sup_col = 'ในการนี้ งานพัฒนาหลักสูตรการเรียนการสอนได้ดำเนินการรวบรวมและสรุปผลในภาพรวมของสถานศึกษาเรียบร้อยแล้ว โดยมีครูผู้สอนทั้งหมดจำนวน ' . $college['total_teachers'] . ' คน มีครูผู้สอน' . $cfg['qualified_phrase'] . ' จำนวน ' . $college['qualified_teachers'] . ' คน คิดเป็นร้อยละ ' . number_format($college['percent'], 2) . ' ดังรายละเอียดปรากฏตามสิ่งที่ส่งมาด้วย';
+    $html .= '<div class="memo-indent" style="margin-top: 8px;">' . thaiWrapForMpdf($p1_sup_col) . '</div>';
+    $html .= '<div class="memo-indent">' . thaiWrapForMpdf($p2_sup_col) . '</div>';
     $html .= '<div class="memo-indent">จึงเรียนมาเพื่อโปรดทราบและพิจารณา</div>';
 
     $html .= '<table class="sig-table" style="margin-top: 12px;">
