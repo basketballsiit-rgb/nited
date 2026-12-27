@@ -199,7 +199,7 @@ $html = '
 $html .= '<div class="doc-header">';
 $html .= $logo_img;
 $html .= '<div class="doc-title-main">แบบประเมินคุณภาพแผนการจัดการเรียนรู้</div>';
-$html .= '<div class="doc-title-sub">หลักสูตรประกาศนียบัตรวิชาชีพ (ปวช.) และหลักสูตรประกาศนียบัตรวิชาชีพชั้นสูง (ปวส.) พุทธศักราช 2567</div>';
+$html .= '<div class="doc-title-sub">หลักสูตรประกาศนียบัตรวิชาชีพ (ปวช.) และหลักสูตรประกาศนียบัตรวิชาชีพชั้นสูง (ปวส.)<br>พุทธศักราช 2567</div>';
 $html .= '</div>';
 
 $html .= '<table class="info-table">
