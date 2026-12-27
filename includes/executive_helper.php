@@ -59,6 +59,9 @@ function ensureExecutiveTables($pdo) {
         $pdo->exec("ALTER TABLE executive_position_permissions ADD COLUMN can_evaluate_supervisors TINYINT(1) NOT NULL DEFAULT 1 AFTER can_review_plans");
     }
 
+    // Ensure acting_title & prefix for exact known executive record if missing prefix
+    $pdo->exec("UPDATE executive_settings SET executive_name = 'นายพิพัฒน์ สีมา' WHERE executive_name = 'พิพัฒน์ สีมา'");
+
     // Seed default permissions for the 4 executive positions if not already present
     $defaults = [
         ['ผู้อำนวยการ', 1, 0, 1, 1, 1],
@@ -78,15 +81,19 @@ function ensureExecutiveTables($pdo) {
 }
 
 /**
- * Format position title, using custom acting_title if provided, or 'ครูทำหน้าที่' prefix when is_acting = 1.
+ * Format position title, using custom acting_title if provided (appending position if not already included),
+ * or 'ครูทำหน้าที่' prefix when is_acting = 1.
  */
 function formatExecutivePosition($position, $is_acting = 0, $acting_title = '') {
     $acting_title = trim((string)$acting_title);
     if ($acting_title !== '') {
+        if ($position !== '' && mb_strpos($acting_title, $position, 0, 'UTF-8') === false) {
+            return $acting_title . ' ' . $position;
+        }
         return $acting_title;
     }
     if (!empty($is_acting) && strpos($position, 'รองผู้อำนวยการ') !== false) {
-        return 'ครูทำหน้าที่' . $position;
+        return 'ครูทำหน้าที่ ' . $position;
     }
     return $position;
 }
