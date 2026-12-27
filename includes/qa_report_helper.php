@@ -816,6 +816,33 @@ function computeQa221Data($pdo, $academic_year_id, $department_filter = '') {
 }
 
 /**
+ * Insert invisible U+200B (Zero-Width Space) at Thai word boundaries so mPDF
+ * wraps Thai text cleanly inside table cells without shrinking the table font.
+ */
+function thaiWrapForMpdf($text) {
+    $text = (string)$text;
+    if ($text === '') return '';
+
+    if (class_exists('IntlBreakIterator')) {
+        $bi = IntlBreakIterator::createWordInstance('th_TH');
+        $bi->setText($text);
+        $out = '';
+        $prev = 0;
+        foreach ($bi->getPartsIterator() as $part) {
+            if ($out !== '' && preg_match('/[\x{0E00}-\x{0E7F}]/u', $part)) {
+                $out .= "\xe2\x80\x8b";
+            }
+            $out .= $part;
+        }
+        return $out;
+    }
+
+    // Fallback when PHP intl extension is not loaded:
+    // Insert U+200B before Thai base consonants (never before combining vowels/tone marks)
+    return preg_replace('/([\x{0E01}-\x{0E4E}]{4,}?)([\x{0E01}-\x{0E2E}\x{0E40}-\x{0E44}])/u', "$1\xe2\x80\x8b$2", $text);
+}
+
+/**
  * Format Thai date (e.g., 26 ธันวาคม 2569)
  */
 function formatThaiDateFull($dateStr = '') {

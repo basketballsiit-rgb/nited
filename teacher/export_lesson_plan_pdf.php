@@ -256,9 +256,15 @@ foreach ($categories as $cat_idx => $cat) {
     $in_skipped = false;
     foreach ($items_by_cat[$cid] as $item) {
         if (!empty($item['is_header'])) {
-            $in_skipped = (!empty($item['is_optional']) && strpos($opt_sections_str, '[' . $item['id'] . ']') !== false);
+            $is_behavior_2 = (strpos($item['description'], 'แบบที่ 2') !== false);
+            if ($opt_sections_str !== '') {
+                $in_skipped = (!empty($item['is_optional']) && strpos($opt_sections_str, '[' . $item['id'] . ']') !== false);
+            } else {
+                // Default when not yet evaluated under 2567: แบบที่ 2 is skipped (only 1 of 4/5 counts)
+                $in_skipped = $is_behavior_2;
+            }
             $skip_tag = $in_skipped ? ' <span style="font-weight: normal;">(ไม่มี / ไม่นำมาคิดคะแนน)</span>' : '';
-            $html .= '<tr class="sub-header-row"><td colspan="7">' . htmlspecialchars($item['description']) . $skip_tag . '</td></tr>';
+            $html .= '<tr class="sub-header-row"><td colspan="7">' . thaiWrapForMpdf(htmlspecialchars($item['description'])) . $skip_tag . '</td></tr>';
             continue;
         }
 
@@ -276,13 +282,13 @@ foreach ($categories as $cat_idx => $cat) {
             }
         }
 
-        $indicator_html = nl2br(htmlspecialchars($item['indicator'] ?? '-'));
+        $indicator_html = nl2br(thaiWrapForMpdf(htmlspecialchars($item['indicator'] ?? '-')));
         if ($item_comment !== '') {
-            $indicator_html .= '<br><i>ข้อเสนอแนะ: ' . htmlspecialchars($item_comment) . '</i>';
+            $indicator_html .= '<br><i>ข้อเสนอแนะ: ' . thaiWrapForMpdf(htmlspecialchars($item_comment)) . '</i>';
         }
 
         $html .= '<tr>';
-        $html .= '<td>' . htmlspecialchars($item['description']) . '</td>';
+        $html .= '<td>' . thaiWrapForMpdf(htmlspecialchars($item['description'])) . '</td>';
         $html .= '<td>' . $indicator_html . '</td>';
 
         for ($sc = 5; $sc >= 1; $sc--) {
