@@ -97,9 +97,16 @@ if ($is_already_evaluated) {
             ?>) — หากต้องการประเมินใหม่ตามเกณฑ์ ปวช./ปวส. 2567 ให้กดปุ่ม <strong>"ประเมินใหม่ / แก้ไขผลตรวจ"</strong> ด้านบนขวา
         </div>
     <?php else: ?>
-        <div style="background-color: #fff3cd; color: #856404; padding: 15px; border-radius: 5px; margin-bottom: 20px; border: 1px solid #ffeeba; font-size: 14px;">
-            <strong>คำชี้แจง:</strong> พิจารณาตรวจสอบคุณภาพแผนการจัดการเรียนรู้โดยเลือกระดับคุณภาพ <strong>5, 4, 3, 2, 1</strong> ให้ตรงตามความเป็นจริงมากที่สุด<br>
-            <strong>5</strong> = ดีเยี่ยม &nbsp;|&nbsp; <strong>4</strong> = ดีมาก &nbsp;|&nbsp; <strong>3</strong> = ดี &nbsp;|&nbsp; <strong>2</strong> = พอใช้ &nbsp;|&nbsp; <strong>1</strong> = ปรับปรุง<br>
+        <div style="background-color: #fff3cd; color: #856404; padding: 15px; border-radius: 6px; margin-bottom: 20px; border: 1px solid #ffeeba; font-size: 14px; line-height: 1.6;">
+            <strong>คำชี้แจงและเกณฑ์การพิจารณาให้ระดับคะแนน:</strong><br>
+            1) <strong>ความหมายระดับคุณภาพ:</strong> <strong>5</strong> = ดีเยี่ยม &nbsp;|&nbsp; <strong>4</strong> = ดีมาก &nbsp;|&nbsp; <strong>3</strong> = ดี &nbsp;|&nbsp; <strong>2</strong> = พอใช้ &nbsp;|&nbsp; <strong>1</strong> = ปรับปรุง<br>
+            2) <strong>เกณฑ์กรณีมีหัวข้อย่อย (ติ๊กเช็ค มี/ไม่มี):</strong> ระบบจะคำนวณระดับคะแนนเบื้องต้นจากสัดส่วนหัวข้อย่อยที่มีให้อัตโนมัติ พร้อมเติมข้อความ <em>"ยังขาด: ..."</em> ในช่องข้อเสนอแนะ ได้แก่
+            <span style="display:inline-block; background:#fff; border:1px solid #f0d98c; padding:1px 6px; border-radius:4px; margin:2px 2px;">ครบ 100% = <strong>5</strong></span>
+            <span style="display:inline-block; background:#fff; border:1px solid #f0d98c; padding:1px 6px; border-radius:4px; margin:2px 2px;">75–99% = <strong>4</strong></span>
+            <span style="display:inline-block; background:#fff; border:1px solid #f0d98c; padding:1px 6px; border-radius:4px; margin:2px 2px;">50–74% = <strong>3</strong></span>
+            <span style="display:inline-block; background:#fff; border:1px solid #f0d98c; padding:1px 6px; border-radius:4px; margin:2px 2px;">25–49% = <strong>2</strong></span>
+            <span style="display:inline-block; background:#fff; border:1px solid #f0d98c; padding:1px 6px; border-radius:4px; margin:2px 2px;">ต่ำกว่า 25% = <strong>1</strong></span>
+            <em>(กรรมการสามารถกดปรับระดับคะแนนเองได้อย่างยืดหยุ่นตามคุณภาพเนื้อหาจริง)</em><br>
             <small>* หมายเหตุ: ส่วนที่ 1 ข้อ 4 และ ข้อ 5 (ตารางวิเคราะห์พฤติกรรมการเรียนรู้ แบบที่ 1 / แบบที่ 2) เลือกประเมินและให้คะแนนเพียงข้อเดียว และข้อ 2 มาตรฐานอาชีพ หากรายวิชาไม่มีสามารถเลือก "ไม่มี" เพื่อไม่นำมาคิดคะแนนได้</small>
         </div>
     <?php endif; ?>
@@ -178,9 +185,49 @@ if ($is_already_evaluated) {
                                     </tr>
                                     <?php $current_header_id = $item['id']; ?>
                                 <?php else: ?>
-                                    <tr style="border: 1px solid #e2e8f0;" class="item-row header-group-<?php echo $current_header_id; ?>" data-maxscore="<?php echo $item['max_score']; ?>">
+                                    <?php
+                                    $parsed_sub = parseRubricSubItems($item['description']);
+                                    $sub_items = $parsed_sub['sub_items'];
+                                    $saved_checked = [];
+                                    if ($res && !empty($res['checked_subitems'])) {
+                                        $dec = json_decode($res['checked_subitems'], true);
+                                        if (is_array($dec)) $saved_checked = array_map('intval', $dec);
+                                    }
+                                    ?>
+                                    <tr style="border: 1px solid #e2e8f0;" class="item-row header-group-<?php echo $current_header_id; ?>" data-item-id="<?php echo $item['id']; ?>" data-maxscore="<?php echo $item['max_score']; ?>">
                                         <td style="padding: 10px; border: 1px solid #e2e8f0; vertical-align: top; font-size: 14px; line-height: 1.55;">
-                                            <?php echo formatRubricTopicHtml($item['description'], false); ?>
+                                            <?php if (!empty($sub_items)): ?>
+                                                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; gap: 6px;">
+                                                    <span style="font-weight: bold; color: #1e293b;">
+                                                        <?php echo $parsed_sub['title'] !== '' ? htmlspecialchars($parsed_sub['title']) : 'เช็ครายการย่อย (มี/ไม่มี):'; ?>
+                                                    </span>
+                                                    <?php if (!$is_readonly): ?>
+                                                        <span style="white-space: nowrap;">
+                                                            <button type="button" onclick="toggleAllSubItems(<?php echo $item['id']; ?>, true)" style="font-size: 11px; padding: 2px 6px; border: 1px solid #16a34a; background: #dcfce7; color: #15803d; border-radius: 4px; cursor: pointer;">มีครบ</button>
+                                                            <button type="button" onclick="toggleAllSubItems(<?php echo $item['id']; ?>, false)" style="font-size: 11px; padding: 2px 6px; border: 1px solid #cbd5e1; background: #f8fafc; color: #475569; border-radius: 4px; cursor: pointer;">ล้าง</button>
+                                                        </span>
+                                                    <?php endif; ?>
+                                                </div>
+                                                <div class="subitem-list" data-item-id="<?php echo $item['id']; ?>" style="display: flex; flex-direction: column; gap: 4px;">
+                                                    <?php foreach ($sub_items as $s_idx => $s_label): ?>
+                                                        <label style="display: flex; align-items: flex-start; gap: 6px; cursor: pointer; font-size: 13.5px; color: #334155;">
+                                                            <input type="checkbox"
+                                                                name="subitems[<?php echo $item['id']; ?>][]"
+                                                                value="<?php echo $s_idx; ?>"
+                                                                class="subitem-cb"
+                                                                data-item-id="<?php echo $item['id']; ?>"
+                                                                data-label="<?php echo htmlspecialchars($s_label); ?>"
+                                                                onchange="onSubItemChange(<?php echo $item['id']; ?>)"
+                                                                style="margin-top: 3px; transform: scale(1.1); cursor: pointer;"
+                                                                <?php echo in_array($s_idx, $saved_checked, true) ? 'checked' : ''; ?>
+                                                                <?php if ($is_readonly) echo 'disabled'; ?>>
+                                                            <span><?php echo htmlspecialchars($s_label); ?></span>
+                                                        </label>
+                                                    <?php endforeach; ?>
+                                                </div>
+                                            <?php else: ?>
+                                                <?php echo formatRubricTopicHtml($item['description'], false); ?>
+                                            <?php endif; ?>
                                         </td>
                                         <td style="padding: 10px; border: 1px solid #e2e8f0; vertical-align: top; color: #475569; white-space: pre-line; font-size: 13.5px;">
                                             <?php echo htmlspecialchars($item['indicator'] ?? '-'); ?>
@@ -315,6 +362,9 @@ if ($is_already_evaluated) {
                     if (!isReadonlyMode) input.disabled = false;
                     input.required = true;
                 });
+                row.querySelectorAll('.subitem-cb').forEach(cb => {
+                    if (!isReadonlyMode) cb.disabled = false;
+                });
             } else {
                 row.style.opacity = '0.45';
                 row.dataset.skipped = '1';
@@ -323,9 +373,63 @@ if ($is_already_evaluated) {
                     input.checked = false;
                     input.required = false;
                 });
+                row.querySelectorAll('.subitem-cb').forEach(cb => {
+                    cb.disabled = true;
+                    cb.checked = false;
+                });
             }
         });
         recalcLiveSummary();
+    }
+
+    function onSubItemChange(itemId) {
+        const list = document.querySelector('.subitem-list[data-item-id="' + itemId + '"]');
+        if (!list) return;
+        const cbs = Array.from(list.querySelectorAll('.subitem-cb'));
+        const total = cbs.length;
+        if (total === 0) return;
+
+        const checkedCount = cbs.filter(cb => cb.checked).length;
+        const pct = (checkedCount / total) * 100;
+
+        // แบบที่ 1: แปลงสัดส่วนร้อยละ -> ระดับคะแนน 5, 4, 3, 2, 1
+        let suggestedScore = 1;
+        if (pct >= 100) suggestedScore = 5;
+        else if (pct >= 75) suggestedScore = 4;
+        else if (pct >= 50) suggestedScore = 3;
+        else if (pct >= 25) suggestedScore = 2;
+        else suggestedScore = 1;
+
+        const radio = document.querySelector('input[name="scores[' + itemId + ']"][value="' + suggestedScore + '"]');
+        if (radio && !radio.disabled) {
+            radio.checked = true;
+        }
+
+        // Auto-fill comment with missing sub-items (only if empty or previously auto-filled)
+        const commentInput = document.querySelector('input[name="comments[' + itemId + ']"]');
+        if (commentInput && !commentInput.readOnly) {
+            const curVal = commentInput.value.trim();
+            const isAutoOrEmpty = (curVal === '' || curVal.startsWith('ยังขาด:'));
+            if (isAutoOrEmpty) {
+                const missing = cbs.filter(cb => !cb.checked).map(cb => cb.dataset.label || '');
+                if (missing.length > 0) {
+                    commentInput.value = 'ยังขาด: ' + missing.join(', ');
+                } else {
+                    commentInput.value = '';
+                }
+            }
+        }
+
+        recalcLiveSummary();
+    }
+
+    function toggleAllSubItems(itemId, checkAll) {
+        const list = document.querySelector('.subitem-list[data-item-id="' + itemId + '"]');
+        if (!list) return;
+        list.querySelectorAll('.subitem-cb').forEach(cb => {
+            if (!cb.disabled) cb.checked = checkAll;
+        });
+        onSubItemChange(itemId);
     }
 
     function handleOptionalToggle(headerId, isChecked, exclGroup) {
@@ -489,8 +593,8 @@ if ($is_already_evaluated) {
             cancelButtonText: 'ยกเลิก'
         }).then((result) => {
             if (result.isConfirmed) {
-                // Clear all radio scores
-                document.querySelectorAll('.score-input').forEach(input => {
+                // Clear all radio scores and sub-item checkboxes
+                document.querySelectorAll('.score-input, .subitem-cb').forEach(input => {
                     input.checked = false;
                 });
                 

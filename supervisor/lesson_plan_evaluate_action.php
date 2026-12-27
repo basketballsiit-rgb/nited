@@ -6,6 +6,8 @@ if ($_SESSION['role'] !== 'supervisor' && $_SESSION['role'] !== 'executive') {
     exit;
 }
 require_once __DIR__ . '/../config/db.php';
+require_once __DIR__ . '/../includes/qa_report_helper.php';
+ensureQa221Tables($pdo);
 require_once __DIR__ . '/../includes/signature_helper.php';
 require_once __DIR__ . '/../includes/notification_helper.php';
 
@@ -19,6 +21,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $lesson_plan_id = intval($_POST['lesson_plan_id']);
         $scores = $_POST['scores'] ?? [];
         $comments = $_POST['comments'] ?? [];
+        $subitems_post = $_POST['subitems'] ?? [];
         $final_status = $_POST['final_status'] ?? 'approved';
         $overall_comment = trim($_POST['overall_comment'] ?? '');
 
@@ -57,21 +60,21 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $clear_stmt->execute([$lesson_plan_id]);
 
             // Insert score items
-            $insert_score_stmt = $pdo->prepare("INSERT INTO lesson_plan_results (lesson_plan_id, criteria_item_id, score, comment, is_draft) VALUES (?, ?, ?, ?, ?)");
+            $insert_score_stmt = $pdo->prepare("INSERT INTO lesson_plan_results (lesson_plan_id, criteria_item_id, score, comment, checked_subitems, is_draft) VALUES (?, ?, ?, ?, ?, ?)");
             foreach ($scores as $item_id => $score) {
                 // If the item belongs to a skipped section, we don't save its score
                 $comment = trim($comments[$item_id] ?? '');
-                $insert_score_stmt->execute([$lesson_plan_id, intval($item_id), floatval($score), $comment, $is_draft]);
+                $checked_json = null;
+                if (isset($subitems_post[$item_id]) && is_array($subitems_post[$item_id])) {
+                    $checked_json = json_encode(array_values(array_map('intval', $subitems_post[$item_id])));
+                }
+                $insert_score_stmt->execute([$lesson_plan_id, intval($item_id), floatval($score), $comment, $checked_json, $is_draft]);
             }
-            
-            // Note: If an item is in a skipped section, it shouldn't be in the $scores POST array 
-            // because the javascript handles disabling those inputs.
             
             // Save comments for items that might not have a score (like headers or skipped items)
             foreach ($comments as $item_id => $comment) {
                 if (!isset($scores[$item_id]) && trim($comment) !== '') {
-                    // This item wasn't scored, but has a comment. Save it with NULL score.
-                    $insert_score_stmt->execute([$lesson_plan_id, intval($item_id), null, trim($comment), $is_draft]);
+                    $insert_score_stmt->execute([$lesson_plan_id, intval($item_id), null, trim($comment), null, $is_draft]);
                 }
             }
 

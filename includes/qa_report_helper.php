@@ -53,6 +53,12 @@ function ensureQa221Tables($pdo) {
         $pdo->exec("ALTER TABLE lp_criteria_items ADD COLUMN qa_process_no TINYINT NULL DEFAULT NULL AFTER is_optional");
     }
 
+    // 1b. Add checked_subitems to lesson_plan_results if missing (stores JSON array of checked sub-item indices)
+    $col_sub = $pdo->query("SHOW COLUMNS FROM lesson_plan_results LIKE 'checked_subitems'")->fetch();
+    if (!$col_sub) {
+        $pdo->exec("ALTER TABLE lesson_plan_results ADD COLUMN checked_subitems TEXT NULL AFTER comment");
+    }
+
     // 2. Teacher teaching load per academic year (total subjects taught)
     $pdo->exec("
         CREATE TABLE IF NOT EXISTS teacher_teaching_loads (
@@ -858,6 +864,42 @@ function thaiWrapForMpdf($text) {
         $out = str_replace($kw, $brk . $kw . $brk, $out);
     }
     return $out;
+}
+
+/**
+ * Parse a rubric topic description into an optional main heading and an array of
+ * numbered sub-items (when >= 2 sub-items exist) for interactive evaluator checklists.
+ */
+function parseRubricSubItems($text) {
+    $text = trim((string)$text);
+    if ($text === '') {
+        return ['title' => '', 'sub_items' => []];
+    }
+
+    // Same splitting rules as formatRubricTopicHtml
+    $expanded = preg_replace('/\s*\((\d+\.\d+\s[^()]+(?:\([^)]*\)[^()]*)*)\)\s*$/u', "\n$1", $text);
+    $expanded = preg_replace('/\s*[,\/]\s*(?=\d+\.\d+\s)/u', "\n", $expanded);
+    $expanded = preg_replace('/\s*\/\s*(?=\d+\.\s)/u', "\n", $expanded);
+
+    $lines = array_values(array_filter(array_map('trim', preg_split('/\r\n|\r|\n/', $expanded)), fn($s) => $s !== ''));
+    if (count($lines) <= 1) {
+        return ['title' => $text, 'sub_items' => []];
+    }
+
+    // Check if the first line is a parent heading (e.g. "1. ลักษณะรายวิชา") followed by sub-numbered items ("1.1 ...")
+    $title = '';
+    $sub_items = [];
+    if (preg_match('/^\d+\.\s/u', $lines[0]) && preg_match('/^\d+\.\d+\s/u', $lines[1])) {
+        $title = $lines[0];
+        $sub_items = array_slice($lines, 1);
+    } else {
+        $sub_items = $lines;
+    }
+
+    if (count($sub_items) < 2) {
+        return ['title' => $text, 'sub_items' => []];
+    }
+    return ['title' => $title, 'sub_items' => $sub_items];
 }
 
 /**
