@@ -378,7 +378,7 @@ try {
         'format' => 'A4',
         'margin_left' => 20,
         'margin_right' => 15,
-        'margin_top' => 8,
+        'margin_top' => 13,
         'margin_bottom' => 6,
         // Set tempDir to our uploads folder which is guaranteed to be 777 writable
         'tempDir' => __DIR__ . '/../uploads'
