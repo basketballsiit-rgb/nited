@@ -107,7 +107,7 @@ $css = '
     .memo-field-table td { border: none; padding: 1px 0; vertical-align: bottom; font-size: 11pt; line-height: 1.4; }
     .memo-label { font-size: 14pt; font-weight: bold; white-space: nowrap; padding-right: 4px; }
     .memo-dotted { border-bottom: 1px dotted #000000; font-size: 11pt; padding-bottom: 1px; }
-    .memo-rule { border: 0; border-top: 2px solid #000000; margin: 5px 0 8px 0; }
+    .memo-rule { border-bottom: 1.5pt solid #000000; height: 1px; margin: 4px 0 8px 0; }
     .memo-indent { text-indent: 2.0cm; text-align: left; margin: 4px 0; font-size: 11pt; line-height: 1.48; }
     .memo-list-item { margin: 2px 0; text-indent: 1.5cm; font-size: 11pt; line-height: 1.45; }
     .sig-table { width: 100%; border-collapse: collapse; page-break-inside: avoid; }
@@ -176,11 +176,17 @@ if ($type === 'department') {
             . '</td>
         </tr>
     </table>';
-    $html .= '<hr class="memo-rule">';
+    $html .= '<div class="memo-rule"></div>';
 
     $html .= '<div style="margin: 2px 0;"><strong>เรียน</strong>&nbsp;&nbsp;ผู้อำนวยการ' . $college_name . '</div>';
-    $html .= '<div style="margin: 4px 0 2px 0;"><strong>สิ่งที่ส่งมาด้วย</strong></div>';
-    $html .= '<div class="memo-list-item">' . thaiWrapForMpdf('1. ' . $cfg['title_short'] . ' สาขาวิชา' . $dept_esc . ' ภาคเรียนที่ ' . $term . ' ปีการศึกษา ' . $year . ' จำนวน 1 ชุด') . '</div>';
+    $html .= '<table class="memo-field-table" style="margin-top: 3px; margin-bottom: 4px;">
+        <tr>
+            <td style="width: 17%; vertical-align: top; font-weight: bold;">สิ่งที่ส่งมาด้วย</td>
+            <td style="width: 83%; vertical-align: top;">'
+                . thaiWrapForMpdf('1. ' . $cfg['title_short'] . ' สาขาวิชา' . $dept_esc . ' ภาคเรียนที่ ' . $term . ' ปีการศึกษา ' . $year . ' จำนวน 1 ชุด')
+            . '</td>
+        </tr>
+    </table>';
 
     $p1_sup_dept = 'ตามที่ ' . $college_name . ' ได้ดำเนินการนิเทศและติดตามการจัดการเรียนการสอนของครูผู้สอน ประจำภาคเรียนที่ ' . $term . ' ปีการศึกษา ' . $year . ' นั้น';
     $p2_sup_dept = 'ในการนี้ แผนกวิชา' . $dept_esc . ' ได้ดำเนินการรวบรวมและสรุปผลเรียบร้อยแล้ว โดยมีครูผู้สอนทั้งหมดจำนวน ' . $dinfo['total_teachers'] . ' คน มีครูผู้สอน' . $cfg['qualified_phrase'] . ' จำนวน ' . $dinfo['qualified_teachers'] . ' คน คิดเป็นร้อยละ ' . number_format($dinfo['percent_teachers'], 2) . ' ดังรายละเอียดปรากฏตามสิ่งที่ส่งมาด้วย';
@@ -405,11 +411,17 @@ if ($type === 'department') {
             . '</td>
         </tr>
     </table>';
-    $html .= '<hr class="memo-rule">';
+    $html .= '<div class="memo-rule"></div>';
 
     $html .= '<div style="margin: 2px 0;"><strong>เรียน</strong>&nbsp;&nbsp;ผู้อำนวยการ' . $college_name . '</div>';
-    $html .= '<div style="margin: 4px 0 2px 0;"><strong>สิ่งที่ส่งมาด้วย</strong></div>';
-    $html .= '<div class="memo-list-item">' . thaiWrapForMpdf('1. ' . $cfg['title_short'] . ' ในภาพรวมของสถานศึกษา ภาคเรียนที่ ' . $term . ' ปีการศึกษา ' . $year . ' จำนวน 1 ชุด') . '</div>';
+    $html .= '<table class="memo-field-table" style="margin-top: 3px; margin-bottom: 4px;">
+        <tr>
+            <td style="width: 17%; vertical-align: top; font-weight: bold;">สิ่งที่ส่งมาด้วย</td>
+            <td style="width: 83%; vertical-align: top;">'
+                . thaiWrapForMpdf('1. ' . $cfg['title_short'] . ' ในภาพรวมของสถานศึกษา ภาคเรียนที่ ' . $term . ' ปีการศึกษา ' . $year . ' จำนวน 1 ชุด')
+            . '</td>
+        </tr>
+    </table>';
 
     $p1_sup_col = 'ตามที่ ' . $college_name . ' ได้มอบหมายให้งานพัฒนาหลักสูตรการเรียนการสอนดำเนินการนิเทศและติดตามการจัดการเรียนการสอนของครูผู้สอน ประจำภาคเรียนที่ ' . $term . ' ปีการศึกษา ' . $year . ' นั้น';
     $p2_sup_col = 'ในการนี้ งานพัฒนาหลักสูตรการเรียนการสอนได้ดำเนินการรวบรวมและสรุปผลในภาพรวมของสถานศึกษาเรียบร้อยแล้ว โดยมีครูผู้สอนทั้งหมดจำนวน ' . $college['total_teachers'] . ' คน มีครูผู้สอน' . $cfg['qualified_phrase'] . ' จำนวน ' . $college['qualified_teachers'] . ' คน คิดเป็นร้อยละ ' . number_format($college['percent'], 2) . ' ดังรายละเอียดปรากฏตามสิ่งที่ส่งมาด้วย';

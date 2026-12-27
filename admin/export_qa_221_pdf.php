@@ -110,9 +110,9 @@ $css = '
         padding-bottom: 1px;
     }
     .memo-rule {
-        border: 0;
-        border-top: 2px solid #000000;
-        margin: 5px 0 8px 0;
+        border-bottom: 1.5pt solid #000000;
+        height: 1px;
+        margin: 4px 0 8px 0;
     }
     .memo-indent {
         text-indent: 2.0cm;
@@ -262,12 +262,18 @@ if ($type === 'department') {
             . '</td>
         </tr>
     </table>';
-    $html .= '<hr class="memo-rule">';
+    $html .= '<div class="memo-rule"></div>';
 
     $html .= '<div style="margin: 2px 0;"><strong>เรียน</strong>&nbsp;&nbsp;ผู้อำนวยการ' . $college_name . '</div>';
-    $html .= '<div style="margin: 4px 0 2px 0;"><strong>สิ่งที่ส่งมาด้วย</strong></div>';
-    $html .= '<div class="memo-list-item">' . thaiWrapForMpdf('1. รายงานผลการจัดทำแผนการจัดการเรียนรู้ที่เน้นผู้เรียนเป็นสำคัญที่มีคุณภาพของครูผู้สอน สาขาวิชา' . $dept_esc . ' ภาคเรียนที่ ' . $term . ' ปีการศึกษา ' . $year . ' จำนวน 1 ชุด') . '</div>';
-    $html .= '<div class="memo-list-item">' . thaiWrapForMpdf('2. รายงานผลการจัดทำแผนการจัดการเรียนรู้ที่เน้นผู้เรียนเป็นสำคัญที่มีคุณภาพตามกระบวนการจัดทำแผนการจัดการเรียนรู้ของครูผู้สอน สาขาวิชา' . $dept_esc . ' ภาคเรียนที่ ' . $term . ' ปีการศึกษา ' . $year . ' จำนวน 1 ชุด') . '</div>';
+    $html .= '<table class="memo-field-table" style="margin-top: 3px; margin-bottom: 4px;">
+        <tr>
+            <td style="width: 17%; vertical-align: top; font-weight: bold;">สิ่งที่ส่งมาด้วย</td>
+            <td style="width: 83%; vertical-align: top;">
+                <div>' . thaiWrapForMpdf('1. รายงานผลการจัดทำแผนการจัดการเรียนรู้ที่เน้นผู้เรียนเป็นสำคัญที่มีคุณภาพของครูผู้สอน สาขาวิชา' . $dept_esc . ' ภาคเรียนที่ ' . $term . ' ปีการศึกษา ' . $year . ' จำนวน 1 ชุด') . '</div>
+                <div>' . thaiWrapForMpdf('2. รายงานผลการจัดทำแผนการจัดการเรียนรู้ที่เน้นผู้เรียนเป็นสำคัญที่มีคุณภาพตามกระบวนการจัดทำแผนการจัดการเรียนรู้ของครูผู้สอน สาขาวิชา' . $dept_esc . ' ภาคเรียนที่ ' . $term . ' ปีการศึกษา ' . $year . ' จำนวน 1 ชุด') . '</div>
+            </td>
+        </tr>
+    </table>';
 
     $p1_dept_221 = 'ตามที่ ' . $college_name . ' ได้กำหนดให้ครูผู้สอนจัดทำแผนการจัดการเรียนรู้ที่เน้นผู้เรียนเป็นสำคัญที่มีคุณภาพตามกระบวนการจัดทำแผนการจัดการเรียนรู้ ประจำภาคเรียนที่ ' . $term . ' ปีการศึกษา ' . $year . ' นั้น';
     $p2_dept_221 = 'ในการนี้ แผนกวิชา' . $dept_esc . ' ได้ดำเนินการตรวจสอบและสรุปผลการจัดทำแผนการจัดการเรียนรู้ของครูผู้สอนในสาขาวิชาเรียบร้อยแล้ว โดยมีครูผู้สอนทั้งหมดจำนวน ' . $dinfo['total_teachers'] . ' คน จัดทำแผนการจัดการเรียนรู้ที่มีคุณภาพครบทุกรายวิชาที่ทำการสอน จำนวน ' . $dinfo['qualified_teachers'] . ' คน คิดเป็นร้อยละ ' . number_format($dinfo['percent_teachers'], 2) . ' ดังรายละเอียดปรากฏตามสิ่งที่ส่งมาด้วย';
@@ -474,11 +480,17 @@ if ($type === 'department') {
             . '</td>
         </tr>
     </table>';
-    $html .= '<hr class="memo-rule">';
+    $html .= '<div class="memo-rule"></div>';
 
     $html .= '<div style="margin: 2px 0;"><strong>เรียน</strong>&nbsp;&nbsp;ผู้อำนวยการ' . $college_name . '</div>';
-    $html .= '<div style="margin: 4px 0 2px 0;"><strong>สิ่งที่ส่งมาด้วย</strong></div>';
-    $html .= '<div class="memo-list-item">' . thaiWrapForMpdf('1. รายงานผลการจัดทำแผนการจัดการเรียนรู้ที่เน้นผู้เรียนเป็นสำคัญที่มีคุณภาพของครูผู้สอน ในภาพรวมของสถานศึกษา ภาคเรียนที่ ' . $term . ' ปีการศึกษา ' . $year . ' จำนวน 1 ชุด') . '</div>';
+    $html .= '<table class="memo-field-table" style="margin-top: 3px; margin-bottom: 4px;">
+        <tr>
+            <td style="width: 17%; vertical-align: top; font-weight: bold;">สิ่งที่ส่งมาด้วย</td>
+            <td style="width: 83%; vertical-align: top;">'
+                . thaiWrapForMpdf('1. รายงานผลการจัดทำแผนการจัดการเรียนรู้ที่เน้นผู้เรียนเป็นสำคัญที่มีคุณภาพของครูผู้สอน ในภาพรวมของสถานศึกษา ภาคเรียนที่ ' . $term . ' ปีการศึกษา ' . $year . ' จำนวน 1 ชุด')
+            . '</td>
+        </tr>
+    </table>';
 
     $p1_col_221 = 'ตามที่ ' . $college_name . ' ได้มอบหมายให้งานพัฒนาหลักสูตรการเรียนการสอนดำเนินการส่งเสริม สนับสนุน และตรวจสอบการจัดทำแผนการจัดการเรียนรู้ที่เน้นผู้เรียนเป็นสำคัญที่มีคุณภาพของครูผู้สอน ประจำภาคเรียนที่ ' . $term . ' ปีการศึกษา ' . $year . ' นั้น';
     $p2_col_221 = 'ในการนี้ งานพัฒนาหลักสูตรการเรียนการสอนได้ดำเนินการรวบรวมและสรุปผลการจัดทำแผนการจัดการเรียนรู้ในภาพรวมของสถานศึกษาเรียบร้อยแล้ว โดยมีครูผู้สอนทั้งหมดจำนวน ' . $college['total_teachers'] . ' คน จัดทำแผนการจัดการเรียนรู้ที่มีคุณภาพครบทุกรายวิชาที่ทำการสอน จำนวน ' . $college['qualified_teachers'] . ' คน คิดเป็นร้อยละ ' . number_format($college['percent'], 2) . ' ดังรายละเอียดปรากฏตามสิ่งที่ส่งมาด้วย';
